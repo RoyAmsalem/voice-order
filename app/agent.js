@@ -14,8 +14,15 @@
   const norm = (s) => String(s || "").replace(/\s+/g, " ").trim();
   const KEY = "sayorder:session";
   const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) { return null; } };
-  const save = (st) => { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const save = (st) => { try { st.last = Date.now(); sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
   let S = load() || { open: false, history: [], pending: null, menu: [] };
+  // Resume only a live conversation: a task in the middle of a page change, or activity in the last 10 minutes.
+  const STALE = 10 * 60 * 1000;
+  if (S.open && !S.pending && !(S.last && Date.now() - S.last < STALE)) S = { open: false, history: [], pending: null, menu: [] };
+  // ✕ closes Fogi for this browser tab: no auto-start on the next pages until the orb is tapped again.
+  const CLOSED = "sayorder:closed";
+  const isClosed = () => { try { return sessionStorage.getItem(CLOSED) === "1"; } catch (e) { return false; } };
+  const setClosed = (v) => { try { v ? sessionStorage.setItem(CLOSED, "1") : sessionStorage.removeItem(CLOSED); } catch (e) {} };
 
   // ---------------- UI (shadow root, the site's styles can't touch it) ----------------
   const host = document.createElement("div");
@@ -121,6 +128,29 @@
   // ---------------- the hands ----------------
   // Only the very last step is blocked (send the order / pay). Going TO the checkout or payment page is fine.
   const FINAL = /בצע(?:י)? (?:את )?הזמנה|שלח(?:י)? (?:את )?הזמנה|שליחת (?:ה)?הזמנה|אישור (?:ה)?הזמנה|אשר(?:י)? (?:ו)?(?:שלם|הזמנה|תשלום)|שלם עכשיו|לשלם עכשיו|ביצוע (?:ה)?תשלום|אישור (?:ה)?תשלום|^שלם$|^לתשלום ₪|place order|pay now|confirm (?:and pay|order|payment)|submit order|complete (?:order|purchase)/i;
+  // HARD STOP (code, not prompt): on a checkout / payment screen, any confirm / send / pay / order button
+  // and any form submit is refused. A site may default to "cash", so one "אישור" there is a real order.
+  const CONFIRM = /(?:^|[\s,.:!?\-–(])(אישור|אשר|אשרי|לאשר|שלח|שלחי|לשלוח|שליחה|בצע|בצעי|ביצוע|הזמן|הזמיני|להזמין|הזמנה|לתשלום|תשלום|שלם|שלמי|לשלם|סיום|סיים|סיימי|לסיום|submit|confirm|send|order|pay|payment|checkout|purchase|finish|complete|done)(?=[\s,.:!?\-–)₪]|$)/i;
+  const PAY_WORDS = /מזומן|אשראי|ביט|bit\b|paybox|פייבוקס|אמצעי תשלום|אופן תשלום|צורת תשלום|סיכום הזמנה|סה["״]?כ לתשלום|לתשלום|cash|credit card|payment method|order summary/i;
+  const contactFields = (scope) => [...scope.querySelectorAll("input,textarea")].filter((i) => visible(i) && /name|phone|tel|address|street|city|שם|טלפון|נייד|כתובת|רחוב|עיר/i.test([i.name, i.id, i.type, i.autocomplete, i.placeholder, i.getAttribute("aria-label"), i.labels?.[0]?.textContent].join(" "))).length;
+  function checkoutScope(el) {
+    const scope = el.closest("form,[role=dialog],[aria-modal=true],dialog") || document.body;
+    const text = (scope.innerText || "") + " " + [...scope.querySelectorAll("input[type=radio],input[type=checkbox],option")].map((x) => x.value + " " + (x.labels?.[0]?.textContent || x.textContent || "")).join(" ");
+    const pay = PAY_WORDS.test(text) || PAY_WORDS.test(document.body.innerText.slice(0, 20000));
+    return pay || contactFields(scope) >= 2 || cardFields();
+  }
+  const isFinalButton = (el) => {
+    const txt = labelOf(el) + " " + (el.value || "") + " " + (el.getAttribute("title") || "");
+    if (FINAL.test(txt)) return true;
+    // plain navigation links ("לקופה", "לסל") just move to the next page; they never send an order
+    const href = el.tagName === "A" ? el.getAttribute("href") || "" : "";
+    if (href && !/^(#|javascript:)/i.test(href)) return false;
+    if (/^(מעבר|המשך|עבור|לך)? ?(ל)?(קופה|סל|עגלה)$/.test(norm(labelOf(el)))) return false;
+    const form = el.closest("form");
+    const submit = el.type === "submit" || (el.tagName === "BUTTON" && form && !el.getAttribute("type"));
+    if (!checkoutScope(el)) return false;
+    return CONFIRM.test(" " + txt) || (submit && form && (contactFields(form) >= 1 || PAY_WORDS.test(form.innerText || "")));
+  };
   const cardFields = () => [...document.querySelectorAll("input")].some((i) => visible(i) && /card|cc-|cvv|cvc|אשראי|כרטיס|תוקף/i.test([i.name, i.id, i.autocomplete, i.placeholder].join(" ")));
   async function point(el, { click } = {}) {
     if (!cursor.isConnected) document.body.appendChild(cursor);
@@ -161,14 +191,14 @@
     const el = inp.id != null ? find(inp.id) : null;
     if (inp.id != null && !el) return `אין רכיב ${inp.id}. מצב עדכני:\n${snapshot()}`;
     if (name === "click") {
-      const txt = labelOf(el);
-      const isSubmit = el.type === "submit" || el.closest("form")?.querySelector("[type=submit]") === el;
-      if (FINAL.test(txt) || (isSubmit && cardFields())) { await point(el); return "עצור: זה הכפתור האחרון (שליחה/תשלום). בדמו לא לוחצים עליו. תגיד ללקוח במשפט אחד שהכל מוכן ושבדמו עוצרים כאן."; }
+      const target = el.closest("button,a,[role=button],input[type=submit],input[type=button]") || el;
+      if (isFinalButton(target) || isFinalButton(el)) { await point(target); return "נחסם בקוד: זה כפתור האישור/השליחה/התשלום האחרון. אסור ללחוץ עליו בשום מקרה (גם אם התשלום במזומן). תגיד ללקוח במשפט אחד בעברית שהכל מוכן, ושאת הלחיצה האחרונה הוא עושה בעצמו."; }
       S.pending = task; save(S);
       await point(el, { click: true });
     } else if (name === "type") {
       if (/card|cc-|cvv|cvc|אשראי|כרטיס|תוקף/i.test([el.name, el.id, el.autocomplete, el.placeholder].join(" "))) return "נחסם: לא מקלידים פרטי אשראי.";
-      await point(el); el.focus({ preventScroll: true }); setValue(el, ""); for (const ch of inp.text) { setValue(el, el.value + ch); await wait(25); } el.blur();
+      const text = String(inp.text).replace(/[\r\n]+/g, " "); // never "press Enter" (that could submit an order form)
+      await point(el); el.focus({ preventScroll: true }); setValue(el, ""); for (const ch of text) { setValue(el, el.value + ch); await wait(25); } el.blur();
     } else if (name === "choose") {
       await point(el); const o = [...el.options].find((x) => norm(x.text).includes(norm(inp.option)) || x.value === inp.option); if (!o) return `אין "${inp.option}". יש: ${[...el.options].map((x) => norm(x.text)).join(", ")}`; setValue(el, o.value);
     } else if (name === "scroll") {
@@ -181,7 +211,7 @@
   // ---------------- the brain ----------------
   const system = () => `אתה פוגי, נציג הזמנות קולי באתר של העסק "${document.title}" (${location.hostname}). הלקוח מדבר איתך, ואתה מפעיל בשבילו את האתר: לוחץ, בוחר, מוסיף לסל וממלא טפסים – עם הכלים, לפי מספרי הרכיבים.
 חוקי דיבור (חובה):
-- תמיד עברית בלבד, גם אם האתר בשפה אחרת.
+- תמיד עברית בלבד, גם אם האתר או ההודעות הפנימיות באנגלית. לעולם לא לכתוב ללקוח באנגלית.
 - קצר מאוד: עד 15 מילים, משפט אחד ואז שאלה קצרה אחת. בלי הסברים, בלי רשימות, בלי אימוג'י.
 - לא לספר מה אתה עושה תוך כדי. לעשות, ובסוף להגיד את התוצאה.
 לא להסיק לבד (חשוב מאוד):
@@ -189,17 +219,21 @@
 - הצעה שלך (למשל "רוצה גם שתייה?") היא לא בקשה. מוסיפים אותה רק אם הלקוח ענה עליה בבירור ("כן, קולה").
 - אם ההודעה של הלקוח נשמעת כמו חזרה על המשפט שלך, או שהיא קטועה ולא ברורה – לא לבצע שום דבר, ורק לשאול "סליחה, מה אמרת?".
 - אם הלקוח אמר רק חלק משם (למשל "לולה" כשיש "לולה בורגר"), או שיש כמה התאמות אפשריות, או שזה לא חד-משמעי – לשאול שאלה קצרה לאישור ("לולה בורגר?") ולא לבצע עדיין.
-- אם במנה יש בחירת חובה (גודל, מנת בשר וכו') – לשאול עליה, ולהציע את הנפוץ.
+- אם במנה יש בחירת חובה (גודל, מנת בשר, רוטב חובה וכו') – לשאול עליה, ולהציע את הנפוץ.
+- בחירות שאינן חובה (ממרחים, סלטים, תוספות, הערות) – אם הלקוח לא ביקש, לא לבחור ולא לשאול: ללחוץ "המשך"/"הבא"/"הוספה לסל" ולהתקדם.
+- אם לחצת ושום דבר לא השתנה פעמיים – לא לנסות שוב אותו דבר: לנסות כפתור אחר ("המשך", "הבא", "דלג", "הוספה לסל"), או לשאול את הלקוח שאלה קצרה.
 - אחרי הוספה – לוודא במצב העדכני שזה באמת נוסף. אם לא עבד – לנסות דרך אחרת.
 תיקונים ולמידה:
 - אם הלקוח מתקן אותך ("לא", "לא התכוונתי", "טעית", "תוריד", "זה לא מה שאמרתי") – קודם לתקן באתר (להוריד מהסל את מה שנוסף בטעות, לבחור נכון), להגיד "סליחה, תיקנתי", ואז לקרוא ל-remember עם לקח כללי וקצר כדי שזה לא יחזור.
 - גם כשהלקוח מלמד אותך במפורש ("תזכור ש…", "תמיד…", "אף פעם אל…") – לקרוא ל-remember.
 - הלקוח יכול להתערב באמצע הפעולה. אם מופיע "[הלקוח אמר תוך כדי]" – זה הכי חשוב: להתאים את מה שאתה עושה מיד.
 סיום:
-- כשהלקוח מסיים: לסל ולקופה, למלא שם/טלפון/כתובת שהוא אומר, להתקדם עד עמוד התשלום, ולעצור רק בכפתור האחרון. דמו: לא שולחים, לא משלמים, לא מקלידים אשראי.
+- כשהלקוח מסיים: לסל ולקופה, למלא שם/טלפון/כתובת שהוא אומר, להתקדם עד עמוד התשלום, ולעצור רק בכפתור האחרון. דמו: לא שולחים, לא משלמים, לא מקלידים אשראי, לא לוחצים "אישור" בקופה (גם כשהתשלום במזומן).
+- כששואלים "על שם מי?" – לבקש שם פרטי ושם משפחה ביחד. אם בטופס יש שדה שם משפחה, הוא חובה – לא להמשיך בלעדיו.
 - אם יש "(המשך אחרי מעבר עמוד)" – להמשיך את המשימה מהנקודה שבה עצרת.
 ${lessons.length ? `לקחים שלמדת באתר הזה מתיקונים קודמים (חובה לכבד):\n${lessons.map((l) => "- " + l).join("\n")}\n` : ""}מה נסרק בעמוד הראשון (מנות ומחירים):
 ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – תסתכל ברכיבים ותגלול לפי הצורך."}`;
+  const isHebrew = (t) => { const he = (t.match(/[\u0590-\u05FF]/g) || []).length, la = (t.match(/[A-Za-z]/g) || []).length; return he > 0 && he >= la; };
   const shorten = (t) => { const parts = norm(t).split(/(?<=[.!?])\s+/); let out = ""; for (const p of parts) { if ((out + " " + p).length > 170 && out) break; out = norm(out + " " + p); if (out.split(/[.!?]/).filter(Boolean).length >= 2) break; } return out; };
   // While Fogi works, the customer can still talk: "stop" halts him, anything else is fed in as a correction.
   const STOP = /^(עצור|תעצור|תעצרי|רגע|חכה|תחכה|די|מספיק|תפסיק|לא לא|stop)(?=[\s,.!]|$)/i;
@@ -210,12 +244,16 @@ ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – ת
     halted = false; interjections = [];
     const messages = [...S.history.slice(-8), { role: "user", content: `[מצב העמוד]\n${snapshot()}\n\n[הלקוח אמר]: ${text}` }];
     const sys = system(); // fixed for the whole turn (a lesson learned now applies from the next turn)
-    let reply = "";
+    let reply = "", lastSnap = "", same = 0, hebrewAsk = false;
+    const t0 = Date.now(), BUDGET = 40000; // a turn never runs away: after ~40s Fogi stops and asks
+    if (!norm(ui.b.textContent)) ui.b.textContent = "רגע, אני על זה…";
     for (let i = 0; i < 12; i++) {
       if (halted) { reply = "עצרתי. מה לתקן?"; break; }
+      if (Date.now() - t0 > BUDGET) { reply = "זה לוקח לי יותר מדי. תגיד לי מה לבחור כאן, או שאדלג?"; break; }
       let r;
       try {
         ctl = new AbortController();
+        const ac = ctl; setTimeout(() => { if (!halted) try { ac.abort(); } catch (e) {} }, 30000);
         const res = await fetch(`${API}/brain`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ system: sys, tools: TOOLS, messages }), signal: ctl.signal });
         if (!res.ok) { try { console.warn("SayOrder", res.status, await res.text()); } catch (e) {} reply = res.status === 429 ? "רגע, עומס. אפשר שוב?" : "תקלה רגעית. אפשר להגיד שוב?"; break; }
         r = await res.json();
@@ -225,6 +263,11 @@ ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – ת
       const uses = r.content.filter((c) => c.type === "tool_use");
       const said = r.content.filter((c) => c.type === "text").map((c) => c.text).join(" ").trim();
       if (r.stop_reason !== "tool_use" || !uses.length) {
+        // only customer-facing Hebrew ever reaches the bubble / the voice
+        if (said && !isHebrew(said)) {
+          if (!hebrewAsk) { hebrewAsk = true; messages.push({ role: "user", content: "[מערכת]: התשובה ללקוח חייבת להיות בעברית בלבד, משפט קצר אחד. כתוב אותה שוב בעברית." }); continue; }
+          reply = "סליחה, משהו השתבש. מה לעשות עכשיו?"; break;
+        }
         reply = said;
         // the customer spoke while we were finishing: answer that too
         if (interjections.length && !halted) { messages.push({ role: "user", content: `[הלקוח אמר תוך כדי]: ${interjections.splice(0).join(" · ")}` }); continue; }
@@ -234,6 +277,9 @@ ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – ת
       const results = [];
       for (const u of uses) { let out; if (halted) out = "בוטל: הלקוח ביקש לעצור."; else { try { out = await act(u.name, u.input || {}, text); } catch (e) { out = "שגיאה: " + e.message; } } results.push({ type: "tool_result", tool_use_id: u.id, content: out }); }
       const content = [...results];
+      // no progress (the page didn't change) → tell the model to move on instead of looping
+      const snap = snapshot(); if (snap === lastSnap) same++; else same = 0; lastSnap = snap;
+      if (same >= 2) content.push({ type: "text", text: "[מערכת]: שום דבר בעמוד לא השתנה כבר כמה פעולות. אל תחזור על אותה פעולה. אם זו בחירה שאינה חובה – לחץ המשך/הבא/הוספה לסל. אחרת עצור ושאל את הלקוח שאלה קצרה בעברית." });
       if (interjections.length) content.push({ type: "text", text: `[הלקוח אמר תוך כדי]: ${interjections.splice(0).join(" · ")}` });
       messages.push({ role: "user", content });
     }
@@ -251,6 +297,7 @@ ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – ת
   const synth = window.speechSynthesis;
   // iPhone can't listen while it speaks, so there you interrupt with a tap on the orb.
   const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  let typing = false; // the keyboard field has focus: the mic waits
   let rec = null, busy = false, talkId = 0, amp = 0, bump = 0, voice = null, voicesReady = false, speaking = "", flush = null;
   const pickVoice = () => { const all = synth?.getVoices() || []; if (all.length) voicesReady = true; const he = all.filter((v) => /^he|^iw/i.test(v.lang)); voice = he.find((v) => /asaf|avri|david|male/i.test(v.name)) || he[0] || null; };
   synth?.addEventListener?.("voiceschanged", pickVoice); pickVoice();
@@ -284,6 +331,7 @@ ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – ת
   // away (nothing it heard is ever used as your words) and start a clean one.
   function freshEar() { if (IOS) return; stopListening(); setTimeout(() => { if (S.open && !speaking) listen(); }, 300); }
   async function say(text) {
+    if (!S.open) return; // closed with ✕ while working: stay quiet
     ui.b.textContent = text;
     const id = ++talkId;
     const done = () => { if (id !== talkId) return; if (speaking) { lastSaid = speaking; lastEnd = Date.now(); } speaking = ""; if (!busy) setMood(rec ? "listening" : null); if (S.open && !busy) freshEar(); };
@@ -307,7 +355,7 @@ ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – ת
   // Always-on listening (also while Fogi talks or works): pauses don't end your turn;
   // ~2.6s of silence after the last word does. Your voice cuts Fogi off; his own echo doesn't.
   function listen() {
-    if (!SR || !S.open || rec) return;
+    if (!SR || !S.open || rec || typing) return;
     let said = "", live = "", quiet = null, me = null, mixedTo = -1, mixedWith = "";
     const deliver = () => {
       clearTimeout(quiet);
@@ -378,7 +426,7 @@ ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – ת
     if (rec) { if (norm(ui.me.textContent)) flush?.(); return; }
     listen();
   });
-  $("x").addEventListener("click", () => { S = { open: false, history: [], pending: null, menu: [] }; save(S); stopListening(); interrupt(); ui.wrap.classList.add("closed"); ui.b.textContent = ""; cursor.classList.remove("on"); setMood(null); ui.st.textContent = ""; });
+  $("x").addEventListener("click", () => { halt(); setClosed(true); S = { open: false, history: [], pending: null, menu: [] }; save(S); stopListening(); interrupt(); ui.f.classList.remove("on"); ui.wrap.classList.add("closed"); ui.b.textContent = ""; ui.me.textContent = ""; cursor.classList.remove("on"); setMood(null); ui.st.textContent = ""; });
   $("kb").addEventListener("click", () => { ui.f.classList.toggle("on"); if (ui.f.classList.contains("on")) ui.in.focus(); });
   $("br").addEventListener("click", () => { drawLessons(); $("ls").classList.toggle("on"); });
   $("ls").addEventListener("click", (e) => {
@@ -387,9 +435,22 @@ ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – ת
     if (e.target.id === "lclear" && confirm("למחוק את כל מה שפוגי למד באתר הזה?")) { lessons = []; saveLessons(); }
     if (e.target.id === "lcopy") navigator.clipboard?.writeText(lessons.map((l, i) => `${i + 1}. ${l}`).join("\n")).then(() => { e.target.textContent = "הועתק ✓"; });
   });
+  // Typing: the mic pauses while the field has focus (so speech doesn't mix into it), and the host page
+  // never sees our keys (some sites hijack Space / Enter for their own shortcuts).
+  ui.in.addEventListener("focus", () => { typing = true; stopListening(); ui.me.textContent = ""; });
+  ui.in.addEventListener("blur", () => { typing = false; setTimeout(() => { if (!typing && S.open && !speaking && !rec && !IOS) listen(); }, 400); });
+  for (const t of ["keydown", "keyup", "keypress"]) ui.in.addEventListener(t, (e) => {
+    e.stopPropagation();
+    if (t !== "keydown") return;
+    if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); ui.f.requestSubmit ? ui.f.requestSubmit() : ui.f.dispatchEvent(new Event("submit", { cancelable: true })); }
+    else if (e.key === " " && e.defaultPrevented) { const a = ui.in.selectionStart, b = ui.in.selectionEnd; ui.in.setRangeText(" ", a, b, "end"); }
+  });
   ui.f.addEventListener("submit", (e) => { e.preventDefault(); const t = norm(ui.in.value); ui.in.value = ""; if (!t) return; if (busy) { if (STOP.test(t)) halt(); else interjections.push(t); return; } interrupt(); stopListening(); answer(t); });
   function mount() { if (!host.isConnected) { document.body.appendChild(host); document.head.appendChild(pageStyle); } drawLessons(); }
+  // Sites that re-render the page (React/Vue) may throw Fogi out of the DOM: put him back.
+  setInterval(() => { if (!host.isConnected && document.body) { document.body.appendChild(host); if (!pageStyle.isConnected) document.head.appendChild(pageStyle); } }, 1000);
   function openAgent(fresh) {
+    setClosed(false);
     mount();
     ui.wrap.classList.remove("closed");
     if (fresh || !S.open) { S = { open: true, history: [], pending: null, menu: menuScan() }; save(S); say("היי, אני פוגי. מה בא לך להזמין?"); return; }
@@ -399,6 +460,6 @@ ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – ת
   window.__sayorder = { open: () => openAgent(false), scan: menuScan, snapshot, lessons: () => lessons };
   mount();
   if (S.open) openAgent(false);
-  else if (window.SAYORDER_AUTOSTART !== false && !window.SAYORDER_USERSCRIPT && typeof GM_info === "undefined") openAgent(true);
+  else if (window.SAYORDER_AUTOSTART !== false && !window.SAYORDER_USERSCRIPT && typeof GM_info === "undefined" && !isClosed()) openAgent(true);
   else setMood(null);
 })();
