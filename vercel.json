@@ -1,0 +1,5 @@
+{
+  "buildCommand": "node app/build.js",
+  "outputDirectory": "dist",
+  "functions": { "api/*.js": { "maxDuration": 30 } }
+}

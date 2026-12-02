@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const out = process.argv[2] || path.join(HERE, "..", "dist", "index.html");
-const MODULES = ["menu.js", "photos.js", "engine.js", "art.js", "live.js", "ai.js", "speech.js", "site.js", "voice.js", "ops.js"];
+const MODULES = ["menu.js", "photos.js", "engine.js", "art.js", "live.js", "api.js", "ai.js", "speech.js", "brain.js", "site.js", "driver.js", "voice.js", "ops.js"];
 const key = (p) => path.basename(p, ".js");
 function wrap(rel) {
   let src = fs.readFileSync(path.resolve(HERE, rel), "utf8");

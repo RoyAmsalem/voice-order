@@ -13,7 +13,7 @@ export function makeLine(itemId, { qty = 1, opts, person } = {}) {
   for (const g of it.groups || []) base[g] = [...(it.defaults?.[g] || (OPTIONS[g].default ? [OPTIONS[g].default] : []))];
   return { lid: newLid(), itemId, qty, opts: { ...base, ...(opts || {}) }, person: person || null };
 }
-export const cloneCart = (c) => ({ party: c.party, lines: c.lines.map((l) => ({ ...l, opts: Object.fromEntries(Object.entries(l.opts).map(([k, v]) => [k, [...v]])) })), asked: { ...c.asked }, notes: c.notes || "", mode: c.mode || "pickup" });
+export const cloneCart = (c) => ({ ...c, party: c.party, lines: c.lines.map((l) => ({ ...l, opts: Object.fromEntries(Object.entries(l.opts).map(([k, v]) => [k, [...v]])) })), asked: { ...c.asked }, notes: c.notes || "", mode: c.mode || "pickup", ...(c.names ? { names: [...c.names] } : {}), ...(c.contact ? { contact: { ...c.contact } } : {}) });
 export const emptyCart = () => ({ party: null, lines: [], asked: {}, notes: "", mode: "pickup" });
 
 export function linePrice(l) {

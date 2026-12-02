@@ -100,6 +100,12 @@ function drawBuilder() {
   $("#b-price").textContent = money(E.linePrice(draft) * draft.qty);
   $("#b-qty").textContent = draft.qty;
 }
+// For the voice agent: show the builder of a line that's already in the order,
+// and keep it in sync while the agent (or the customer) changes it.
+export function showBuilder(lid) { const l = S.cart.lines.find((x) => x.lid === lid); if (l) openBuilder(l.itemId, lid); }
+export function syncDraft() { if (!draft) return; const l = S.cart.lines.find((x) => x.lid === draft.lid); if (l) { draft = JSON.parse(JSON.stringify(l)); drawBuilder(); } }
+export const builderLid = () => draft?.lid || null;
+export { openDrawer, closeDrawer, closeModal };
 function toggleOpt(g, o) {
   const def = OPTIONS[g];
   const sel = draft.opts[g] || (draft.opts[g] = []);
@@ -108,6 +114,8 @@ function toggleOpt(g, o) {
   else if (sel.length < def.max) sel.push(o);
   else toast(`אפשר עד ${def.max} ב${def.label}`);
   drawBuilder();
+  // while Fogi is on the call, a tap on the site changes the order right away
+  if (document.body.classList.contains("agent-site")) { const c = E.cloneCart(S.cart); Object.assign(c, { names: S.cart.names, noNames: S.cart.noNames, upsold: S.cart.upsold, dealAsked: S.cart.dealAsked, contact: S.cart.contact }); const i = c.lines.findIndex((l) => l.lid === draft.lid); if (i >= 0) { c.lines[i] = JSON.parse(JSON.stringify(draft)); setCart(c, { source: "site" }); } }
 }
 
 // ---------------- cart drawer ----------------
@@ -140,7 +148,7 @@ function viewCheckout() {
   const mode = S.cart.mode || "pickup";
   return `<div class="co"><form id="co" novalidate><h1>כמעט סיימנו</h1>
     <div class="seg" role="radiogroup"><button type="button" role="radio" aria-checked="${mode === "pickup"}" data-act="mode" data-m="pickup">🛍️ איסוף · ${RESTAURANT.prepMinutes} דק'</button><button type="button" role="radio" aria-checked="${mode === "delivery"}" data-act="mode" data-m="delivery">🛵 משלוח · ${RESTAURANT.deliveryMinutes} דק'</button></div>
-    <label>שם<input id="co-name" required value="${esc(ls("name") || "")}" autocomplete="name" placeholder="איך לקרוא לך?"></label>
+    <label>שם<input id="co-name" required value="${esc(ls("name") || S.cart.names?.[0] || "")}" autocomplete="name" placeholder="איך לקרוא לך?"></label>
     <label>טלפון<input id="co-phone" required inputmode="tel" value="${esc(ls("phone") || "")}" autocomplete="tel" placeholder="050-0000000"></label>
     ${mode === "delivery" ? `<label>כתובת<input id="co-addr" required autocomplete="street-address" placeholder="רחוב, מספר, קומה"></label>` : ""}
     <label>הערה למטבח<input id="co-note" placeholder="למשל: לחתוך לשניים את טורטיית הילדים"></label>
@@ -194,7 +202,7 @@ function onClick(e) {
   else if (a === "quick") { if (S.soldOut.has(id)) return; const c = E.cloneCart(S.cart); const ex = c.lines.find((l) => l.itemId === id); if (ex) ex.qty++; else c.lines.push(E.makeLine(id)); setCart(c); toast(`נוסף: ${itemById(id).name}`); bump(); }
   else if (a === "opt") toggleOpt(b.dataset.g, b.dataset.o);
   else if (a === "dq") { draft.qty = Math.max(1, draft.qty + Number(b.dataset.d)); drawBuilder(); }
-  else if (a === "b-save") { const c = E.cloneCart(S.cart); const i = c.lines.findIndex((l) => l.lid === draft.lid); if (i >= 0) c.lines[i] = draft; else c.lines.push(draft); setCart(c); closeModal(); toast("נוסף להזמנה"); bump(); }
+  else if (a === "b-save") { const c = Object.assign(E.cloneCart(S.cart), { names: S.cart.names, noNames: S.cart.noNames, upsold: S.cart.upsold, dealAsked: S.cart.dealAsked, contact: S.cart.contact }); const i = c.lines.findIndex((l) => l.lid === draft.lid); if (i >= 0) c.lines[i] = draft; else c.lines.push(draft); setCart(c); closeModal(); toast("נוסף להזמנה"); bump(); }
   else if (a === "close-modal") closeModal();
   else if (a === "cart") openDrawer();
   else if (a === "close-drawer") closeDrawer();
@@ -209,6 +217,7 @@ function hideTip(forever) { const t = $("#fab-tip"); if (t) t.hidden = true; if 
 function bump() { const c = $(".cart-btn"); c?.classList.remove("bump"); void c?.offsetWidth; c?.classList.add("bump"); }
 function closeModal() { $("#modal").hidden = true; $("#modal").innerHTML = ""; draft = null; }
 
+window.__homeHTML = () => viewHome();
 export function boot() {
   document.addEventListener("click", onClick);
   document.addEventListener("submit", (e) => { if (e.target.id === "co") placeOrder(e); });

@@ -1,0 +1,7 @@
+{
+  "name": "sayorder",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node app/build.js" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.16.0" }
+}

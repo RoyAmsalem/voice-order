@@ -160,11 +160,28 @@ function renderConsole(main) {
       <div class="tscroll"><table class="tbl"><thead><tr><th>מסעדה</th><th>חיבור</th><th>סטטוס</th><th>הזמנות</th><th>% קוליות</th><th>סל ממוצע</th><th>עמלות שנחסכו</th></tr></thead><tbody>
       ${list.map((r) => `<tr><td><b>${esc(r.name)}</b>${r.sample ? ` <i class="pill">דוגמה</i>` : ""}${r.live ? ` <i class="pill voice">חי</i>` : ""}<br><small class="muted">${esc(r.city || "")}</small></td><td>${esc(PLATFORMS[r.platform] || r.platform)}</td><td><i class="pill ${r.status === "active" ? "ok" : "wait"}">${r.status === "active" ? "פעיל" : "בהקמה"}</i></td><td>${(r.stats?.orders ?? 0).toLocaleString("he-IL")}</td><td>${r.stats?.voiceShare ?? 0}%</td><td>${r.stats?.aov ? money(r.stats.aov) : "—"}</td><td>${money(r.stats?.saved || 0)}</td></tr>`).join("")}
       </tbody></table></div>
+      <div class="panel"><h3>🔎 פוגי קורא אתר שהוא לא מכיר</h3><p class="muted">כשמדביקים את שורת הקוד באתר של מסעדה, פוגי סורק את הדף כמו אדם: מנות, מחירים, כפתורי הוספה, עגלה וטופס תשלום, ומזהה על איזו פלטפורמה האתר בנוי. כך הוא יודע ללחוץ על הכפתורים של האתר עצמו ולהכניס להזמנה שלו.</p><button class="ghost" id="scan-btn">סריקה חיה של אתר הדמו</button><div id="scan-out"></div></div>
       <div class="panel"><h3>שלוש דרכים לחבר מסעדה</h3><ol><li><b>פלטפורמה</b> (Tabit, Wix Restaurants, Shopify, WooCommerce): התפריט נמשך וההזמנה נכנסת למערכת שלהם.</li><li><b>שורת קוד</b> בכל אתר: התפריט נקרא מהאתר או מתמונה, וההזמנה מנוהלת אצלנו ונשלחת למטבח.</li><li><b>דף מאורח</b> למסעדות בלי אתר: קישור לאינסטגרם, לגוגל ול-QR.</li></ol></div>`);
     $("#add-r").addEventListener("click", addRestaurant);
+    $("#scan-btn").addEventListener("click", scanDemo);
   };
   subs.add(draw); draw();
   return () => subs.delete(draw);
+}
+// Scan the demo site's home page with the same generic scanner used on any site.
+function scanDemo() {
+  const out = $("#scan-out");
+
+
+
+  out.innerHTML = `<p class="muted">סורק…</p>`;
+  // the home page markup, rendered without scripts, is what a crawler would see
+  const html = window.__homeHTML?.() || "";
+  const box = document.createElement("div");
+  box.innerHTML = html;
+  const r = window.SayOrder.scan(box);
+  out.innerHTML = `<ul class="scan"><li>פלטפורמה: <b>${esc(r.platform === "custom" ? "אתר בנוי בהתאמה (בלי פלטפורמה מוכרת)" : r.platform)}</b></li><li>מנות שזוהו: <b>${r.items.length}</b> – ${r.items.slice(0, 8).map((i) => `${esc(i.name)} (${i.price ? "₪" + i.price : "?"})`).join(", ")}${r.items.length > 8 ? "…" : ""}</li><li>כפתורי הוספה: <b>${r.items.filter((i) => i.add).length}</b></li><li>איך ההזמנה נכנסת לעגלה של האתר: <b>${esc(r.cartApi)}</b></li></ul>`;
+
 }
 function addRestaurant() {
   const d = document.createElement("div");
