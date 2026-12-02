@@ -255,28 +255,38 @@ ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – ת
   const pickVoice = () => { const all = synth?.getVoices() || []; if (all.length) voicesReady = true; const he = all.filter((v) => /^he|^iw/i.test(v.lang)); voice = he.find((v) => /asaf|avri|david|male/i.test(v.name)) || he[0] || null; };
   synth?.addEventListener?.("voiceschanged", pickVoice); pickVoice();
   function setMood(m) { ui.wrap.classList.remove("thinking", "talking", "listening"); if (m) ui.wrap.classList.add(m); ui.st.textContent = m === "listening" ? "● מקשיב… דברו בחופשיות" : m === "thinking" ? "פוגי עובד על זה… (אפשר להגיד \"עצור\")" : m === "talking" ? (IOS ? "לחצו על העיגול כדי לעצור אותו" : "אפשר להיכנס לו לדברים") : SR ? "לחצו על העיגול כדי לדבר" : "אפשר להקליד ⌨️"; }
-  const words = (t) => norm(t).replace(/[^֐-׿a-z0-9 ]/gi, " ").split(" ").filter((w) => w.length > 1);
+  const words = (t) => norm(t).replace(/['"׳״`]/g, "").replace(/[^֐-׿a-z0-9 ]/gi, " ").split(" ").filter((w) => w.length > 1);
   // Is what the mic heard just Fogi's own voice from the speaker?
   // Echo guard: what the mic hears while Fogi talks – and for ~2s after (recognition lags) –
   // may be his own voice from the speaker. Those words are never taken as your order.
   let lastSaid = "", lastEnd = 0;
-  const echoWindow = () => !!speaking || Date.now() - lastEnd < 2200;
+  const echoWindow = () => !!speaking || Date.now() - lastEnd < 1500;
+  // compare words loosely: without vowel letters (י ו א), and with or without a one-letter prefix (ו ה ש ב ל מ כ)
+  const vk = (w) => w.replace(/[יואה](?=.)/g, "").replace(/ה$/, "") || w;
+  const forms = (w) => { const f = [vk(w)]; if (/^[והשבלמכ]\S{3}/.test(w)) f.push(vk(w.slice(1))); return f; };
+  const near = (a, b) => { if (a === b) return true; if (Math.min(a.length, b.length) < 3 || Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; } else { if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } } return d + (a.length - i) + (b.length - j) <= 1; };
   const fogiWords = () => new Set(words(speaking + " " + lastSaid));
+  const isFogiWord = (w, sp) => { const a = forms(w); for (const f of sp) { if (f === w) return true; for (const x of a) for (const y of forms(f)) if (near(x, y)) return true; } return false; };
+  const stripFogi = (t, said) => { const sp = new Set(words(said)); return words(t).filter((w) => !isFogiWord(w, sp)).join(" "); };
   // Echo = a run of 3+ of Fogi's words in his order, or most of his sentence. Picking an option
   // he offered ("לולה בורגר" after "לולה בורגר או לולה צ'יפס?") is you, not an echo.
-  const longestRun = (h, f) => { let best = 0; for (let i = 0; i < h.length; i++) for (let j = 0; j < f.length; j++) { let k = 0; while (h[i + k] && h[i + k] === f[j + k]) k++; best = Math.max(best, k); } return best; };
+  const longestRun = (h, f) => { let best = 0; for (let i = 0; i < h.length; i++) for (let j = 0; j < f.length; j++) { let k = 0; while (h[i + k] && f[j + k] && isFogiWord(h[i + k], [f[j + k]])) k++; best = Math.max(best, k); } return best; };
   const isEcho = (heard) => {
     if (!echoWindow()) return false;
     const h = words(heard); if (!h.length) return true;
-    return [speaking, lastSaid].filter(Boolean).some((t) => { const f = words(t); const cover = new Set(h.filter((w) => f.includes(w))).size / Math.max(1, new Set(f).size); return longestRun(h, f) >= 3 || (cover >= 0.6 && h.length >= 3); });
+    return [speaking, lastSaid].filter(Boolean).some((t) => { const f = words(t); const fk = new Set(f); const cover = new Set(h.filter((w) => isFogiWord(w, fk))).size / Math.max(1, new Set(f).size); return longestRun(h, f) >= 3 || (cover >= 0.6 && h.length >= 3); });
   };
   // keep only the words that are not Fogi's (when you talk over him)
-  const ownWords = (heard) => { if (!echoWindow()) return heard; const sp = fogiWords(); return words(heard).filter((w) => !sp.has(w)).join(" "); };
-  function interrupt() { talkId++; if (speaking) { lastSaid = speaking; lastEnd = Date.now(); } speaking = ""; try { synth?.cancel(); } catch (e) {} setMood("listening"); }
+  const ownWords = (heard) => { if (!echoWindow()) return heard; const sp = fogiWords(); return words(heard).filter((w) => !isFogiWord(w, sp)).join(" "); };
+  function interrupt(keepEar) { talkId++; const was = speaking; if (speaking) { lastSaid = speaking; lastEnd = Date.now(); } speaking = ""; try { synth?.cancel(); } catch (e) {} setMood("listening"); if (was && !keepEar) freshEar(); }
+  // A new, empty ear: the recognition session that was open while Fogi talked heard his voice,
+  // and Chrome keeps finalizing that audio for a while after he stops. Throw the whole session
+  // away (nothing it heard is ever used as your words) and start a clean one.
+  function freshEar() { if (IOS) return; stopListening(); setTimeout(() => { if (S.open && !speaking) listen(); }, 300); }
   async function say(text) {
     ui.b.textContent = text;
     const id = ++talkId;
-    const done = () => { if (id !== talkId) return; if (speaking) { lastSaid = speaking; lastEnd = Date.now(); } speaking = ""; if (!busy) setMood(rec ? "listening" : null); if (S.open && !busy) setTimeout(listen, 200); };
+    const done = () => { if (id !== talkId) return; if (speaking) { lastSaid = speaking; lastEnd = Date.now(); } speaking = ""; if (!busy) setMood(rec ? "listening" : null); if (S.open && !busy) freshEar(); };
     if (!synth) return done();
     if (!voicesReady) { for (let i = 0; i < 10 && !voicesReady; i++) { await wait(100); pickVoice(); } }
     if (!voice) return done(); // only a Hebrew voice may read Hebrew; otherwise text only
@@ -286,7 +296,7 @@ ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – ת
       const u = new SpeechSynthesisUtterance(text.replace(/₪\s?(\d+)/g, "$1 שקלים").replace(/(\d+)\s?₪/g, "$1 שקלים"));
       u.lang = voice.lang; u.voice = voice; u.rate = 1.12; u.pitch = /asaf|avri|david|male/i.test(voice.name) ? 1 : 0.88;
       let started = false;
-      u.onstart = () => { started = true; speaking = text; if (id === talkId) setMood("talking"); if (!IOS) listen(); };
+      u.onstart = () => { started = true; speaking = text; if (id === talkId) setMood("talking"); if (!IOS) { stopListening(); listen(); } }; // while he talks the ear only listens for you cutting in
       u.onboundary = () => { bump = 0.6; };
       u.onend = done; u.onerror = done;
       synth.speak(u);
@@ -298,7 +308,7 @@ ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – ת
   // ~2.6s of silence after the last word does. Your voice cuts Fogi off; his own echo doesn't.
   function listen() {
     if (!SR || !S.open || rec) return;
-    let said = "", live = "", quiet = null, me = null;
+    let said = "", live = "", quiet = null, me = null, mixedTo = -1, mixedWith = "";
     const deliver = () => {
       clearTimeout(quiet);
       const t = norm(said + " " + live);
@@ -315,21 +325,35 @@ ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – ת
       r.lang = "he-IL"; r.continuous = true; r.interimResults = true;
       let base = 0; // results before this index were already used
       r.onresult = (e) => {
+        if (rec !== r) return; // an old session (it may have heard Fogi): ignore it
         let fin = "", inter = "";
         if (e.resultIndex < base) base = e.resultIndex; // a fresh result list (some browsers restart the count)
-        for (let i = base; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) fin += x[0].transcript + " "; else inter += x[0].transcript; }
+        if (speaking) { mixedTo = e.results.length - 1; mixedWith = speaking; }
+        for (let i = base; i < e.results.length; i++) { const x = e.results[i]; const t = i <= mixedTo ? stripFogi(x[0].transcript, mixedWith) : x[0].transcript; if (x.isFinal) fin += t + " "; else inter += t + " "; }
         const heard = norm(fin + inter);
-        if (isEcho(heard)) { live = ""; clearTimeout(quiet); ui.me.textContent = norm(said); if (e.results[e.results.length - 1].isFinal) base = e.results.length; return; } // Fogi hearing himself
-        // while he talks, only words that are clearly yours stop him (a short echo fragment must not)
-        if (speaking && words(ownWords(heard)).length < 1) return;
-        if (speaking) interrupt(); // you started talking: Fogi stops
+        // While Fogi talks nothing heard is ever kept as your words (it's mixed with his voice).
+        // It only decides whether you cut in: "עצור" or at least 2 new words that aren't his.
+        if (speaking) {
+          const mine = words(heard); // already without his words
+          if (STOP.test(heard) || (mine.length >= 2 && mine.join("").length >= 6)) {
+            // you cut in: he stops, and the same ear keeps listening to the rest of your sentence
+            interrupt(true);
+            live = heard.replace(/^((עצור|תעצור|רגע|חכה|תחכה|די|מספיק|תפסיק)\s*)+/, "").trim();
+            ui.me.textContent = live || "כן? אני מקשיב…";
+            clearTimeout(quiet); quiet = setTimeout(deliver, 2600);
+          }
+          return;
+        }
+        if (isEcho(heard)) { live = ""; clearTimeout(quiet); ui.me.textContent = norm(said); if (e.results[e.results.length - 1].isFinal) base = e.results.length; return; } // a late echo of Fogi
+        // right after he stops: a fragment made only of his words waits until it's final (an echo grows into his sentence)
+        if (echoWindow() && !e.results[e.results.length - 1].isFinal && words(heard).length && !words(ownWords(heard)).length) return;
         live = heard; bump = 0.7;
         ui.me.textContent = norm(said + " " + live);
         if (!busy) setMood("listening");
         clearTimeout(quiet); quiet = setTimeout(deliver, 2600);
       };
       r.onerror = (e) => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { rec = null; setMood(null); ui.st.textContent = "צריך לאשר מיקרופון (סמל המנעול ליד הכתובת), או להקליד ⌨️"; } };
-      r.onend = () => { if (rec !== r) return; if (live) { said = norm(said + " " + live); live = ""; } setTimeout(() => { if (rec === r && S.open) { try { start(); } catch (e) { rec = null; } } }, 100); };
+      r.onend = () => { if (rec !== r) return; if (live) { said = norm(said + " " + live); live = ""; } mixedTo = -1; setTimeout(() => { if (rec === r && S.open) { try { start(); } catch (e) { rec = null; } } }, 100); };
       r.start();
     };
     try { start(); if (!speaking && !busy) setMood("listening"); } catch (e) { rec = null; }
