@@ -1,0 +1,2653 @@
+<title>לה פוגטה</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&display=swap">
+<style>/* Layout: a dark, warm taqueria – charred espresso ground, tortilla cream type, tomato + mustard accents; the voice mode is a full-screen "kitchen pass" with the tray at its centre. */
+:root {
+  color-scheme: dark;
+  --bg: #17100d; --bg-2: #211612; --card: #2a1c17; --card-2: #33231c; --line: #4a3127; --ink: #fbeedd; --muted: #c9ad97;
+  --tomato: #ff5a36; --mustard: #ffbe3b; --lime: #9ccc4a; --chili: #e3342f; --ok: #7ed36a;
+  --display: "Secular One", "Rubik", Arial, sans-serif; --body: "Assistant", "Rubik", Arial, sans-serif;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .45);
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --bg: #fff6ea; --bg-2: #fdebd5; --card: #ffffff; --card-2: #fff3e2; --line: #efd2b4; --ink: #2a1610; --muted: #7d5a45; --tomato: #e8442e; --mustard: #d99412; --lime: #4f8f21; --ok: #2e8b3a; --shadow: 0 18px 40px rgba(120, 60, 20, .15); color-scheme: light } }
+:root[data-theme="light"] { --bg: #fff6ea; --bg-2: #fdebd5; --card: #ffffff; --card-2: #fff3e2; --line: #efd2b4; --ink: #2a1610; --muted: #7d5a45; --tomato: #e8442e; --mustard: #d99412; --lime: #4f8f21; --ok: #2e8b3a; --shadow: 0 18px 40px rgba(120, 60, 20, .15); color-scheme: light }
+
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5; direction: rtl; -webkit-tap-highlight-color: transparent; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 60; }
+[hidden] { display: none !important; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--mustard); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.1; margin: 0; text-wrap: balance; }
+.muted { color: var(--muted); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.primary { background: var(--tomato); color: #fff; border: 0; border-radius: 14px; padding: 11px 20px; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform .1s, filter .15s; }
+.primary:hover { filter: brightness(1.08); }
+.primary:active { transform: scale(.97); }
+.primary:disabled { opacity: .45; cursor: not-allowed; }
+.primary.big { padding: 15px 24px; font-size: 18px; border-radius: 16px; }
+.block { width: 100%; }
+.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 18px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.ghost:hover { border-color: var(--mustard); }
+.tag { position: absolute; top: 10px; inset-inline-start: 10px; font-style: normal; font-size: 12px; font-weight: 800; background: var(--mustard); color: #2a1610; border-radius: 999px; padding: 2px 10px; }
+.tag.hot { background: var(--tomato); color: #fff; }
+.tag.soldtag { background: #555; color: #fff; top: auto; bottom: 10px; }
+
+/* header */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 14px; padding-block: 10px; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo i { font-style: normal; width: 40px; height: 40px; border-radius: 12px; background: var(--tomato); display: grid; place-items: center; font-size: 22px; transform: rotate(-6deg); }
+.logo b { font-family: var(--display); font-size: 24px; display: block; line-height: 1; }
+.logo small { color: var(--muted); font-size: 12px; }
+.top nav { display: flex; gap: 4px; margin-inline-start: auto; }
+.top nav a { text-decoration: none; padding: 8px 12px; border-radius: 10px; color: var(--muted); font-weight: 700; }
+.top nav a:hover { color: var(--ink); background: var(--card); }
+.cart-btn { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 8px 14px; cursor: pointer; font-weight: 800; position: relative; }
+.cart-btn .n { background: var(--tomato); color: #fff; border-radius: 999px; min-width: 22px; height: 22px; display: grid; place-items: center; font-size: 12px; padding: 0 6px; }
+.cart-btn.bump { animation: bump .45s; }
+@keyframes bump { 40% { transform: scale(1.15) rotate(-4deg); } }
+
+main { padding-block: 22px 120px; display: flex; flex-direction: column; gap: 34px; }
+.sec-h { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.sec-h h2, .cat h2 { font-size: clamp(24px, 3.4vw, 34px); }
+.sec-h small { color: var(--muted); }
+
+/* hero */
+.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; align-items: center; background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--tomato) 26%, transparent), transparent 55%), radial-gradient(100% 100% at 100% 100%, color-mix(in srgb, var(--mustard) 18%, transparent), transparent 55%), var(--bg-2); border: 1px solid var(--line); border-radius: 30px; padding: clamp(22px, 4vw, 48px); overflow: hidden; }
+.kicker { display: inline-block; background: var(--mustard); color: #2a1610; font-weight: 800; font-size: 13px; border-radius: 999px; padding: 4px 12px; transform: rotate(-2deg); }
+.hero h1 { font-size: clamp(40px, 7vw, 76px); margin: 14px 0; letter-spacing: -.5px; }
+.hero h1 .hl { color: var(--mustard); }
+.hero p { color: var(--muted); font-size: 18px; max-width: 42ch; margin: 0 0 20px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.mic-cta { display: flex; align-items: center; gap: 14px; background: var(--tomato); color: #fff; border: 0; border-radius: 22px; padding: 12px 22px 12px 14px; cursor: pointer; box-shadow: 0 14px 34px color-mix(in srgb, var(--tomato) 45%, transparent); text-align: start; transition: transform .15s; }
+.mic-cta:hover { transform: translateY(-2px) rotate(-1deg); }
+.mic-dot { width: 54px; height: 54px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 26px; animation: ring 2s infinite; }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .55); } 70% { box-shadow: 0 0 0 16px rgba(255, 255, 255, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } }
+.mic-cta b { display: block; font-size: 20px; font-family: var(--display); font-weight: 400; }
+.mic-cta small { opacity: .9; }
+.facts { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 14.5px; }
+.hero-art { position: relative; display: grid; place-items: center; min-height: 320px; }
+.hero-art .dish { width: min(330px, 80%); height: auto; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .5)); animation: spin 60s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.hero-mascot { position: absolute; top: -6px; inset-inline-end: 4%; width: 120px; z-index: 2; animation: bob 3s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-8px) rotate(3deg); } }
+.bubble { position: absolute; top: 6px; inset-inline-start: 0; max-width: 230px; background: var(--card); border: 1.5px solid var(--line); border-radius: 18px 18px 18px 4px; padding: 10px 14px; font-size: 14px; z-index: 2; box-shadow: var(--shadow); }
+
+/* deals + menu */
+.deals { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+.deal { position: relative; scroll-snap-align: start; background: var(--card); border: 1.5px dashed var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+.deal b { font-family: var(--display); font-weight: 400; font-size: 20px; }
+.deal span { color: var(--muted); font-size: 14px; }
+.deal-p { position: absolute; top: -10px; inset-inline-end: 14px; background: var(--mustard); color: #2a1610; font-weight: 900; border-radius: 12px; padding: 4px 10px; transform: rotate(4deg); }
+.deal .tag { position: static; align-self: flex-start; margin-top: 6px; }
+.menu { display: flex; flex-direction: column; gap: 30px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; transition: transform .18s, box-shadow .18s; }
+.card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.card.sold { opacity: .5; }
+.card-art { position: relative; border: 0; padding: 14px; background: radial-gradient(circle at 50% 55%, var(--card-2), var(--bg-2)); cursor: pointer; display: grid; place-items: center; }
+.card-art .dish { width: 100%; max-width: 200px; height: auto; transition: transform .4s; }
+.card:hover .dish { transform: rotate(-8deg) scale(1.04); }
+.card-b { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.card-b b { font-family: var(--display); font-weight: 400; font-size: 20px; }
+.card-b span { color: var(--muted); font-size: 14px; flex: 1; }
+.card-f { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.card-f em { font-style: normal; font-weight: 900; font-size: 19px; color: var(--mustard); }
+.add { width: 42px; height: 42px; border-radius: 14px; border: 0; background: var(--tomato); color: #fff; font-size: 24px; cursor: pointer; transition: transform .12s; }
+.add:active { transform: scale(.9) rotate(90deg); }
+
+/* builder modal */
+#modal { position: fixed; inset: 0; z-index: 80; background: rgba(10, 5, 3, .7); display: grid; place-items: center; padding: 16px; }
+.sheet { position: relative; width: min(860px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--bg-2); border: 1px solid var(--line); border-radius: 26px; display: grid; grid-template-columns: 300px 1fr; grid-template-rows: 1fr auto; box-shadow: var(--shadow); animation: up .3s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes up { from { transform: translateY(30px); opacity: 0; } }
+.x { position: absolute; top: 10px; inset-inline-end: 10px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--card); cursor: pointer; font-size: 22px; z-index: 2; }
+.b-art { display: grid; place-items: center; padding: 20px; background: radial-gradient(circle, var(--card-2), var(--bg-2)); position: sticky; top: 0; }
+.b-art .dish { width: 100%; height: auto; }
+.b-art .ly.seen, .dish-card.seen { animation: none; }
+.ly { animation: drop .35s cubic-bezier(.2, .9, .3, 1.3) backwards; animation-delay: calc(var(--i) * 30ms); }
+.b-body { padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+.b-body h2 { font-size: 30px; }
+fieldset { border: 0; padding: 0; margin: 0; }
+legend { font-weight: 800; margin-bottom: 6px; }
+legend small { color: var(--muted); font-weight: 400; }
+.opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.opt { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-weight: 600; transition: background .12s, border-color .12s, transform .1s; }
+.opt i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); border: 1px solid rgba(255, 255, 255, .3); }
+.opt.on { border-color: var(--mustard); background: color-mix(in srgb, var(--mustard) 18%, var(--card)); }
+.opt:active { transform: scale(.95); }
+.opt small { color: var(--muted); }
+.b-foot { grid-column: 1 / -1; display: flex; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--line); background: var(--bg-2); position: sticky; bottom: 0; }
+.b-foot .primary { flex: 1; }
+.qty { display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; }
+.qty button { width: 42px; height: 46px; border: 0; background: none; cursor: pointer; font-size: 20px; }
+.qty span { min-width: 26px; text-align: center; font-weight: 800; }
+
+/* drawer */
+#scrim { position: fixed; inset: 0; background: rgba(10, 5, 3, .6); z-index: 70; }
+#drawer { position: fixed; top: 0; bottom: 0; left: 0; width: min(420px, 100%); background: var(--bg-2); z-index: 75; display: flex; flex-direction: column; border-inline-end: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); animation: slide .3s; }
+@keyframes slide { from { transform: translateX(-100%); } }
+#drawer header { display: flex; justify-content: space-between; align-items: center; padding: 16px; border-bottom: 1px solid var(--line); }
+#drawer header h2 { font-size: 26px; }
+#drawer-b { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.rc { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.rc li { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: center; background: var(--card); border-radius: 14px; padding: 8px; }
+.rc li.flash { animation: flash 1s; }
+@keyframes flash { 0% { background: color-mix(in srgb, var(--mustard) 40%, var(--card)); } }
+.rc-n { display: flex; flex-direction: column; min-width: 0; }
+.rc-n small { color: var(--muted); font-size: 12.5px; }
+.rc-p { font-weight: 800; }
+.rc-a { grid-column: 2 / -1; display: flex; gap: 6px; justify-content: flex-end; }
+.rc-a button { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line); background: none; cursor: pointer; }
+.rc-deal { display: flex; justify-content: space-between; background: color-mix(in srgb, var(--ok) 16%, var(--card)); color: var(--ok); border-radius: 12px; padding: 8px 12px; font-weight: 700; }
+.rc-sum { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.rc-total { font-size: 20px; }
+.rc-total b { font-family: var(--display); font-weight: 400; font-size: 28px; color: var(--mustard); }
+.empty { text-align: center; padding: 30px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.empty.big { padding-block: 70px; }
+
+/* checkout + done */
+.co { display: grid; grid-template-columns: 1fr 380px; gap: 22px; align-items: start; }
+#co { display: flex; flex-direction: column; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 22px; }
+#co h1 { font-size: 34px; }
+#co label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+#co input:not([type=radio]) { background: var(--bg-2); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg-2); padding: 5px; border-radius: 16px; }
+.seg button { border: 0; background: none; border-radius: 12px; padding: 12px; font-weight: 800; cursor: pointer; }
+.seg button[aria-checked=true] { background: var(--tomato); color: #fff; }
+.pays { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.pay input { position: absolute; opacity: 0; }
+.pay span { display: block; text-align: center; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 4px; cursor: pointer; font-weight: 700; }
+.pay input:checked + span { border-color: var(--mustard); background: color-mix(in srgb, var(--mustard) 14%, var(--card)); }
+.co-sum { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 18px; position: sticky; top: 90px; display: flex; flex-direction: column; gap: 10px; }
+.done:not(li) { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; padding-block: 30px; }
+.done-m { width: 160px; }
+.done h1 { font-size: clamp(30px, 5vw, 46px); }
+.track { list-style: none; display: flex; gap: 6px; padding: 0; margin: 10px 0; width: min(560px, 100%); }
+.track li { flex: 1; padding-top: 16px; position: relative; font-size: 14px; color: var(--muted); }
+.track li::before { content: ""; position: absolute; top: 0; inset-inline: 0; height: 8px; border-radius: 8px; background: var(--card-2); }
+.track li.done::before { background: var(--ok); }
+.track li.now::before { background: var(--mustard); animation: pulse 1.4s infinite; }
+.track li.now { color: var(--ink); font-weight: 800; }
+@keyframes pulse { 50% { opacity: .55; } }
+
+/* toasts */
+#toasts { position: fixed; z-index: 200; top: calc(76px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+.toast { background: var(--ink); color: var(--bg); border-radius: 14px; padding: 10px 16px; font-weight: 700; box-shadow: var(--shadow); animation: up .3s; max-width: calc(100vw - 32px); }
+.toast.out { opacity: 0; transition: opacity .3s; }
+
+/* demo switcher */
+.mode-sw { position: fixed; z-index: 90; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); right: calc(14px + env(safe-area-inset-right, 0px)); display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--card) 85%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: 13px; }
+.mode-sw a { position: relative; text-decoration: none; padding: 6px 11px; border-radius: 999px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.mode-sw a.on { background: var(--tomato); color: #fff; }
+.mode-sw .cnt { position: absolute; top: -6px; left: -2px; background: var(--mustard); color: #2a1610; border-radius: 999px; min-width: 18px; height: 18px; font-size: 11px; display: grid; place-items: center; animation: pulse 1.2s infinite; }
+body.voice-open .mode-sw { display: none; }
+body.app-mode .top, body.app-mode .foot { display: none; }
+
+/* ============ VOICE MODE ============ */
+#voice { position: fixed; inset: 0; z-index: 100; background: radial-gradient(80% 60% at 100% 0%, color-mix(in srgb, var(--tomato) 22%, transparent), transparent 60%), radial-gradient(70% 60% at 0% 100%, color-mix(in srgb, var(--mustard) 14%, transparent), transparent 60%), var(--bg); animation: fade .25s; }
+@keyframes fade { from { opacity: 0; } }
+.v-wrap { height: 100%; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.v-head { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.v-brand b { font-family: var(--display); font-size: 22px; display: block; line-height: 1; }
+.v-brand small { color: var(--mustard); font-weight: 800; }
+.v-steps { list-style: none; display: flex; gap: 4px; padding: 0; margin: 0 auto; overflow-x: auto; scrollbar-width: none; }
+.v-steps li { flex-shrink: 0; white-space: nowrap; padding: 6px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 700; color: var(--muted); background: var(--card); border: 1px solid var(--line); transition: all .25s; }
+.v-steps li.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+.v-steps li.ok::before { content: "✓ "; }
+.v-steps li.now { background: var(--mustard); color: #2a1610; border-color: var(--mustard); transform: scale(1.06); }
+.v-tools { display: flex; gap: 6px; }
+.v-ic { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-size: 18px; }
+.v-ic[aria-pressed=true] { border-color: var(--mustard); }
+.v-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 360px 1fr 300px; gap: 14px; padding: 14px; }
+.v-talk, .v-tray, .v-receipt { min-height: 0; display: flex; flex-direction: column; }
+.v-talk { background: var(--bg-2); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; }
+.v-stage { display: grid; place-items: center; padding: 14px 0 6px; position: relative; }
+.v-stage .mascot { width: 150px; height: 150px; overflow: visible; }
+.v-log { flex: 1; overflow-y: auto; padding: 8px 14px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
+.vm { max-width: 92%; animation: up .3s; }
+.vm.a { align-self: flex-start; }
+.vm.a p { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 18px 18px 18px 4px; padding: 10px 14px; font-size: 16px; }
+.vm.u { align-self: flex-end; background: var(--tomato); color: #fff; border-radius: 18px 18px 4px 18px; padding: 9px 14px; font-weight: 600; }
+.vm.typing p { display: flex; gap: 4px; }
+.vm.typing i { width: 8px; height: 8px; border-radius: 50%; background: var(--mustard); animation: bob .9s infinite; }
+.vm.typing i:nth-child(2) { animation-delay: .15s; } .vm.typing i:nth-child(3) { animation-delay: .3s; }
+.v-cards { display: flex; gap: 8px; overflow-x: auto; padding: 8px 2px 4px; scroll-snap-type: x mandatory; }
+.v-cards button { scroll-snap-align: start; flex: 0 0 104px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 8px 6px; cursor: pointer; transition: transform .15s, border-color .15s; }
+.v-cards button:hover { transform: translateY(-3px) rotate(-2deg); border-color: var(--mustard); }
+.v-cards button:active { transform: scale(.94); }
+.v-cards svg { width: 70px; height: 70px; }
+.v-cards b { font-size: 13px; line-height: 1.2; text-align: center; }
+.v-cards small { color: var(--mustard); font-weight: 800; font-size: 12px; }
+.v-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.v-chips button { border: 1.5px solid var(--mustard); background: transparent; color: var(--ink); border-radius: 999px; padding: 7px 14px; cursor: pointer; font-weight: 700; }
+.v-chips button:hover { background: var(--mustard); color: #2a1610; }
+.v-live { margin: 0 14px 8px; padding: 8px 12px; border-radius: 14px; border: 1.5px dashed var(--mustard); color: var(--mustard); font-weight: 700; min-height: 38px; }
+.v-live::after { content: "▍"; animation: pulse .8s infinite; }
+.v-demo { display: flex; justify-content: space-between; align-items: center; margin: 0 14px 8px; padding: 6px 12px; border-radius: 12px; background: var(--card); font-size: 14px; }
+.v-demo button { border: 0; background: var(--tomato); color: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-weight: 700; }
+.v-input { display: flex; gap: 10px; align-items: center; padding: 12px; border-top: 1px solid var(--line); }
+.v-mic { flex-shrink: 0; width: 66px; height: 66px; border-radius: 50%; border: 0; cursor: pointer; background: var(--tomato); color: #fff; display: grid; place-items: center; box-shadow: 0 10px 26px color-mix(in srgb, var(--tomato) 50%, transparent); transition: transform .15s; }
+.v-mic:active { transform: scale(.92); }
+.v-mic.on { background: var(--ok); animation: ring 1.2s infinite; }
+.v-in { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.v-hint { color: var(--muted); font-size: 12.5px; font-weight: 700; }
+.v-in input { background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 11px 14px; min-width: 0; }
+.v-in input:focus { border-color: var(--mustard); outline: none; }
+
+.v-tray { background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--mustard) 9%, transparent), transparent 65%); border: 1px solid var(--line); border-radius: 24px; padding: 14px; overflow: hidden; }
+.v-tray h2 { font-size: 24px; margin-bottom: 8px; }
+.tray { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; align-content: start; padding: 4px; }
+.tray-empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 40px 10px; color: var(--muted); text-align: center; }
+.plate { width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, var(--card-2) 55%, var(--card) 56%, var(--card) 70%, var(--line) 71%); box-shadow: inset 0 6px 20px rgba(0, 0, 0, .35); animation: bob 4s ease-in-out infinite; }
+.dish-card { position: relative; margin: 0; background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 10px; display: flex; flex-direction: column; gap: 6px; animation: land .5s cubic-bezier(.2, .9, .3, 1.3); }
+@keyframes land { from { transform: translateY(-30px) scale(.8) rotate(-6deg); opacity: 0; } }
+.dish-card.ghost { border-style: dashed; border-color: var(--mustard); background: color-mix(in srgb, var(--mustard) 8%, var(--card)); }
+.dish-card.pop { animation: popin .6s; }
+@keyframes popin { 30% { transform: scale(1.05); box-shadow: 0 0 0 4px color-mix(in srgb, var(--mustard) 55%, transparent); } }
+.dc-art { position: relative; display: grid; place-items: center; }
+.dc-art .dish { width: 100%; max-width: 170px; height: auto; }
+.dc-q { position: absolute; top: 4px; inset-inline-start: 4px; background: var(--tomato); color: #fff; border-radius: 999px; padding: 2px 10px; font-weight: 900; }
+.ly.seen, .dish-card.seen { animation: none; }
+.ly { animation: drop .45s cubic-bezier(.2, .9, .3, 1.4) backwards; animation-delay: calc(var(--i) * 55ms); transform-origin: 120px 120px; }
+@keyframes drop { from { transform: translateY(-26px) scale(1.25); opacity: 0; } }
+.dish-card figcaption { display: flex; flex-direction: column; gap: 2px; }
+.dish-card figcaption b { font-family: var(--display); font-weight: 400; font-size: 18px; }
+.dish-card figcaption small { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.dish-card figcaption em { font-style: normal; font-weight: 900; color: var(--mustard); }
+.dc-x { position: absolute; top: 8px; inset-inline-end: 8px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg-2); cursor: pointer; opacity: .6; }
+.dc-x:hover { opacity: 1; }
+.dc-live { position: absolute; top: 8px; inset-inline-end: 10px; font-size: 12px; font-weight: 800; color: var(--mustard); animation: pulse 1s infinite; }
+.v-nudge { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 16px; background: color-mix(in srgb, var(--ok) 14%, var(--card)); border: 1.5px solid color-mix(in srgb, var(--ok) 45%, var(--line)); animation: up .35s; }
+.v-nudge span:nth-child(2) { flex: 1; }
+.v-nudge small { color: var(--muted); display: block; }
+.v-nudge button { border: 0; background: var(--ok); color: #10240a; font-weight: 900; border-radius: 12px; padding: 9px 14px; cursor: pointer; }
+.nd-art svg { width: 44px; height: 44px; }
+.v-receipt { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 16px; gap: 12px; }
+.vr { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.vr-top { display: flex; justify-content: space-between; color: var(--muted); font-weight: 700; font-size: 14px; }
+.vr-lines { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding-block: 10px; font-variant-numeric: tabular-nums; }
+.vr-lines li { display: flex; justify-content: space-between; gap: 8px; animation: up .3s; }
+.vr-lines li.ghost { color: var(--mustard); }
+.vr-deal { display: flex; justify-content: space-between; color: var(--ok); font-weight: 800; }
+.vr-total { display: flex; justify-content: space-between; align-items: baseline; }
+.vr-total b { font-family: var(--display); font-weight: 400; font-size: 38px; color: var(--mustard); }
+.vr-save { color: var(--ok); font-weight: 700; }
+
+/* mascot */
+.mascot { width: 100%; height: auto; overflow: visible; }
+.mascot .m-rings circle { fill: none; stroke: var(--mustard); stroke-width: 3; opacity: 0; transform-origin: 80px 96px; }
+.listening .mascot .m-rings circle { animation: rings 1.4s infinite; }
+.listening .mascot .m-rings circle:nth-child(2) { animation-delay: .4s; }
+@keyframes rings { 0% { opacity: .7; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.15); } }
+.mascot .m-body { transform-origin: 80px 144px; animation: breathe 3.5s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.03) rotate(-1deg); } }
+.mascot .m-eye { animation: blink 4.5s infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.mascot .m-mouth { transform-origin: 80px 121px; transform-box: view-box; }
+.talking .mascot .m-mouth { animation: chat .22s ease-in-out infinite alternate; }
+@keyframes chat { from { transform: scaleY(.4); } to { transform: scaleY(1.5); } }
+.talking .mascot .m-body { animation: talkbob .44s ease-in-out infinite; }
+@keyframes talkbob { 50% { transform: translateY(-3px) rotate(1.5deg); } }
+.mascot .m-pupil { transition: transform .3s; }
+.thinking .mascot .m-pupil { transform: translate(2px, -4px); }
+.listening .mascot .m-pupil { transform: translateY(-2px) scale(1.12); transform-box: fill-box; transform-origin: center; }
+.listening .mascot .m-fill { animation: wiggle 1.2s ease-in-out infinite; transform-origin: 80px 78px; }
+@keyframes wiggle { 50% { transform: translateY(-2px) rotate(1.5deg); } }
+.happy .mascot .m-body { animation: hop .5s; }
+@keyframes hop { 40% { transform: translateY(-10px) rotate(-4deg); } }
+
+/* ============ OPS ============ */
+.ops { display: flex; flex-direction: column; gap: 16px; }
+.ops-h { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.ops-b { display: flex; align-items: center; gap: 10px; }
+.ops-b .mascot { width: 52px; }
+.ops-b b { font-family: var(--display); font-weight: 400; font-size: 22px; display: block; line-height: 1.1; }
+.ops-b small { color: var(--muted); }
+.ops-t { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px; overflow-x: auto; }
+.ops-t a { text-decoration: none; padding: 8px 14px; border-radius: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.ops-t a.on { background: var(--tomato); color: #fff; }
+body.app-mode main { padding-top: 18px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.panel.warn { border-color: var(--mustard); }
+.panel h3 { font-size: 20px; }
+.panel h4 { margin: 8px 0 0; }
+.panel ul, .panel ol { margin: 0; padding-inline-start: 20px; }
+.pad { padding: 10px; }
+.kds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: start; }
+.kcol { background: var(--bg-2); border: 1px solid var(--line); border-radius: 20px; padding: 10px; display: flex; flex-direction: column; gap: 10px; min-height: 300px; }
+.kcol h2 { font-size: 22px; display: flex; justify-content: space-between; padding: 4px 6px; }
+.kcol h2 span { background: var(--card); border-radius: 10px; padding: 0 10px; font-family: var(--body); font-weight: 800; font-size: 16px; }
+.k-new h2 { color: var(--tomato); }
+.ticket { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 8px; animation: land .5s; }
+.ticket header { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.ticket header b { font-family: var(--display); font-weight: 400; font-size: 22px; }
+.ticket time { margin-inline-start: auto; color: var(--muted); font-size: 12px; }
+.ticket ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.ticket li { display: grid; grid-template-columns: 40px 1fr; gap: 8px; align-items: center; }
+.ticket li small { display: block; color: var(--muted); font-size: 12.5px; }
+.t-note { margin: 0; background: color-mix(in srgb, var(--mustard) 14%, var(--card)); border-radius: 10px; padding: 6px 10px; font-size: 14px; }
+.ticket footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.pill { display: inline-block; font-style: normal; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 9px; background: var(--card-2); color: var(--muted); }
+.pill.voice { background: color-mix(in srgb, var(--tomato) 22%, var(--card)); color: var(--tomato); }
+.pill.ok { background: color-mix(in srgb, var(--ok) 18%, var(--card)); color: var(--ok); }
+.pill.wait { background: color-mix(in srgb, var(--mustard) 20%, var(--card)); color: var(--mustard); }
+.tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; background: none; padding: 10px 14px; cursor: pointer; font-weight: 700; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; }
+.tabs button[aria-selected=true] { color: var(--ink); border-color: var(--tomato); }
+.tabp { display: flex; flex-direction: column; gap: 14px; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 2px; }
+.kpi span { color: var(--muted); font-size: 13.5px; }
+.kpi b { font-family: var(--display); font-weight: 400; font-size: 30px; color: var(--mustard); font-variant-numeric: tabular-nums; }
+.kpi small { color: var(--muted); font-size: 12.5px; }
+textarea { background: var(--bg-2); border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; width: 100%; resize: vertical; line-height: 1.6; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.row.end { justify-content: flex-end; }
+.file { cursor: pointer; }
+.rules { list-style: none; padding: 0 !important; display: flex; flex-direction: column; gap: 6px; }
+.rules li { background: var(--bg-2); border-radius: 10px; padding: 8px 10px; }
+.learned { border-color: var(--ok); animation: up .4s; }
+.avail { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.av { display: grid; grid-template-columns: 44px 1fr auto; grid-template-rows: auto auto; align-items: center; gap: 0 8px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; padding: 8px; cursor: pointer; }
+.av span { grid-row: 1 / 3; }
+.av i { font-style: normal; font-size: 12px; color: var(--ok); }
+.av.off { opacity: .6; }
+.av.off i { color: var(--tomato); }
+.av input { grid-row: 1 / 3; grid-column: 3; width: 20px; height: 20px; accent-color: var(--ok); }
+.code { display: flex; gap: 8px; align-items: center; background: #0e0806; border: 1px solid var(--line); border-radius: 12px; padding: 10px; overflow-x: auto; }
+.code code { white-space: nowrap; font-size: 13px; flex: 1; color: #ffd9a0; }
+.con-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.con-h h1 { font-size: 34px; }
+.tscroll { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
+.tbl { width: 100%; border-collapse: collapse; min-width: 760px; }
+.tbl th, .tbl td { padding: 12px; border-bottom: 1px solid var(--line); text-align: start; }
+.tbl th { color: var(--muted); font-size: 13px; }
+.modal-bg { position: fixed; inset: 0; z-index: 120; background: rgba(10, 5, 3, .7); display: grid; place-items: center; padding: 16px; }
+.mcard { width: min(520px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; background: var(--bg-2); border: 1px solid var(--line); border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 10px; animation: up .3s; }
+.mcard label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+.mcard input:not([type=file]), .mcard select { background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px; }
+.mcard fieldset { display: flex; flex-direction: column; gap: 8px; }
+.menu-prev { max-height: 220px; overflow-y: auto; background: var(--card); border-radius: 12px; padding: 10px; font-size: 14px; }
+.guide { display: flex; flex-direction: column; gap: 16px; max-width: 900px; }
+.guide h1 { font-size: 40px; }
+.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.step { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+.step i { font-style: normal; font-size: 26px; }
+.step span { color: var(--muted); }
+.foot { border-top: 1px solid var(--line); padding-block: 26px calc(80px + env(safe-area-inset-bottom, 0px)); color: var(--muted); font-size: 14px; }
+.foot .wrap { display: flex; flex-direction: column; gap: 6px; }
+
+/* responsive */
+@media (max-width: 1100px) {
+  .v-body { grid-template-columns: 330px 1fr; }
+  .v-receipt { grid-column: 1 / -1; flex-direction: row; align-items: center; }
+  .v-receipt .vr { flex-direction: row; align-items: center; overflow: visible; }
+  .vr-lines, .vr-top, .vr-deal { display: none; }
+  .v-pay { width: auto; }
+}
+@media (max-width: 900px) {
+  .hero, .co { grid-template-columns: 1fr; }
+  .hero-art { order: -1; min-height: 240px; }
+  .sheet { grid-template-columns: 1fr; }
+  .b-art { position: static; max-height: 280px; }
+  .b-art .dish { max-width: 230px; }
+  .kds, .kpis, .flow { grid-template-columns: 1fr 1fr; }
+  .top nav { display: none; }
+}
+@media (max-width: 700px) {
+  .v-body { display: flex; flex-direction: column; padding: 8px; gap: 8px; overflow: hidden; }
+  .v-tray { order: -1; flex: 0 0 auto; max-height: 38vh; padding: 8px; }
+  .v-tray h2 { display: none; }
+  .tray { grid-auto-flow: column; grid-auto-columns: 150px; grid-template-columns: none; overflow-x: auto; overflow-y: hidden; }
+  .dish-card { padding: 6px; }
+  .dish-card figcaption small { display: none; }
+  .v-talk { flex: 1; min-height: 0; }
+  .v-stage { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .v-receipt { flex: 0 0 auto; padding: 10px; }
+  .vr-total b { font-size: 26px; }
+  .v-head { padding: 8px 10px; gap: 8px; }
+  .v-brand { display: none; }
+  .v-steps { margin: 0; flex: 1; }
+  .v-mic { width: 58px; height: 58px; }
+  .kds, .kpis, .flow, .pays { grid-template-columns: 1fr; }
+  .pays { grid-template-columns: 1fr 1fr; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .card-b span { display: none; }
+  .hero h1 { font-size: 44px; }
+  .bubble { display: none; }
+  .mode-sw { left: 50%; right: auto; transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ============ guided questions ============ */
+.q-panel { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+.q-panel.past { opacity: .55; pointer-events: none; max-height: 76px; overflow: hidden; mask-image: linear-gradient(#000 40%, transparent); -webkit-mask-image: linear-gradient(#000 40%, transparent); }
+.vm.a:has(.q-panel) { max-width: 100%; align-self: stretch; }
+.qcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.qc { position: relative; display: flex; flex-direction: column; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; overflow: hidden; transition: border-color .15s, transform .15s; animation: up .3s backwards; }
+.qc:nth-child(2) { animation-delay: .04s; } .qc:nth-child(3) { animation-delay: .08s; } .qc:nth-child(4) { animation-delay: .12s; } .qc:nth-child(5) { animation-delay: .16s; } .qc:nth-child(6) { animation-delay: .2s; } .qc:nth-child(7) { animation-delay: .24s; }
+.qc:hover { border-color: var(--mustard); transform: translateY(-2px); }
+.qc.on { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--card)); }
+.qc-b { border: 0; background: none; padding: 8px 4px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.qc-b:active { transform: scale(.95); }
+.qc-b svg { width: 70px; height: 70px; }
+.qc-b b { font-size: 13.5px; line-height: 1.2; text-align: center; }
+.qc-b small { color: var(--mustard); font-weight: 800; font-size: 12px; }
+.qc-c { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px; border-top: 1px solid var(--line); }
+.qc-c button { width: 30px; height: 30px; border-radius: 10px; border: 0; background: var(--tomato); color: #fff; font-size: 18px; font-weight: 900; cursor: pointer; }
+.qc-c button[data-v=dec] { background: var(--card-2); color: var(--ink); }
+.qc-c i { font-style: normal; font-weight: 900; min-width: 16px; text-align: center; }
+.opt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.opt-grid button { display: flex; align-items: center; gap: 8px; text-align: start; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 11px 10px; cursor: pointer; font-weight: 700; font-size: 15px; transition: border-color .12s, background .12s, transform .1s; animation: up .25s backwards; }
+.opt-grid button:nth-child(2) { animation-delay: .03s; } .opt-grid button:nth-child(3) { animation-delay: .06s; } .opt-grid button:nth-child(4) { animation-delay: .09s; } .opt-grid button:nth-child(5) { animation-delay: .12s; } .opt-grid button:nth-child(6) { animation-delay: .15s; }
+.opt-grid button:active { transform: scale(.95); }
+.opt-grid button i { width: 18px; height: 18px; border-radius: 50%; background: var(--c); flex-shrink: 0; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .2); }
+.opt-grid button small { margin-inline-start: auto; color: var(--muted); font-size: 12px; }
+.opt-grid button.on { border-color: var(--mustard); background: color-mix(in srgb, var(--mustard) 16%, var(--card)); }
+.opt-grid.multi button.on::after { content: "✓"; margin-inline-start: auto; color: var(--mustard); font-weight: 900; }
+.opt-grid.multi button.on small { display: none; }
+.nums { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.nums > button { min-width: 56px; height: 56px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); font-size: 20px; font-weight: 900; cursor: pointer; padding: 0 12px; }
+.nums > button:hover, .nums > button.on { border-color: var(--mustard); background: color-mix(in srgb, var(--mustard) 16%, var(--card)); }
+.num-other { display: flex; gap: 6px; }
+.num-other input { width: 110px; height: 56px; border-radius: 16px; border: 2px dashed var(--line); background: var(--card); padding: 0 12px; font-size: 16px; }
+.num-other button { border: 0; border-radius: 14px; background: var(--tomato); color: #fff; font-weight: 800; padding: 0 14px; cursor: pointer; }
+.seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.seg2 button { border: 2px solid var(--line); background: var(--card); border-radius: 14px; padding: 12px; font-weight: 800; cursor: pointer; }
+.seg2 button.on { border-color: var(--tomato); background: color-mix(in srgb, var(--tomato) 14%, var(--card)); }
+.dish-card.building { border-color: var(--mustard); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mustard) 30%, transparent); }
+.dc-who { position: absolute; top: 8px; inset-inline-start: 10px; font-size: 11.5px; font-weight: 800; color: var(--muted); background: var(--bg-2); border-radius: 999px; padding: 1px 8px; z-index: 1; }
+.dish-card.building .dc-art .dish { animation: wobble 2.4s ease-in-out infinite; }
+@keyframes wobble { 50% { transform: rotate(-4deg) scale(1.02); } }
+.v-steps { align-items: center; }
+.v-steps li { line-height: 1.3; height: auto; }
+.v-steps li { display: inline-flex; align-items: center; gap: 4px; }
+.v-steps li.ok::before { content: "✓"; }
+.dc-q { top: auto; bottom: 4px; }
+
+/* ============ MOBILE FIRST (most customers order from a phone) ============ */
+/* ============ the bot: a floating Fogi you tap and talk to ============ */
+.fab { position: fixed; z-index: 85; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: row-reverse; align-items: center; gap: 10px; }
+body.voice-open .fab, body.app-mode .fab { display: none; }
+.fab-b { position: relative; width: 80px; height: 80px; flex-shrink: 0; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: radial-gradient(circle at 34% 28%, #ff9a6b, var(--tomato) 58%, #b92f1a); box-shadow: 0 14px 30px color-mix(in srgb, var(--tomato) 50%, transparent), inset 0 -5px 0 rgba(0, 0, 0, .16), inset 0 3px 0 rgba(255, 255, 255, .25); -webkit-tap-highlight-color: transparent; animation: fabIn .7s cubic-bezier(.2, .9, .3, 1.4) both; transition: transform .15s; }
+.fab-b:active { transform: scale(.9); }
+.fab-glow { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--tomato); pointer-events: none; animation: fabPulse 2.6s ease-out infinite; }
+.fab-av { position: absolute; inset: 5px 6px 9px; display: grid; place-items: center; animation: fabPeek 5s ease-in-out infinite; }
+.fab-av .mascot { width: 100%; height: 100%; overflow: visible; }
+.fab-mic { position: absolute; bottom: -1px; right: -1px; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: var(--tomato); display: grid; place-items: center; box-shadow: 0 3px 8px rgba(0, 0, 0, .3); }
+.fab .m-sum { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: var(--mustard); color: #2a1610; font-weight: 900; font-size: 12.5px; padding: 2px 9px; border-radius: 999px; white-space: nowrap; box-shadow: 0 3px 8px rgba(0, 0, 0, .3); }
+.fab .m-sum:empty { display: none; }
+.fab-label { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 9px 15px; font-weight: 800; font-size: 15px; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); pointer-events: none; animation: fabLabel 7.5s ease both; white-space: nowrap; }
+.fab-tip { position: absolute; bottom: calc(100% + 14px); left: 0; width: min(290px, calc(100vw - 32px)); background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 20px 20px 20px 6px; padding: 14px 16px; box-shadow: 0 16px 40px rgba(0, 0, 0, .4); display: flex; flex-direction: column; gap: 4px; animation: up .4s cubic-bezier(.2, .9, .3, 1.3); }
+.fab-tip b { font-family: var(--display); font-weight: 400; font-size: 19px; }
+.fab-tip span { color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+.fab-tip-x { position: absolute; top: 6px; left: 8px; width: 28px; height: 28px; border: 0; background: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+@keyframes fabIn { from { transform: scale(0) rotate(-30deg); } }
+@keyframes fabPulse { 0% { transform: scale(1); opacity: .7; } 70%, 100% { transform: scale(1.45); opacity: 0; } }
+@keyframes fabPeek { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-10deg) translateY(-3px); } 86% { transform: rotate(8deg); } }
+@keyframes fabLabel { 0% { opacity: 0; transform: translateX(-12px); } 8%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(-12px); visibility: hidden; } }
+@media (max-width: 700px) {
+  .mode-sw { top: calc(70px + env(safe-area-inset-top, 0px)); bottom: auto; left: 8px; right: auto; transform: none; font-size: 11.5px; padding: 3px; }
+  .mode-sw a { padding: 4px 8px; }
+  main { padding-bottom: 110px; }
+  .hero { padding: 18px; border-radius: 24px; }
+  .hero-cta .mic-cta { width: 100%; }
+  .hero-cta .ghost { width: 100%; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card-b b { font-size: 17px; }
+  .sheet { border-radius: 24px 24px 0 0; max-height: 92vh; align-self: end; }
+  #modal { padding: 0; place-items: end stretch; }
+  .opts .opt { padding: 9px 13px; font-size: 15px; }
+
+  /* voice mode: dish on top, question in the middle, mic + total at the bottom */
+  #voice .v-head { padding: 6px 8px; gap: 6px; }
+  #voice .v-brand { display: none; }
+  #voice .v-steps { margin: 0; flex: 1; gap: 3px; }
+  #voice .v-steps li { padding: 3px 8px; font-size: 12px; }
+  #voice .v-steps li.now { transform: none; }
+  #voice .v-ic { width: 36px; height: 36px; font-size: 16px; }
+  #voice .v-body { display: flex; flex-direction: column; padding: 0; gap: 0; overflow: hidden; }
+  #voice .v-tray { order: 1; flex: none; max-height: none; border: 0; border-radius: 0; padding: 8px 10px 6px; background: none; }
+  #voice .v-tray h2 { display: none; }
+  #voice .tray { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; padding: 2px 2px 4px; min-height: 0; }
+  #voice .dish-card { flex: 0 0 104px; padding: 6px; border-radius: 16px; scroll-snap-align: center; transition: flex-basis .35s; }
+  #voice .dish-card .dish { max-width: 88px; }
+  #voice .dish-card figcaption small { display: none; }
+  #voice .dish-card figcaption b { font-size: 13.5px; }
+  #voice .dish-card figcaption em { font-size: 13px; }
+  #voice .dish-card.building, #voice .dish-card.ghost { flex-basis: 190px; }
+  #voice .dish-card.building .dish, #voice .dish-card.ghost .dish { max-width: 128px; }
+  #voice .dish-card.building figcaption small, #voice .dish-card.ghost figcaption small { display: block; }
+  #voice .dc-x { width: 22px; height: 22px; top: 4px; inset-inline-end: 4px; font-size: 12px; }
+  #voice .dc-who { top: 4px; inset-inline-start: 6px; font-size: 10.5px; }
+  #voice .dc-live { top: auto; bottom: 6px; }
+  #voice .tray-empty { flex-direction: row; padding: 4px 6px; gap: 12px; text-align: start; }
+  #voice .tray-empty .plate { width: 70px; height: 70px; flex-shrink: 0; }
+  #voice .v-nudge { margin: 6px 0 0; padding: 8px 10px; font-size: 13.5px; }
+  #voice .v-nudge button { padding: 8px 10px; }
+  #voice .v-talk { order: 2; flex: 1; min-height: 0; border-radius: 24px 24px 0 0; border-width: 1px 0 0; position: relative; }
+  #voice .v-stage { display: none; }
+  #voice .v-talk { overflow: visible; }
+  #voice .v-log { border-radius: 24px 24px 0 0; }
+  #voice .v-log { padding: 12px 12px 8px; gap: 8px; }
+  #voice .v-log { padding-top: 22px; }
+  #voice .vm.a p { font-size: 16.5px; line-height: 1.45; }
+  #voice .q-panel.past { display: none; }
+  #voice .v-log > .vm:not(:nth-last-child(-n+2)):not(.cur) { display: none; }
+  #voice .vm.u { font-size: 14px; padding: 6px 12px; opacity: .85; }
+  /* Fogi asks: avatar + big question, no input-like box */
+  #voice .vm-av { display: block; float: right; width: 58px; height: 58px; margin: -6px 0 0 10px; }
+  #voice .vm.q > p { display: flow-root; background: none; border: 0; padding: 4px 0 0; font-family: var(--display); font-size: 21px; line-height: 1.3; min-height: 52px; }
+  #voice .vm.q .q-panel { clear: both; }
+  #voice .qcards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  #voice .qc-b { padding: 6px 2px 4px; }
+  #voice .qc-b svg { width: 56px; height: 56px; }
+  #voice .qc-b b { font-size: 12.5px; }
+  #voice .opt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  #voice .opt-grid button { padding: 13px 10px; font-size: 15.5px; min-height: 50px; }
+  #voice .nums > button { min-width: 52px; height: 52px; }
+  #voice .num-other input { width: 96px; height: 52px; }
+  #voice .v-chips button { padding: 10px 14px; font-size: 14.5px; }
+  #voice .v-live { margin: 0 12px 6px; }
+  #voice .v-input { padding: 8px 10px; gap: 8px; }
+  #voice .v-mic { width: 60px; height: 60px; }
+  #voice .v-receipt { order: 3; flex: none; flex-direction: row; align-items: center; gap: 10px; border-radius: 0; border-width: 1px 0 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  #voice .vr { flex-direction: row; align-items: center; overflow: visible; flex: 1; }
+  #voice .vr-lines, #voice .vr-top, #voice .vr-deal { display: none; }
+  #voice .vr-total { gap: 8px; }
+  #voice .vr-total b { font-size: 28px; }
+  #voice .vr-save { font-size: 12px; }
+  #voice .v-pay { width: auto; padding: 12px 18px; font-size: 16px; }
+  .v-wrap { padding-bottom: 0; }
+}
+
+/* ============ v2: hands-free conversation ============ */
+.vm-av { display: none; }
+.vm-av .mascot { width: 100%; height: 100%; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .35)); }
+.opt-sub { margin: 6px 0 0; font-weight: 800; font-size: 13.5px; color: var(--mustard); }
+.opt-grid.xl { margin-top: 2px; }
+.v-mic { position: relative; }
+.v-mic.on::before, .v-mic.on::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 3px solid var(--ok); animation: fabPulse 1.6s ease-out infinite; }
+.v-mic.on::after { animation-delay: .5s; }
+.v-mic.tap { animation: tapme 1.2s ease-in-out infinite; }
+@keyframes tapme { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); box-shadow: 0 0 0 10px color-mix(in srgb, var(--tomato) 25%, transparent); } }
+#voice.listening .v-hint { color: var(--ok); }
+#voice.listening .v-hint::before { content: "● "; animation: pulse .8s infinite; }
+
+.v-log { position: relative; }
+@media (max-width: 700px) {
+  /* the dish being built: a compact horizontal card so the question keeps the screen */
+  #voice .dish-card.building, #voice .dish-card.ghost { flex-basis: min(300px, 82vw); flex-direction: row; align-items: center; gap: 10px; padding: 8px 10px; }
+  #voice .dish-card.building .dc-art, #voice .dish-card.ghost .dc-art { flex: 0 0 104px; }
+  #voice .dish-card.building .dish, #voice .dish-card.ghost .dish { max-width: 104px; }
+  #voice .dish-card.building figcaption, #voice .dish-card.ghost figcaption { flex: 1; min-width: 0; padding-top: 14px; }
+  #voice .dish-card.building figcaption small, #voice .dish-card.ghost figcaption small { font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  #voice .dish-card.building .dc-who, #voice .dish-card.ghost .dc-who { inset-inline-start: auto; inset-inline-end: 10px; }
+  #voice .dish-card.building .dc-live, #voice .dish-card.ghost .dc-live { bottom: 8px; inset-inline-end: 10px; }
+  #voice .opt-grid button { padding: 10px; min-height: 46px; font-size: 15px; }
+  #voice .v-chips { margin-top: 4px; }
+  #voice .v-chips button { padding: 8px 13px; font-size: 14px; }
+  #voice .v-mic { width: 56px; height: 56px; }
+  #voice .v-in input { padding: 10px 12px; font-size: 16px; }
+}
+</style>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><i>🌮</i><span><b>לה פוגטה</b><small>טורטיה בר · דמו</small></span></a>
+  <nav aria-label="ניווט"><a href="#menu">תפריט</a><a href="#menu">מבצעים</a><a href="#guide">איך זה עובד</a></nav>
+  <button class="cart-btn" data-act="cart" aria-label="ההזמנה שלי">🛒 <span id="cart-t"></span><span class="n" id="cart-n" hidden>0</span></button>
+</div></header>
+<main id="main" class="wrap"></main>
+<footer class="foot"><div class="wrap"><b>לה פוגטה – מסעדה פיקטיבית להדגמת הזמנה קולית.</b><span>המנות, המחירים, המבצעים והטלפונים בדמו אינם אמיתיים ולא מתבצע חיוב.</span></div></footer>
+<div id="scrim" hidden data-act="close-drawer"></div>
+<aside id="drawer" hidden aria-label="ההזמנה שלי"><header><h2>ההזמנה שלי</h2><button class="x" data-act="close-drawer" aria-label="סגירה" style="position:static">×</button></header><div id="drawer-b"></div></aside>
+<div id="modal" hidden></div>
+<div class="fab" id="fab">
+  <div class="fab-tip" id="fab-tip" hidden><button class="fab-tip-x" data-act="tip-x" aria-label="סגירה">×</button><b>היי, אני פוגי 👋</b><span>לחצו עליי ותגידו מה בא לכם. אני בונה לכם את ההזמנה מול העיניים.</span></div>
+  <button class="fab-b" data-act="voice" aria-label="להזמין בקול עם פוגי"><span class="fab-glow"></span><span class="fab-av"></span><span class="fab-mic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg></span><span class="m-sum" id="m-sum"></span></button>
+  <span class="fab-label">להזמין בקול</span>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<script>"use strict";
+const __M = {};
+__M["menu"] = (() => {
+// Fictional demo restaurant "לה פוגטה – טורטיה בר". Names, prices and deals are
+// invented for the demo. In production this object is produced from the
+// restaurant's site, feed, POS or a photo of the menu, and approved by the owner.
+const RESTAURANT = {
+  id: "la-fogata",
+  name: "לה פוגטה",
+  tagline: "טורטיה בר · מקסיקני ישראלי",
+  phone: "03-555-0177",
+  whatsapp: "050-555-0177",
+  address: "דיזנגוף 120, תל אביב",
+  hours: "א'-ה' 11:30–23:00 · ו' 11:30–15:00 · מוצ\"ש 19:30–23:30",
+  kosher: "כשר בשרי בהשגחת הרבנות",
+  deliveryFee: 15,
+  freeDeliveryFrom: 150,
+  prepMinutes: 20,
+  deliveryMinutes: 40,
+  marketCommission: 0.27, // typical marketplace commission used in "money saved" stats
+};
+
+// Option groups shared by the build-your-own mains.
+const OPTIONS = {
+  dough: {
+    label: "בצק", min: 1, max: 1, default: "flour",
+    items: [
+      { id: "flour", name: "טורטיה קמח", price: 0, color: "#f1d39a", alias: ["קמח", "רגילה", "לבנה", "טורטיה רגילה"] },
+      { id: "whole", name: "קמח מלא", price: 0, color: "#c79a5b", alias: ["מלאה", "קמח מלא", "חומה"] },
+      { id: "spinach", name: "תרד", price: 2, color: "#8dbb5e", alias: ["תרד", "ירוקה"] },
+      { id: "gf", name: "ללא גלוטן", price: 4, color: "#eadcb4", alias: ["ללא גלוטן", "בלי גלוטן", "גלוטן"] },
+    ],
+  },
+  protein: {
+    label: "בשר / חלבון", min: 1, max: 2, extraPrice: 12,
+    items: [
+      { id: "chicken", name: "עוף צלוי", price: 0, color: "#c98a4b", alias: ["עוף", "חזה עוף", "chicken", "курица"] },
+      { id: "pargit", name: "פרגית חריפה", price: 3, color: "#b5522e", alias: ["פרגית", "פרגיות", "pargit"] },
+      { id: "entrecote", name: "אנטריקוט", price: 8, color: "#7a3b2a", alias: ["אנטריקוט", "סטייק", "בקר", "בשר בקר", "steak", "beef"] },
+      { id: "ground", name: "בשר טחון מתובל", price: 0, color: "#8c4a32", alias: ["טחון", "בשר טחון", "קציצות"] },
+      { id: "schnitzel", name: "שניצל", price: 4, color: "#d7a24a", alias: ["שניצל", "שניצלים", "schnitzel"] },
+      { id: "veggie", name: "טופו ופטריות", price: 0, color: "#c7b07a", alias: ["טופו", "צמחוני", "טבעוני", "פטריות", "vegan", "veggie", "tofu"] },
+    ],
+  },
+  rice: {
+    label: "אורז", min: 0, max: 1,
+    items: [
+      { id: "mex-rice", name: "אורז מקסיקני", price: 0, color: "#e0913a", alias: ["אורז מקסיקני", "אורז אדום"] },
+      { id: "white-rice", name: "אורז לבן", price: 0, color: "#f3ead6", alias: ["אורז לבן"] },
+    ],
+  },
+  beans: {
+    label: "שעועית", min: 0, max: 1,
+    items: [
+      { id: "black-beans", name: "שעועית שחורה", price: 0, color: "#2d2420", alias: ["שעועית שחורה", "שעועית"] },
+      { id: "red-beans", name: "שעועית אדומה", price: 0, color: "#8e2f25", alias: ["שעועית אדומה"] },
+    ],
+  },
+  toppings: {
+    label: "ירקות", min: 0, max: 8,
+    items: [
+      { id: "lettuce", name: "חסה", price: 0, color: "#8cc152", alias: ["חסה"] },
+      { id: "tomato", name: "עגבנייה", price: 0, color: "#e8442e", alias: ["עגבנייה", "עגבניה", "עגבניות"] },
+      { id: "onion", name: "בצל סגול", price: 0, color: "#a04c8c", alias: ["בצל", "בצל סגול"] },
+      { id: "corn", name: "תירס", price: 0, color: "#f5c518", alias: ["תירס"] },
+      { id: "peppers", name: "פלפלים צלויים", price: 0, color: "#e2702d", alias: ["פלפלים", "פלפל", "פלפלים צלויים"] },
+      { id: "cabbage", name: "כרוב סגול", price: 0, color: "#7d4a9e", alias: ["כרוב"] },
+      { id: "cilantro", name: "כוסברה", price: 0, color: "#3f9b4a", alias: ["כוסברה"] },
+      { id: "jalapeno", name: "חלפיניו", price: 0, color: "#4e8f2c", alias: ["חלפיניו", "חלפניו", "jalapeno"] },
+    ],
+  },
+  premium: {
+    label: "תוספות פרימיום", min: 0, max: 4,
+    items: [
+      { id: "guac", name: "גוואקמולה", price: 7, color: "#6fae3a", alias: ["גוואקמולה", "גואקמולה", "אבוקדו", "guacamole"] },
+      { id: "cheddar", name: "צ'דר", price: 5, color: "#f2a81d", alias: ["צ'דר", "צדר", "גבינה", "cheese"] },
+      { id: "sour", name: "שמנת חמוצה", price: 4, color: "#f8f4ea", alias: ["שמנת", "שמנת חמוצה"] },
+      { id: "egg", name: "ביצת עין", price: 5, color: "#fbd34d", alias: ["ביצה", "ביצת עין"] },
+    ],
+  },
+  sauces: {
+    label: "רטבים", min: 0, max: 3, freeCount: 2, extraPrice: 2,
+    items: [
+      { id: "chipotle", name: "צ'יפוטלה", price: 0, color: "#c0582a", alias: ["צ'יפוטלה", "ציפוטלה", "chipotle"] },
+      { id: "garlic", name: "שום-לימון", price: 0, color: "#efe6c8", alias: ["שום", "רוטב שום", "איולי"] },
+      { id: "salsa", name: "סלסה רוחה", price: 0, color: "#d63a2b", alias: ["סלסה", "סלסה אדומה"] },
+      { id: "verde", name: "ירוקה חריפה", price: 0, color: "#4f9a3b", alias: ["ירוקה", "סחוג", "רוטב ירוק"] },
+      { id: "bbq", name: "ברביקיו", price: 0, color: "#6b2e1c", alias: ["ברביקיו", "bbq"] },
+    ],
+  },
+  spice: {
+    label: "חריפות", min: 1, max: 1, default: "medium",
+    items: [
+      { id: "mild", name: "עדין", price: 0, color: "#f5d76e", alias: ["עדין", "לא חריף", "בלי חריף"] },
+      { id: "medium", name: "בינוני", price: 0, color: "#f29d38", alias: ["בינוני"] },
+      { id: "hot", name: "חריף", price: 0, color: "#e3342f", alias: ["חריף", "חריף מאוד", "הכי חריף", "spicy", "hot"] },
+    ],
+  },
+  size: {
+    label: "גודל", min: 1, max: 1, default: "regular",
+    items: [
+      { id: "regular", name: "רגיל", price: 0, alias: ["רגיל", "רגילה"] },
+      { id: "xl", name: "ענק", price: 9, alias: ["ענק", "ענקית", "גדול", "גדולה", "xl"] },
+    ],
+  },
+};
+
+// kind: main | side | drink | dessert | kids
+// groups: which option groups the item takes; defaults pre-select a sensible build.
+const ITEMS = [
+  { id: "tortilla", kind: "main", name: "טורטיה", desc: "טורטיה חמה מגולגלת, בונים בדיוק כמו שאוהבים", price: 46, art: "wrap", groups: ["size", "dough", "protein", "rice", "beans", "toppings", "premium", "sauces", "spice"], defaults: { dough: ["flour"], protein: ["chicken"], rice: ["mex-rice"], beans: ["black-beans"], toppings: ["lettuce", "tomato", "onion", "corn"], sauces: ["chipotle"], spice: ["medium"], size: ["regular"] }, alias: ["טורטיה", "טורטיות", "בוריטו", "בוריטוס", "ראפ", "wrap", "burrito", "тортилья", "буррито"], popular: true },
+  { id: "bowl", kind: "main", name: "קערת בוריטו", desc: "כל מה שבטורטיה, בקערה, בלי הטורטיה", price: 48, art: "bowl", groups: ["protein", "rice", "beans", "toppings", "premium", "sauces", "spice"], defaults: { protein: ["chicken"], rice: ["mex-rice"], beans: ["black-beans"], toppings: ["lettuce", "tomato", "corn"], sauces: ["chipotle"], spice: ["medium"] }, alias: ["קערה", "קערות", "קערת בוריטו", "באול", "bowl", "салат"] },
+  { id: "tacos", kind: "main", name: "שלישיית טאקו", desc: "3 טאקו פריכים עם בשר לבחירה, סלסה וכוסברה", price: 44, art: "tacos", groups: ["protein", "toppings", "premium", "sauces", "spice"], defaults: { protein: ["ground"], toppings: ["lettuce", "tomato", "cilantro"], sauces: ["salsa"], spice: ["medium"] }, alias: ["טאקו", "טאקוס", "tacos", "тако"] },
+  { id: "quesadilla", kind: "main", name: "קסדייה", desc: "טורטיה צלויה ממולאת צ'דר נמס ובשר לבחירה", price: 44, art: "quesadilla", groups: ["dough", "protein", "toppings", "premium", "sauces", "spice"], defaults: { protein: ["chicken"], toppings: ["peppers", "onion"], premium: ["cheddar"], sauces: ["salsa"], spice: ["mild"] }, alias: ["קסדייה", "קסדיה", "קסדיות", "quesadilla"] },
+  { id: "nachos-grande", kind: "side", name: "נאצ'וס גראנדה", desc: "נאצ'וס, צ'דר נמס, שעועית, חלפיניו, גוואקמולה ושמנת", price: 49, art: "nachos", share: 4, alias: ["נאצ'וס גראנדה", "נאצוס גראנדה", "נאצ'וס גדול", "גראנדה"] },
+  { id: "nachos", kind: "side", name: "נאצ'וס וגוואקמולה", desc: "צ'יפס תירס פריך עם גוואקמולה וסלסה", price: 32, art: "nachos", share: 2, alias: ["נאצ'וס", "נאצוס", "nachos"] },
+  { id: "fries", kind: "side", name: "צ'יפס", desc: "צ'יפס פריך עם תיבול מקסיקני", price: 18, art: "fries", share: 1, alias: ["צ'יפס", "ציפס", "fries", "картошка"] },
+  { id: "sweet-fries", kind: "side", name: "צ'יפס בטטה", desc: "בטטה פריכה עם צ'יפוטלה מיונז", price: 22, art: "fries", tint: "#e07b39", share: 1, alias: ["בטטה", "צ'יפס בטטה"] },
+  { id: "corn", kind: "side", name: "אלוטה – תירס על האש", desc: "קלח תירס צלוי עם מיונז, צ'ילי וליים", price: 16, art: "corn", share: 1, alias: ["אלוטה", "קלח", "תירס על האש", "קלח תירס"] },
+  { id: "cola", kind: "drink", name: "קוקה קולה", desc: "פחית 330 מ\"ל", price: 12, art: "can", tint: "#d62d20", alias: ["קולה", "קוקה קולה", "קוקה", "coke", "cola", "кола"] },
+  { id: "cola-zero", kind: "drink", name: "קולה זירו", desc: "פחית 330 מ\"ל", price: 12, art: "can", tint: "#1f1f1f", alias: ["זירו", "קולה זירו", "זירו קולה", "דיאט", "קולה דיאט", "zero"] },
+  { id: "sprite", kind: "drink", name: "ספרייט", desc: "פחית 330 מ\"ל", price: 12, art: "can", tint: "#2fa84f", alias: ["ספרייט", "sprite"] },
+  { id: "water", kind: "drink", name: "מים מינרליים", desc: "בקבוק 500 מ\"ל", price: 9, art: "bottle", tint: "#8ecae6", alias: ["מים", "מים מינרליים", "water", "вода"] },
+  { id: "lemonade", kind: "drink", name: "לימונענע ביתי", desc: "לימונדה עם נענע, 400 מ\"ל", price: 16, art: "cup", tint: "#e9e46a", alias: ["לימונענע", "לימונדה", "לימונענה", "lemonade"] },
+  { id: "horchata", kind: "drink", name: "אורצ'טה", desc: "משקה אורז וקינמון קר", price: 18, art: "cup", tint: "#f1e4c9", alias: ["אורצ'טה", "הורצ'טה", "אורצטה"] },
+  { id: "corona", kind: "drink", name: "קורונה", desc: "בירה, 355 מ\"ל (מגיל 18)", price: 24, art: "bottle", tint: "#f2c14e", alias: ["קורונה", "בירה", "beer", "пиво"] },
+  { id: "churros", kind: "dessert", name: "צ'ורוס ושוקולד", desc: "5 צ'ורוס חמים עם רוטב שוקולד", price: 26, art: "churros", alias: ["צ'ורוס", "צורוס", "churros"] },
+  { id: "tres", kind: "dessert", name: "טרס לצ'ס", desc: "עוגת שלושה חלבים (פרווה)", price: 28, art: "cake", alias: ["טרס לצ'ס", "עוגה", "טרס"] },
+  { id: "kids", kind: "kids", name: "טורטיה ילדים", desc: "שניצל, צ'יפס ופטל – מנה + שתייה", price: 42, art: "wrap", kidsMeal: true, defaults: { protein: ["schnitzel"], toppings: ["lettuce", "corn"] }, alias: ["מנת ילדים", "מנות ילדים", "מנה לילד", "טורטיה ילדים", "טורטיית ילדים", "לילד", "לילדה", "kids"] },
+];
+
+// Deals: the optimizer picks the cheapest combination for the cart.
+// need: counts per kind ("main", "side", "drink", "dessert"); sideIds restricts which sides count.
+const DEALS = [
+  { id: "family", name: "ארוחה משפחתית", desc: "4 עיקריות + נאצ'וס גראנדה + 2 צ'יפס + 4 שתיות", price: 259, need: { main: 4, drink: 4 }, sides: [["nachos-grande", 1], ["fries", 2]] },
+  { id: "couple", name: "ארוחה זוגית", desc: "2 עיקריות + נאצ'וס וגוואקמולה + 2 שתיות", price: 139, need: { main: 2, drink: 2 }, sides: [["nachos", 1]] },
+  { id: "meal", name: "ארוחה אישית", desc: "עיקרית + צ'יפס + שתייה", price: 64, need: { main: 1, drink: 1 }, sides: [["fries", 1]] },
+  { id: "lunch", name: "מבצע צהריים", desc: "עיקרית + שתייה, א'-ה' 12:00–16:00", price: 49, need: { main: 1, drink: 1 }, sides: [], lunchOnly: true },
+  { id: "dessert", name: "קינוח במחיר מיוחד", desc: "קינוח ב-15 ₪ ליד כל ארוחה", price: 15, need: { dessert: 1 }, requiresDeal: true },
+];
+
+const CATEGORIES = [
+  { kind: "main", name: "עיקריות", icon: "🌯" },
+  { kind: "side", name: "לנשנש", icon: "🌽" },
+  { kind: "drink", name: "שתייה", icon: "🥤" },
+  { kind: "dessert", name: "קינוחים", icon: "🍫" },
+  { kind: "kids", name: "ילדים", icon: "🧒" },
+];
+
+const itemById = (id) => ITEMS.find((i) => i.id === id);
+const optionById = (group, id) => OPTIONS[group]?.items.find((o) => o.id === id);
+
+return { get RESTAURANT() { return RESTAURANT; }, get OPTIONS() { return OPTIONS; }, get ITEMS() { return ITEMS; }, get DEALS() { return DEALS; }, get CATEGORIES() { return CATEGORIES; }, get itemById() { return itemById; }, get optionById() { return optionById; } };
+})();
+
+__M["engine"] = (() => {
+// Order engine: cart model, pricing, best-deal optimizer, smart upsell and a
+// fast Hebrew order parser that runs on every partial transcript, so the
+// order builds on screen while the customer is still talking.
+const { ITEMS, OPTIONS, DEALS, RESTAURANT, itemById, optionById } = __M["menu"];
+
+// ---------------- cart ----------------
+let lidSeq = 1;
+const newLid = () => "l" + lidSeq++ + Math.random().toString(36).slice(2, 5);
+
+function makeLine(itemId, { qty = 1, opts, person } = {}) {
+  const it = itemById(itemId);
+  const base = {};
+  for (const g of it.groups || []) base[g] = [...(it.defaults?.[g] || (OPTIONS[g].default ? [OPTIONS[g].default] : []))];
+  return { lid: newLid(), itemId, qty, opts: { ...base, ...(opts || {}) }, person: person || null };
+}
+const cloneCart = (c) => ({ party: c.party, lines: c.lines.map((l) => ({ ...l, opts: Object.fromEntries(Object.entries(l.opts).map(([k, v]) => [k, [...v]])) })), asked: { ...c.asked }, notes: c.notes || "", mode: c.mode || "pickup" });
+const emptyCart = () => ({ party: null, lines: [], asked: {}, notes: "", mode: "pickup" });
+
+function linePrice(l) {
+  const it = itemById(l.itemId);
+  let p = it.price;
+  for (const g of it.groups || []) {
+    const def = OPTIONS[g];
+    const sel = l.opts[g] || [];
+    sel.forEach((id, i) => {
+      const o = optionById(g, id);
+      if (!o) return;
+      p += o.price || 0;
+      if (g === "protein" && i > 0) p += def.extraPrice;
+    });
+    if (g === "sauces" && sel.length > def.freeCount) p += (sel.length - def.freeCount) * def.extraPrice;
+  }
+  return p;
+}
+const basePrice = (l) => itemById(l.itemId).price;
+const upcharge = (l) => linePrice(l) - basePrice(l);
+
+// ---------------- best-deal optimizer ----------------
+// Explodes the cart into units and searches deal combinations for the largest saving.
+function lunchNow(d = new Date()) {
+  const h = d.getHours(), day = d.getDay();
+  return day >= 0 && day <= 4 && h >= 12 && h < 16;
+}
+function priceCart(cart, { lunch = lunchNow() } = {}) {
+  const units = [];
+  for (const l of cart.lines) for (let i = 0; i < l.qty; i++) units.push({ lid: l.lid, kind: itemById(l.itemId).kind, id: l.itemId, base: basePrice(l), up: upcharge(l) });
+  const full = units.reduce((s, u) => s + u.base + u.up, 0);
+  const deals = DEALS.filter((d) => !d.lunchOnly || lunch);
+  let best = { saving: 0, applied: [] };
+  const memo = new Map();
+  const key = (used, mealDeals) => used.join("") + "|" + mealDeals;
+  function search(used, applied, saving, mealDeals) {
+    if (saving > best.saving) best = { saving, applied: [...applied] };
+    const k = key(used, mealDeals);
+    if (memo.has(k) && memo.get(k) >= saving) return;
+    memo.set(k, saving);
+    for (const d of deals) {
+      if (d.requiresDeal && mealDeals <= applied.filter((a) => a.id === "dessert").length) continue;
+      const pick = [];
+      const take = (pred, n) => {
+        const cands = units.map((u, i) => ({ u, i })).filter(({ u, i }) => !used[i] && !pick.includes(i) && pred(u)).sort((a, b) => b.u.base - a.u.base);
+        if (cands.length < n) return false;
+        cands.slice(0, n).forEach((c) => pick.push(c.i));
+        return true;
+      };
+      let ok = true;
+      for (const [kind, n] of Object.entries(d.need)) if (!take((u) => u.kind === kind, n)) { ok = false; break; }
+      if (ok) for (const [id, n] of d.sides || []) if (!take((u) => u.id === id, n)) { ok = false; break; }
+      if (!ok) continue;
+      const covered = pick.reduce((s, i) => s + units[i].base, 0);
+      const gain = covered - d.price;
+      if (gain <= 0) continue;
+      const nu = [...used];
+      pick.forEach((i) => (nu[i] = 1));
+      search(nu, [...applied, { id: d.id, name: d.name, price: d.price, gain, units: pick.map((i) => units[i].lid) }], saving + gain, mealDeals + (d.id !== "dessert" ? 1 : 0));
+    }
+  }
+  if (units.length <= 24) search(units.map(() => 0), [], 0, 0);
+  const subtotal = full - best.saving;
+  const delivery = cart.mode === "delivery" ? (subtotal >= RESTAURANT.freeDeliveryFrom ? 0 : RESTAURANT.deliveryFee) : 0;
+  return { full, saving: best.saving, deals: best.applied, subtotal, delivery, total: subtotal + delivery, count: units.length };
+}
+
+// ---------------- smart upsell ----------------
+// 1) Deal completion: an add-on that costs less than its menu price because it completes a deal.
+// 2) Step-aware suggestions (drinks after mains, dessert at the end), sized to the party.
+const CANDIDATES = ["nachos", "nachos-grande", "fries", "cola", "cola-zero", "lemonade", "churros", "sweet-fries", "water"];
+function dealNudges(cart) {
+  const now = priceCart(cart).total;
+  const out = [];
+  for (const id of CANDIDATES) {
+    for (const n of [1, 2]) {
+      const c = cloneCart(cart);
+      c.lines.push(makeLine(id, { qty: n }));
+      const after = priceCart(c);
+      const listPrice = itemById(id).price * n;
+      const delta = after.total - now;
+      if (delta < listPrice - 4) out.push({ itemId: id, qty: n, delta, listPrice, deal: after.deals.map((d) => d.name).join(" + ") });
+    }
+  }
+  out.sort((a, b) => a.delta - b.delta || a.qty - b.qty);
+  return out.slice(0, 2);
+}
+
+// ---------------- flow ----------------
+const STEPS = [
+  { key: "party", label: "כמה סועדים" },
+  { key: "mains", label: "עיקריות" },
+  { key: "sides", label: "לנשנש" },
+  { key: "drinks", label: "שתייה" },
+  { key: "dessert", label: "קינוח" },
+  { key: "review", label: "סיכום" },
+];
+function counts(cart) {
+  const c = { main: 0, side: 0, drink: 0, dessert: 0, kids: 0 };
+  for (const l of cart.lines) c[itemById(l.itemId).kind] += l.qty;
+  return c;
+}
+function currentStep(cart) {
+  const c = counts(cart);
+  if (cart.asked.review) return "review";
+  if (!cart.party && !c.main && !c.kids) return "party";
+  const eaters = c.main + c.kids;
+  if (!eaters || (cart.party && eaters < cart.party && !cart.asked.mainsDone)) return "mains";
+  if (!cart.asked.sides && !c.side) return "sides";
+  if (!cart.asked.drinks && !c.drink) return "drinks";
+  if (!cart.asked.dessert && !c.dessert) return "dessert";
+  return "review";
+}
+
+// ---------------- Hebrew parser ----------------
+const NUM = { "אחת": 1, "אחד": 1, "שתיים": 2, "שתי": 2, "שני": 2, "שניים": 2, "זוג": 2, "שלוש": 3, "שלושה": 3, "ארבע": 4, "ארבעה": 4, "חמש": 5, "חמישה": 5, "שש": 6, "שישה": 6, "שבע": 7, "שבעה": 7, "שמונה": 8, "תשע": 9, "עשר": 10, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+const PREFIX = /^(ו|ה|וה|ב|ל|מ|ש|כ|עם)?/;
+function norm(s) {
+  return (s || "").toLowerCase().replace(/[֑-ׇ]/g, "").replace(/[׳']/g, "'").replace(/["״]/g, "").replace(/[.,!?;:()]/g, " ,").replace(/-/g, " ").replace(/\s+/g, " ").trim();
+}
+const ITEM_ALIASES = ITEMS.flatMap((it) => it.alias.map((a) => ({ a: norm(a), id: it.id }))).sort((x, y) => y.a.length - x.a.length);
+const OPT_ALIASES = Object.entries(OPTIONS).flatMap(([g, def]) => def.items.flatMap((o) => (o.alias || [o.name]).map((a) => ({ a: norm(a), g, id: o.id })))).sort((x, y) => y.a.length - x.a.length);
+
+// find alias at word boundary allowing a Hebrew prefix letter
+function findAll(text, list) {
+  const hits = [];
+  for (const { a, ...rest } of list) {
+    let from = 0;
+    while (true) {
+      const i = text.indexOf(a, from);
+      if (i < 0) break;
+      const before = text.slice(Math.max(0, i - 3), i);
+      const okStart = i === 0 || /\s$/.test(before) || /(^|\s)(ו|ה|וה|ב|ל|מ|ש|עם)$/.test(before) || /\s(ו|ה|ב|ל|מ|ש)$/.test(" " + before);
+      const after = text[i + a.length];
+      const okEnd = !after || /[\s,]/.test(after) || (/[יםות]/.test(after) && !/[א-ת]/.test(text[i + a.length + 1] || " ")) || (after === "ו" && false);
+      if (okStart && okEnd && !hits.some((h) => i < h.end && i + a.length > h.start)) hits.push({ start: i, end: i + a.length, ...rest, a });
+      from = i + 1;
+    }
+  }
+  return hits.sort((x, y) => x.start - y.start);
+}
+function numberBefore(text, idx) {
+  const w = text.slice(0, idx).trim().split(" ").slice(-2);
+  for (let k = w.length - 1; k >= 0; k--) {
+    const t = w[k].replace(PREFIX, "");
+    if (/^\d+$/.test(w[k])) return Number(w[k]);
+    if (NUM[w[k]] != null) return NUM[w[k]];
+    if (NUM[t] != null) return NUM[t];
+  }
+  return null;
+}
+
+// Parse one utterance against a cart. Returns { cart, ops: [human-readable changes], understood, intents }
+function parse(text, cartIn, { partial = false, focus = null } = {}) {
+  const cart = cloneCart(cartIn);
+  const t = " " + norm(text) + " ";
+  const ops = [];
+  const intents = new Set();
+
+  // party size
+  const party = t.match(/(?:אנחנו|נהיה|ל|בשביל|עבור)\s*(\d+|[א-ת]+)\s*(?:אנשים|סועדים|נפשות|חבר'ה|איש)?/) || t.match(/(\d+|[א-ת]+)\s*(?:אנשים|סועדים|נפשות)/);
+  if (party) {
+    const n = /^\d+$/.test(party[1]) ? Number(party[1]) : NUM[party[1].replace(PREFIX, "")] ?? NUM[party[1]];
+    if (n && n <= 30 && /(אנשים|סועדים|נפשות|אנחנו|נהיה|חבר)/.test(party[0])) { cart.party = n; ops.push(`${n} סועדים`); intents.add("party"); }
+  }
+  if (/(רק אני|לבד|רק בשבילי|אני לבד)/.test(t) && !cart.party) { cart.party = 1; ops.push("סועד אחד"); intents.add("party"); }
+  if (/(זוג|אני ו(אשתי|בעלי|חבר|חברה|בת הזוג|בן הזוג))/.test(t) && !cart.party && !/זוג (קולה|זירו|טורטיות)/.test(t)) { cart.party = 2; ops.push("2 סועדים"); intents.add("party"); }
+
+  // done / checkout / skip
+  if (/(זהו|זה הכל|זה הכול|סיימתי|לתשלום|לסיים|נסיים|תסגור|תסגרי|that's all|checkout)/.test(t)) intents.add("done");
+  if (/(^| )(לא תודה|לא צריך|בלי שתייה|בלי קינוח|לא רוצה|דלג|תדלג|תדלגי|no thanks)( |$)/.test(t)) intents.add("no");
+  if (/(^| )(כן|בטח|יאללה|סגור|אוקיי|ok|תוסיף|תוסיפי)( |$)/.test(t) && t.trim().split(" ").length <= 3) intents.add("yes");
+  if (/(כמו בפעם הקודמת|הרגיל שלי|כמו תמיד|אותו דבר כמו פעם)/.test(t)) intents.add("repeat");
+  if (/(משלוח|שליח|תביאו|לבית)/.test(t)) { cart.mode = "delivery"; intents.add("delivery"); }
+  if (/(איסוף|אאסוף|אני אבוא|לקחת|טייק אווי)/.test(t)) { cart.mode = "pickup"; intents.add("pickup"); }
+
+  // removals: "תוריד את הקולה", "בלי הנאצ'וס", "תבטל טורטיה אחת"
+  const rem = t.match(/(?:תוריד|תורידי|תבטל|תבטלי|תמחק|תמחקי|להוריד|לבטל|remove)\s+(?:את\s+)?(?:ה)?(.+?)(?:\s*$|,|\s+ו)/);
+  if (rem && !partial) {
+    const hit = findAll(" " + rem[1] + " ", ITEM_ALIASES)[0];
+    if (hit) {
+      const line = [...cart.lines].reverse().find((l) => l.itemId === hit.id);
+      if (line) { const n = numberBefore(" " + rem[1], 999) || 1; line.qty -= n; if (line.qty <= 0) cart.lines = cart.lines.filter((x) => x !== line); ops.push(`הורדתי ${itemById(hit.id).name}`); intents.add("remove"); }
+    }
+    return { cart, ops, understood: ops.length > 0, intents: [...intents] };
+  }
+  // replace: "תחליף את הקולה לזירו"
+  const rep = t.match(/(?:תחליף|תחליפי|להחליף|במקום)\s+(?:את\s+)?(?:ה)?(.+?)\s+(?:ל|ב|עם)\s*(.+?)\s*$/);
+  if (rep && !partial) {
+    const from = findAll(" " + rep[1] + " ", ITEM_ALIASES)[0];
+    const to = findAll(" " + rep[2] + " ", ITEM_ALIASES)[0] || findAll(" " + rep[2].replace(/^ה/, "") + " ", ITEM_ALIASES)[0];
+    if (from && to) {
+      const line = [...cart.lines].reverse().find((l) => l.itemId === from.id);
+      if (line) { const nl = makeLine(to.id, { qty: line.qty }); cart.lines[cart.lines.indexOf(line)] = nl; ops.push(`החלפתי ${itemById(from.id).name} ב${itemById(to.id).name}`); intents.add("replace"); return { cart, ops, understood: true, intents: [...intents] }; }
+    }
+  }
+
+  // "עוד אחת אותו דבר" / "עוד אחד כזה" -> duplicate the last main
+  if (/עוד (אחת|אחד|אחת כזאת|אחד כזה)|(אותו דבר|כזאת|כזה) (גם )?(לה|לו|בשבילה|בשבילו|לאשתי|לבעלי)|גם (לה|לו) אותו דבר/.test(t) && !findAll(t, ITEM_ALIASES).length) {
+    const lm = [...cart.lines].reverse().find((l) => itemById(l.itemId).groups);
+    if (lm) { lm.qty += 1; ops.push(`עוד ${itemById(lm.itemId).name} זהה`); intents.add("add"); return { cart, ops, understood: true, intents: [...intents] }; }
+  }
+
+  // segment by commas and "ו" before a number/item/"אחת"
+  const segs = t.split(/,|\s(?=ו(?:עוד|אחת|אחד|השני|השנייה|שתי|שני|שלוש|ארבע|חמש|[0-9]|ל?[א-ת]+ (?:עם|בלי)))/).map((s) => " " + s.trim() + " ").filter((s) => s.trim());
+  let lastMain = null; // last main line touched
+  let splitFrom = null; // multi-qty line being split by "אחת עם... ואחת עם..."
+  let splitUsed = 0;
+
+  for (let seg of segs) {
+    seg = seg.replace(/^ ו/, " ");
+    const itemHits = findAll(seg, ITEM_ALIASES);
+    const optHits = findAll(seg, OPT_ALIASES).filter((o) => !itemHits.some((i) => o.start < i.end && o.end > i.start));
+    const startsSplit = /^\s*(אחת|אחד|השנייה|השני|השלישית|השלישי|עוד אחת|עוד אחד|הראשונה|הראשון)\b/.test(seg) || /^\s*(אחת|אחד)\s/.test(seg);
+
+    let targets = [];
+    if (itemHits.length) {
+      for (const hit of itemHits) {
+        const it = itemById(hit.id);
+        const q = numberBefore(seg, hit.start) || (/(טורטיות|קערות|קולות|פחיות)/.test(hit.a) ? 2 : 1);
+        // "עוד טורטיה" or a new mention -> new line; same drink again merges
+        const existing = it.kind !== "main" && cart.lines.find((l) => l.itemId === hit.id);
+        if (existing && !partial) { existing.qty += q; targets.push(existing); ops.push(`+${q} ${it.name}`); }
+        else if (existing && partial) { existing.qty += q; targets.push(existing); }
+        else { const nl = makeLine(hit.id, { qty: q }); cart.lines.push(nl); targets.push(nl); ops.push(`${q > 1 ? q + " × " : ""}${it.name}`); }
+        if (it.kind === "main" || it.kind === "kids") { lastMain = targets.at(-1); splitFrom = q > 1 ? lastMain : null; splitUsed = 0; }
+        intents.add("add");
+      }
+      // options in this segment apply to the main(s) mentioned in it
+      targets = targets.filter((l) => itemById(l.itemId).groups);
+    } else if (optHits.length || /בלי|עם הכל|עם הכול/.test(seg)) {
+      if (startsSplit && splitFrom && splitFrom.qty > 1) {
+        // split one unit off the multi-quantity line
+        splitFrom.qty -= 1;
+        const nl = makeLine(splitFrom.itemId, { opts: Object.fromEntries(Object.entries(splitFrom.opts).map(([k, v]) => [k, [...v]])) });
+        cart.lines.splice(cart.lines.indexOf(splitFrom), 0, nl);
+        splitUsed++;
+        targets = [nl];
+      } else if (startsSplit && splitFrom && splitFrom.qty === 1) {
+        targets = [splitFrom];
+      } else if (focus && !lastMain && cart.lines.some((l) => l.lid === focus)) targets = [cart.lines.find((l) => l.lid === focus)];
+      else if (lastMain) targets = [lastMain];
+      else {
+        const lm = [...cart.lines].reverse().find((l) => itemById(l.itemId).groups);
+        if (lm) targets = [lm];
+      }
+    }
+    if (!targets.length) continue;
+
+    for (const line of targets) {
+      const it = itemById(line.itemId);
+      const groups = it.groups || [];
+      // negations: "בלי בצל ועגבנייה", "בלי אורז", "בלי כלום"
+      const negZones = [];
+      seg.replace(/בלי\s+([^,]+?)(?=\s+(?:ו?עם|אבל|ו?תוסיף|ו?תוסיפי|ו?שים|וגם|גם|פלוס)\s|$)/g, (m, z, off) => { negZones.push([off, off + m.length]); return m; });
+      // "בלי" removes ingredients only; heat, size, dough and protein words are never negated ("בלי אורז חריף" = no rice, spicy)
+      const isNeg = (h) => !["spice", "size", "dough", "protein"].includes(h.g) && negZones.some(([a, b]) => h.start >= a && h.start < b);
+      if (/בלי כלום|בלי ירקות/.test(seg)) { line.opts.toppings = []; ops.push("בלי ירקות"); }
+      if (/(עם הכל|עם הכול|הכל בפנים|הכול בפנים)/.test(seg) && groups.includes("toppings")) line.opts.toppings = OPTIONS.toppings.items.map((o) => o.id).filter((id) => id !== "jalapeno");
+      if (/בלי אורז/.test(seg)) line.opts.rice = [];
+      if (/בלי שעועית/.test(seg)) line.opts.beans = [];
+      if (/בלי רוטב|בלי רטבים/.test(seg)) line.opts.sauces = [];
+      const proteinHits = optHits.filter((h) => h.g === "protein" && !isNeg(h));
+      let proteinReset = false;
+      for (const h of optHits) {
+        if (!groups.includes(h.g)) continue;
+        const name = optionById(h.g, h.id).name;
+        const sel = line.opts[h.g] || (line.opts[h.g] = []);
+        if (isNeg(h)) { line.opts[h.g] = sel.filter((x) => x !== h.id); ops.push(`בלי ${name}`); continue; }
+        if (h.g === "protein") {
+          if (!proteinReset) { line.opts.protein = []; proteinReset = true; }
+          if (!line.opts.protein.includes(h.id) && line.opts.protein.length < OPTIONS.protein.max) line.opts.protein.push(h.id);
+          if (proteinHits.length === 1 || line.opts.protein.length) ops.push(name);
+        } else if (OPTIONS[h.g].max === 1) { line.opts[h.g] = [h.id]; ops.push(name); }
+        else if (!sel.includes(h.id)) {
+          if (h.g === "sauces" && !line._sauceReset) { line.opts.sauces = []; line._sauceReset = true; }
+          line.opts[h.g].push(h.id);
+          ops.push(`+${name}`);
+        }
+      }
+      delete line._sauceReset;
+    }
+  }
+  const understood = ops.length > 0 || intents.size > 0;
+  return { cart, ops, understood, intents: [...intents] };
+}
+
+// A short summary of a line's build, for receipts and the kitchen.
+function lineSummary(l) {
+  const it = itemById(l.itemId);
+  if (!it.groups) return "";
+  const parts = [];
+  const name = (g) => (l.opts[g] || []).map((id) => optionById(g, id)?.name).filter(Boolean);
+  if (l.opts.size?.[0] === "xl") parts.push("ענק");
+  parts.push(...name("protein"));
+  const tops = name("toppings");
+  const def = it.defaults?.toppings || [];
+  const missing = def.filter((id) => !(l.opts.toppings || []).includes(id)).map((id) => optionById("toppings", id).name);
+  const extra = (l.opts.toppings || []).filter((id) => !def.includes(id)).map((id) => optionById("toppings", id).name);
+  if (!tops.length && it.groups.includes("toppings")) parts.push("בלי ירקות");
+  else { if (missing.length) parts.push("בלי " + missing.join(", ")); if (extra.length) parts.push("+" + extra.join(", +")); }
+  if (it.groups.includes("rice") && !(l.opts.rice || []).length) parts.push("בלי אורז");
+  parts.push(...name("premium").map((x) => "+" + x));
+  const sauces = name("sauces");
+  if (sauces.length) parts.push("רוטב " + sauces.join(" ו"));
+  const sp = l.opts.spice?.[0];
+  if (sp && sp !== "medium") parts.push(optionById("spice", sp).name);
+  return parts.join(" · ");
+}
+
+// What changed between two carts (for highlights): set of lids added or modified.
+function diffCarts(a, b) {
+  const sig = (l) => l.itemId + ":" + l.qty + ":" + JSON.stringify(l.opts);
+  const old = new Map(a.lines.map((l) => [l.lid, sig(l)]));
+  return new Set(b.lines.filter((l) => old.get(l.lid) !== sig(l)).map((l) => l.lid));
+}
+
+return { get newLid() { return newLid; }, get makeLine() { return makeLine; }, get cloneCart() { return cloneCart; }, get emptyCart() { return emptyCart; }, get linePrice() { return linePrice; }, get lunchNow() { return lunchNow; }, get priceCart() { return priceCart; }, get dealNudges() { return dealNudges; }, get STEPS() { return STEPS; }, get counts() { return counts; }, get currentStep() { return currentStep; }, get norm() { return norm; }, get parse() { return parse; }, get lineSummary() { return lineSummary; }, get diffCarts() { return diffCarts; } };
+})();
+
+__M["art"] = (() => {
+// Food illustrations drawn from the actual order: every topping, sauce and
+// protein the customer picks becomes a visible layer, so the dish literally
+// assembles on screen. Positions are seeded by the line id, so a dish keeps
+// its look while it is edited. In production the restaurant's own photos are
+// used for menu cards; these drawings show the customer's own build.
+const { OPTIONS, itemById, optionById } = __M["menu"];
+
+function rng(seedStr) {
+  let h = 2166136261;
+  for (const c of seedStr) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507), h = Math.imul(h ^ (h >>> 13), 3266489909), (h ^= h >>> 16) >>> 0) / 4294967296);
+}
+const col = (g, id) => optionById(g, id)?.color || "#ccc";
+const L = (name, i, body) => `<g class="ly" data-ly="${name}" style="--i:${i}">${body}</g>`;
+
+function scatter(r, n, cx, cy, rad, draw) {
+  let s = "";
+  for (let i = 0; i < n; i++) {
+    const a = r() * Math.PI * 2, d = Math.sqrt(r()) * rad;
+    s += draw(cx + Math.cos(a) * d, cy + Math.sin(a) * d, r() * 360, i);
+  }
+  return s;
+}
+const chunk = (color) => (x, y, rot) => `<rect x="${x - 7}" y="${y - 5}" width="14" height="10" rx="3" fill="${color}" transform="rotate(${rot} ${x} ${y})" stroke="rgba(0,0,0,.18)" stroke-width="1"/>`;
+const TOP_DRAW = {
+  lettuce: (c) => (x, y, r) => `<path d="M${x - 8} ${y} q4 -8 8 0 q4 -8 8 0 q-8 7 -16 0z" fill="${c}" transform="rotate(${r} ${x} ${y})"/>`,
+  tomato: (c) => (x, y) => `<rect x="${x - 4}" y="${y - 4}" width="8" height="8" rx="2" fill="${c}"/>`,
+  onion: (c) => (x, y, r) => `<path d="M${x - 7} ${y} a7 7 0 0 1 14 0" fill="none" stroke="${c}" stroke-width="2.5" transform="rotate(${r} ${x} ${y})"/>`,
+  corn: (c) => (x, y) => `<circle cx="${x}" cy="${y}" r="3.2" fill="${c}"/>`,
+  peppers: (c) => (x, y, r) => `<rect x="${x - 9}" y="${y - 2}" width="18" height="4" rx="2" fill="${c}" transform="rotate(${r} ${x} ${y})"/>`,
+  cabbage: (c) => (x, y, r) => `<path d="M${x - 8} ${y} q8 -5 16 0" fill="none" stroke="${c}" stroke-width="2.2" transform="rotate(${r} ${x} ${y})"/>`,
+  cilantro: (c) => (x, y, r) => `<g transform="rotate(${r} ${x} ${y})"><circle cx="${x - 3}" cy="${y}" r="2.6" fill="${c}"/><circle cx="${x + 2}" cy="${y - 2}" r="2.6" fill="${c}"/><circle cx="${x + 2}" cy="${y + 3}" r="2.2" fill="${c}"/></g>`,
+  jalapeno: (c) => (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="${c}"/><circle cx="${x}" cy="${y}" r="2.2" fill="#d9f0b8"/>`,
+};
+const TOP_COUNT = { lettuce: 9, tomato: 9, onion: 7, corn: 16, peppers: 7, cabbage: 8, cilantro: 8, jalapeno: 5 };
+
+// The open top-view filling used by wrap / bowl / kids.
+function fillings(line, cx, cy, rad, seed) {
+  const r = rng(seed);
+  const o = line.opts || {};
+  let i = 0, s = "";
+  for (const id of o.rice || []) s += L("rice", i++, scatter(r, 70, cx, cy, rad, (x, y, rot) => `<ellipse cx="${x}" cy="${y}" rx="2.6" ry="1.3" fill="${col("rice", id)}" transform="rotate(${rot} ${x} ${y})"/>`));
+  for (const id of o.beans || []) s += L("beans", i++, scatter(r, 26, cx, cy, rad * 0.9, (x, y, rot) => `<ellipse cx="${x}" cy="${y}" rx="3.6" ry="2.4" fill="${col("beans", id)}" transform="rotate(${rot} ${x} ${y})"/>`));
+  for (const id of o.protein || []) s += L("protein", i++, scatter(r, 13, cx, cy, rad * 0.8, chunk(col("protein", id))));
+  for (const id of o.toppings || []) s += L("top-" + id, i++, scatter(r, TOP_COUNT[id] || 6, cx, cy, rad * 0.95, TOP_DRAW[id](col("toppings", id))));
+  for (const id of o.premium || []) {
+    const c = col("premium", id);
+    const x = cx + (r() - 0.5) * rad, y = cy + (r() - 0.5) * rad;
+    const body = id === "cheddar" ? scatter(r, 22, cx, cy, rad * 0.85, (x2, y2, rot) => `<rect x="${x2 - 6}" y="${y2 - 1}" width="12" height="2.4" rx="1.2" fill="${c}" transform="rotate(${rot} ${x2} ${y2})"/>`)
+      : id === "egg" ? `<circle cx="${x}" cy="${y}" r="17" fill="#fffdf6"/><circle cx="${x + 2}" cy="${y - 1}" r="7.5" fill="${c}"/>`
+      : id === "sour" ? `<path d="M${x - 12} ${y} q6 -12 12 0 q6 12 12 0" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`
+      : `<circle cx="${x}" cy="${y}" r="15" fill="${c}"/><circle cx="${x - 4}" cy="${y - 4}" r="4" fill="#9bd06a" opacity=".7"/>`;
+    s += L("prem-" + id, i++, body);
+  }
+  (o.sauces || []).forEach((id, k) => {
+    const c = col("sauces", id);
+    const y0 = cy - rad * 0.6 + k * 14;
+    let d = `M${cx - rad * 0.85} ${y0}`;
+    for (let x = cx - rad * 0.85; x < cx + rad * 0.85; x += 14) d += ` q7 ${k % 2 ? -10 : 10} 14 0`;
+    s += L("sauce-" + id, i++, `<path d="${d}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" opacity=".9" transform="rotate(${-20 + k * 25} ${cx} ${cy})"/>`);
+  });
+  if (o.spice?.[0] === "hot") s += L("hot", i++, `<text x="${cx + rad * 0.7}" y="${cy - rad * 0.7}" font-size="18">🌶️</text>`);
+  return s;
+}
+
+function wrap(line, seed) {
+  const xl = line.opts?.size?.[0] === "xl";
+  const R = xl ? 108 : 96;
+  const dough = optionById("dough", line.opts?.dough?.[0])?.color || "#f1d39a";
+  return `<circle cx="120" cy="120" r="${R + 6}" fill="#d9a85c" opacity=".7"/><circle cx="120" cy="120" r="${R}" fill="${dough}"/>${spots(seed, R)}${fillings(line, 120, 120, R * 0.62, seed)}`;
+}
+function spots(seed, R) {
+  const r = rng(seed + "s");
+  return scatter(r, 18, 120, 120, R * 0.9, (x, y) => `<circle cx="${x}" cy="${y}" r="${2 + r() * 3}" fill="#d9a85c" opacity=".55"/>`);
+}
+function bowl(line, seed) {
+  return `<circle cx="120" cy="120" r="108" fill="#2b2b33"/><circle cx="120" cy="120" r="98" fill="#3a3a44"/><circle cx="120" cy="120" r="90" fill="#efe4cf"/>${fillings(line, 120, 120, 66, seed)}`;
+}
+function tacos(line, seed) {
+  const r = rng(seed);
+  const p = (line.opts?.protein || ["ground"])[0];
+  let s = "";
+  for (let k = 0; k < 3; k++) {
+    const x = 45 + k * 75;
+    s += `<g><path d="M${x - 34} 150 a34 34 0 0 1 68 0z" fill="#f0c25a" stroke="#c9962c" stroke-width="3"/>`;
+    s += L("protein", 0, `<path d="M${x - 28} 147 q28 -26 56 0z" fill="${col("protein", p)}"/>`);
+    (line.opts?.toppings || []).forEach((id, j) => { s += L("top-" + id, j + 1, scatter(r, 4, x, 132, 16, TOP_DRAW[id](col("toppings", id)))); });
+    (line.opts?.premium || []).forEach((id, j) => { s += L("prem-" + id, 9 + j, `<circle cx="${x + (j - 0.5) * 10}" cy="128" r="6" fill="${col("premium", id)}"/>`); });
+    (line.opts?.sauces || []).forEach((id, j) => { s += L("sauce-" + id, 12 + j, `<path d="M${x - 20} ${124 + j * 5} q10 -6 20 0 t20 0" fill="none" stroke="${col("sauces", id)}" stroke-width="3" stroke-linecap="round"/>`); });
+    s += `</g>`;
+  }
+  return `<ellipse cx="120" cy="160" rx="112" ry="16" fill="rgba(0,0,0,.25)"/>${s}`;
+}
+function quesadilla(line, seed) {
+  const p = (line.opts?.protein || ["chicken"])[0];
+  const r = rng(seed);
+  let s = `<circle cx="120" cy="120" r="100" fill="#3b2b23" opacity=".25"/>`;
+  for (let k = 0; k < 4; k++) {
+    const a = (k * Math.PI) / 2 + 0.3;
+    const x = 120 + Math.cos(a) * 18, y = 120 + Math.sin(a) * 18;
+    s += `<g transform="rotate(${(a * 180) / Math.PI} ${x} ${y})"><path d="M${x} ${y} l80 -32 a86 86 0 0 1 0 64z" fill="#e9b864" stroke="#c48b3a" stroke-width="2"/>`;
+    s += L("protein", 0, `<path d="M${x + 70} ${y - 26} a80 80 0 0 1 0 52" fill="none" stroke="${col("protein", p)}" stroke-width="6"/>`);
+    s += L("prem-cheddar", 1, `<path d="M${x + 76} ${y - 28} a84 84 0 0 1 0 56" fill="none" stroke="#f7c234" stroke-width="4" stroke-dasharray="6 4"/>`);
+    s += scatter(r, 3, x + 40, y, 10, (xx, yy) => `<circle cx="${xx}" cy="${yy}" r="2.4" fill="#b57c33"/>`) + `</g>`;
+  }
+  return s;
+}
+function nachos(item, seed) {
+  const r = rng(seed);
+  const grande = item.id === "nachos-grande";
+  let s = `<ellipse cx="120" cy="128" rx="104" ry="86" fill="#3a2a22" opacity=".35"/>`;
+  s += L("chips", 0, scatter(r, grande ? 34 : 24, 120, 120, grande ? 82 : 70, (x, y, rot) => `<path d="M${x} ${y - 16} l15 26 h-30z" fill="${r() > 0.5 ? "#f4c04e" : "#e8ad3a"}" stroke="#c98d23" stroke-width="1.5" transform="rotate(${rot} ${x} ${y})"/>`));
+  s += L("cheese", 1, `<path d="M40 110 q30 -30 60 0 t60 0 t40 -10" fill="none" stroke="#f7b500" stroke-width="7" stroke-linecap="round" opacity=".9"/>`);
+  s += L("guac", 2, `<circle cx="120" cy="118" r="24" fill="#6fae3a"/><circle cx="114" cy="112" r="6" fill="#9bd06a" opacity=".7"/>`);
+  if (grande) s += L("extras", 3, `<path d="M88 150 q10 -8 20 0" stroke="#fff6e8" stroke-width="8" fill="none" stroke-linecap="round"/>` + scatter(r, 6, 120, 120, 60, (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="#4e8f2c"/><circle cx="${x}" cy="${y}" r="2" fill="#d9f0b8"/>`));
+  return s;
+}
+function fries(item, seed) {
+  const r = rng(seed);
+  const c = item.tint || "#f2c14e";
+  let s = `<path d="M70 120 h100 l-14 100 h-72z" fill="#d62d20"/><path d="M70 120 h100 l-4 18 h-92z" fill="#b3241a"/>`;
+  s += L("fries", 0, Array.from({ length: 14 }, (_, k) => `<rect x="${76 + k * 6.5}" y="${60 + r() * 30}" width="8" height="${80}" rx="2" fill="${c}" stroke="#c99428" stroke-width="1" transform="rotate(${(r() - 0.5) * 18} ${80 + k * 6.5} 120)"/>`).join(""));
+  return s + `<path d="M70 120 h100 l-14 100 h-72z" fill="#d62d20" opacity=".95" transform="translate(0 0)" style="mix-blend-mode:normal"/><text x="120" y="182" text-anchor="middle" font-size="22" fill="#fff" font-weight="700">🔥</text>`;
+}
+function corn() {
+  let s = `<g transform="rotate(-25 120 120)"><rect x="100" y="30" width="40" height="170" rx="20" fill="#f5c518"/>`;
+  for (let y = 40; y < 190; y += 11) for (let x = 104; x < 138; x += 10) s += `<rect x="${x}" y="${y}" width="8" height="9" rx="3" fill="#f9d84a" stroke="#d6a40f" stroke-width=".8"/>`;
+  s += L("toppings", 0, `<path d="M104 60 q16 30 0 60 q16 30 0 60" stroke="#fff4dd" stroke-width="6" fill="none"/><g fill="#d63a2b">${Array.from({ length: 12 }, (_, k) => `<circle cx="${108 + (k % 3) * 12}" cy="${50 + k * 12}" r="2"/>`).join("")}</g>`);
+  return s + `</g>`;
+}
+function can(item) {
+  const c = item.tint;
+  return `<ellipse cx="120" cy="210" rx="46" ry="10" fill="rgba(0,0,0,.25)"/><rect x="78" y="40" width="84" height="168" rx="14" fill="${c}"/><rect x="78" y="40" width="84" height="16" rx="8" fill="#c8c8c8"/><rect x="78" y="192" width="84" height="14" rx="7" fill="#bdbdbd"/><path d="M90 110 q30 -20 60 0 q-30 30 -60 0" fill="#fff" opacity=".9"/><rect x="88" y="60" width="10" height="120" rx="5" fill="#fff" opacity=".18"/>`;
+}
+function bottle(item) {
+  const c = item.tint;
+  return `<ellipse cx="120" cy="214" rx="36" ry="8" fill="rgba(0,0,0,.25)"/><path d="M106 30 h28 v30 q20 16 20 44 v100 q0 10 -10 10 h-48 q-10 0 -10 -10 v-100 q0 -28 20 -44z" fill="${c}" opacity=".85"/><rect x="104" y="22" width="32" height="12" rx="3" fill="#ddd"/><rect x="92" y="120" width="56" height="44" rx="6" fill="#fff" opacity=".85"/>`;
+}
+function cup(item) {
+  const c = item.tint;
+  return `<ellipse cx="120" cy="214" rx="44" ry="8" fill="rgba(0,0,0,.25)"/><path d="M76 60 h88 l-12 150 h-64z" fill="#ffffff" opacity=".25" stroke="#fff" stroke-width="2"/><path d="M80 84 h80 l-10 122 h-60z" fill="${c}"/><rect x="112" y="20" width="8" height="90" rx="4" fill="#ff6fa1" transform="rotate(12 116 60)"/><circle cx="96" cy="100" r="6" fill="#fff" opacity=".6"/><circle cx="140" cy="130" r="4" fill="#fff" opacity=".5"/>${item.id === "lemonade" ? `<path d="M130 70 q10 -16 24 -6 q-10 14 -24 6z" fill="#3f9b4a"/>` : ""}`;
+}
+function churros() {
+  let s = `<rect x="60" y="150" width="120" height="50" rx="10" fill="#4a2c1d"/>`;
+  for (let k = 0; k < 5; k++) s += L("churro", k, `<rect x="${70 + k * 20}" y="${50 + (k % 2) * 14}" width="14" height="120" rx="7" fill="#d9963f" transform="rotate(${(k - 2) * 6} ${77 + k * 20} 160)"/><path d="M${72 + k * 20} ${70 + (k % 2) * 14} v90" stroke="#b9772a" stroke-width="2"/>`);
+  return s + `<ellipse cx="120" cy="190" rx="44" ry="14" fill="#3b1f12"/>`;
+}
+function cake() {
+  return `<ellipse cx="120" cy="200" rx="90" ry="16" fill="rgba(0,0,0,.25)"/><path d="M40 120 l80 -40 l80 40 v70 h-160z" fill="#f6e2b3"/><path d="M40 120 l80 -40 l80 40z" fill="#fffaf0"/><path d="M40 150 h160" stroke="#e5c27d" stroke-width="6"/><circle cx="120" cy="86" r="10" fill="#d6283b"/>`;
+}
+
+function dishSVG(line, { size = 240, idPrefix = "" } = {}) {
+  const it = itemById(line.itemId || line.id);
+  const seed = (line.lid || it.id) + idPrefix;
+  if (!it.groups && it.defaults) line = { ...line, opts: it.defaults }; // fixed dishes (kids meal) draw their set build
+  const body = it.art === "wrap" ? wrap(line.opts ? line : { opts: it.defaults || {} }, seed)
+    : it.art === "bowl" ? bowl(line.opts ? line : { opts: it.defaults }, seed)
+    : it.art === "tacos" ? tacos(line.opts ? line : { opts: it.defaults }, seed)
+    : it.art === "quesadilla" ? quesadilla(line.opts ? line : { opts: it.defaults }, seed)
+    : it.art === "nachos" ? nachos(it, seed)
+    : it.art === "fries" ? fries(it, seed)
+    : it.art === "corn" ? corn()
+    : it.art === "can" ? can(it)
+    : it.art === "bottle" ? bottle(it)
+    : it.art === "cup" ? cup(it)
+    : it.art === "churros" ? churros()
+    : cake();
+  return `<svg class="dish" viewBox="0 0 240 240" width="${size}" height="${size}" role="img" aria-label="${it.name}">${body}</svg>`;
+}
+const dishURL = (line, size) => "data:image/svg+xml," + encodeURIComponent(dishSVG(line, { size }).replace('class="dish" ', 'xmlns="http://www.w3.org/2000/svg" '));
+
+// The mascot: "פוגי", a standing taco with a face. States come from parent classes:
+// .listening (eyes wide, sound rings), .talking (mouth moves), .thinking (eyes look up), .happy.
+function mascot(cls = "") {
+  return `<svg class="mascot ${cls}" viewBox="0 0 160 160" aria-hidden="true">
+    <defs><linearGradient id="mShell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdc7a"/><stop offset=".55" stop-color="#f6b73c"/><stop offset="1" stop-color="#e0901f"/></linearGradient>
+      <radialGradient id="mCheek"><stop offset="0" stop-color="#ff7a59" stop-opacity=".75"/><stop offset="1" stop-color="#ff7a59" stop-opacity="0"/></radialGradient></defs>
+    <g class="m-rings"><circle cx="80" cy="96" r="60"/><circle cx="80" cy="96" r="72"/></g>
+    <ellipse cx="80" cy="150" rx="44" ry="5" fill="#000" opacity=".22"/>
+    <g class="m-body">
+      <g class="m-fill">
+        <path d="M20 80 q4-22 22-16 q6-22 26-12 q10-20 28-6 q14-16 26 0 q16-6 20 20 z" fill="#4f9d2f"/>
+        <path d="M26 80 q6-14 18-10 q8-16 24-6 q10-14 24-2 q12-10 22 2 q12-2 14 16 z" fill="#79c24a"/>
+        <circle cx="46" cy="66" r="9" fill="#e8442e"/><circle cx="43" cy="63" r="3" fill="#ff8f7a"/>
+        <circle cx="110" cy="64" r="8" fill="#e8442e"/><circle cx="107" cy="61" r="2.6" fill="#ff8f7a"/>
+        <path d="M66 72 l9-17 l9 17z" fill="#ffd23f" stroke="#e8b52a" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="88" y="58" width="12" height="10" rx="3" fill="#8a4a24" transform="rotate(-14 94 63)"/>
+        <rect x="56" y="58" width="10" height="9" rx="3" fill="#8a4a24" transform="rotate(12 61 62)"/>
+      </g>
+      <path d="M14 78 A66 66 0 0 0 146 78 Z" fill="url(#mShell)" stroke="#c47a17" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M26 86 A54 54 0 0 0 52 128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="5" stroke-linecap="round"/>
+      <g fill="#d88a24" opacity=".7"><circle cx="38" cy="112" r="2.4"/><circle cx="124" cy="104" r="2.4"/><circle cx="118" cy="124" r="2"/><circle cx="52" cy="132" r="2"/><circle cx="96" cy="136" r="2.2"/></g>
+      <ellipse cx="46" cy="118" rx="12" ry="8" fill="url(#mCheek)"/><ellipse cx="114" cy="118" rx="12" ry="8" fill="url(#mCheek)"/>
+      <g class="m-eyes">
+        <ellipse class="m-eye" cx="62" cy="100" rx="11" ry="13" fill="#fff" stroke="#c47a17" stroke-width="2"/>
+        <ellipse class="m-eye" cx="98" cy="100" rx="11" ry="13" fill="#fff" stroke="#c47a17" stroke-width="2"/>
+        <g class="m-pupil"><circle cx="64" cy="103" r="6.5" fill="#2b1a12"/><circle cx="66.5" cy="100" r="2.2" fill="#fff"/></g>
+        <g class="m-pupil"><circle cx="100" cy="103" r="6.5" fill="#2b1a12"/><circle cx="102.5" cy="100" r="2.2" fill="#fff"/></g>
+      </g>
+      <path class="m-mouth" d="M68 120 q12 15 24 0 q-12 5 -24 0z" fill="#7a1f12" stroke="#5a150b" stroke-width="1.5" stroke-linejoin="round"/>
+    </g>
+  </svg>`;
+}
+
+return { get dishSVG() { return dishSVG; }, get dishURL() { return dishURL; }, get mascot() { return mascot; } };
+})();
+
+__M["live"] = (() => {
+// Live data. Inside Claude: the artifact's `db` capability (shared, realtime).
+// Anywhere else (the public link): a local store in this browser that still
+// updates live between tabs (site in one tab, kitchen in another).
+// In production both are replaced by the server's database.
+//  orders/<id>       – orders sent to the kitchen
+//  restaurants/<id>  – restaurants connected to the platform (console)
+//  learned/<id>      – rules the bot learned from call transcripts
+//  menu_state/<id>   – items marked as sold out
+let dbp = null;
+const withTimeout = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r(null), ms))]);
+const getDb = () => (dbp ??= window.claude?.use ? withTimeout(window.claude.use("db").catch(() => null), 4000) : Promise.resolve(null));
+
+// ---- local fallback ----
+const KEY = "sayorder:db";
+const subs = new Set();
+let bc = null;
+try { bc = new BroadcastChannel("sayorder"); bc.onmessage = () => notify(); } catch (e) { /* old browser */ }
+const SEED = () => {
+  const t = Date.now() - 40 * 864e5;
+  const r = (name, city, platform, status, mrr, orders, voiceShare, aov, saved, i) => ({ name, city, platform, status, mrr, sample: true, createdAt: t + i * 864e5, stats: { orders, voiceShare, aov, saved }, menuItems: 40 + i * 7 });
+  return { restaurants: {
+    r1: r("שווארמה הכרמל", "חיפה", "script", "active", 790, 1240, 38, 112, 37500, 1),
+    r2: r("בורגר סאלון", "תל אביב", "tabit", "active", 790, 2110, 44, 131, 74800, 2),
+    r3: r("פיצה נונה", "ראשון לציון", "wix", "active", 390, 860, 29, 96, 22300, 3),
+    r4: r("סושי בר יאמה", "הרצליה", "shopify", "setup", 0, 0, 0, 0, 0, 4),
+  } };
+};
+let mem = null; // when the browser blocks storage
+const readAll = () => { try { const raw = localStorage.getItem(KEY); if (!raw) { const s = SEED(); localStorage.setItem(KEY, JSON.stringify(s)); return s; } return JSON.parse(raw); } catch (e) { return (mem ??= SEED()); } };
+const writeAll = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { mem = d; } };
+function notify() { subs.forEach((f) => f()); }
+addEventListener("storage", (e) => { if (e.key === KEY) notify(); });
+function localPut(col, id, data, merge) {
+  const all = readAll();
+  all[col] ??= {};
+  all[col][id] = merge && all[col][id] ? { ...all[col][id], ...data } : data;
+  writeAll(all);
+  notify();
+  bc?.postMessage(1);
+  return true;
+}
+function localWatch(col, cb, { order, dir, limit }) {
+  const run = () => {
+    const docs = Object.entries(readAll()[col] || {}).map(([id, d]) => ({ id, ...d }));
+    docs.sort((a, b) => ((a[order] ?? 0) - (b[order] ?? 0)) * (dir === "desc" ? -1 : 1));
+    cb(docs.slice(0, limit));
+  };
+  subs.add(run);
+  run();
+  return () => subs.delete(run);
+}
+const isLocal = async () => !(await getDb());
+
+async function put(col, id, data, { merge } = {}) {
+  const db = await getDb();
+  if (!db) return localPut(col, id, data, merge);
+  try {
+    const ref = db.doc(`${col}/${id}`);
+    if (merge) {
+      const s = await ref.get();
+      if (s.exists) { await ref.update(data); return true; }
+    }
+    await ref.set(data);
+    return true;
+  } catch (e) { return false; }
+}
+async function watch(col, cb, onErr, { order = "t", dir = "desc", limit = 80 } = {}) {
+  const db = await getDb();
+  if (!db) return localWatch(col, cb, { order, dir, limit });
+  return db.collection(col).orderBy(order, dir).limit(limit).onSnapshot((s) => cb(s.docs.map((d) => ({ id: d.id, ...d.data() }))), (e) => onErr?.(e.code));
+}
+async function watchDoc(path, cb) {
+  const db = await getDb();
+  if (!db) {
+    const [col, id] = path.split("/");
+    const run = () => cb(readAll()[col]?.[id] ?? null);
+    subs.add(run); run();
+    return () => subs.delete(run);
+  }
+  return db.doc(path).onSnapshot((s) => cb(s.exists ? s.data() : null), () => {});
+}
+const newId = (p) => p + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5);
+const ago = (t) => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? `לפני ${s} שנ'` : s < 3600 ? `לפני ${Math.round(s / 60)} דק'` : s < 86400 ? `לפני ${Math.round(s / 3600)} שע'` : `לפני ${Math.round(s / 86400)} ימים`; };
+
+return { get getDb() { return getDb; }, get isLocal() { return isLocal; }, get put() { return put; }, get watch() { return watch; }, get watchDoc() { return watchDoc; }, get newId() { return newId; }, get ago() { return ago; } };
+})();
+
+__M["ai"] = (() => {
+// Claude, through the artifact's `sample` capability (in production: the
+// server calls the Claude API). Used where the fast local parser is not
+// enough: free-form questions, odd phrasings, learning a restaurant from its
+// phone-order transcripts, and reading a menu from a photo.
+const { ITEMS, OPTIONS, DEALS, RESTAURANT, itemById } = __M["menu"];
+const { lineSummary, linePrice } = __M["engine"];
+
+let sp = null;
+let aiOn = null; // null unknown, true ok, false unavailable
+const getSample = () => (sp ??= window.claude?.use ? window.claude.use("sample").catch(() => null) : Promise.resolve(null));
+
+const MENU_BRIEF = () => ({
+  items: ITEMS.map((i) => ({ id: i.id, name: i.name, kind: i.kind, price: i.price, groups: i.groups || [] })),
+  options: Object.fromEntries(Object.entries(OPTIONS).map(([g, d]) => [g, d.items.map((o) => `${o.id}=${o.name}${o.price ? " +" + o.price : ""}`)])),
+  deals: DEALS.map((d) => `${d.name}: ${d.desc} – ${d.price}₪`),
+});
+
+// Interpret an utterance the local parser could not handle (or a question).
+async function interpret(text, cart, { learned = [] } = {}) {
+  const sample = await getSample();
+  if (!sample) { aiOn = false; return null; }
+  const prompt = `את מארחת הזמנות קולית של המסעדה "${RESTAURANT.name}" (${RESTAURANT.tagline}, ${RESTAURANT.kosher}).
+הלקוח אמר: """${text}"""
+ההזמנה כרגע (index, פריט, הרכב): ${JSON.stringify(cart.lines.map((l, i) => [i, l.qty + "×" + itemById(l.itemId).name, lineSummary(l)]))}
+סועדים: ${cart.party ?? "לא ידוע"}.
+התפריט (ids בלבד מותר להשתמש): ${JSON.stringify(MENU_BRIEF())}
+${learned.length ? "חוקים שהמסעדה לימדה מתוך שיחות אמיתיות: " + learned.join(" | ") : ""}
+
+החזירי JSON בלבד בצורה:
+{"reply": "תשובה קצרה בעברית, משפט או שניים, חמה, בלי להמציא מחירים או מנות", "ops": [ ... ]}
+ops אפשריים:
+{"op":"add","item":"<item id>","qty":1,"opts":{"protein":["chicken"],"toppings":[...],"premium":[...],"sauces":[...],"spice":["hot"],"size":["xl"],"rice":[...],"beans":[...]},"without":{"toppings":["onion"]}}
+{"op":"modify","index":0,"add":{"premium":["guac"]},"remove":{"toppings":["onion"]}}
+{"op":"remove","index":0}
+{"op":"party","n":4}
+{"op":"done"}
+אם זו שאלה (מה מומלץ, מה חריף, מה טבעוני, כמה זמן) – ענו ב-reply בלי ops. אם לא ברור – שאלי שאלה אחת קצרה.`;
+  try {
+    const out = await sample.json(prompt, { modelTier: "quick", cache: false });
+    aiOn = true;
+    return out && typeof out === "object" ? out : null;
+  } catch (e) {
+    if (["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"].includes(e?.code)) aiOn = false;
+    return null;
+  }
+}
+
+// Learn the restaurant from phone-order transcripts.
+async function learn(transcripts) {
+  const sample = await getSample();
+  if (!sample) return null;
+  const prompt = `לפנייך תמלולים של הזמנות טלפוניות במסעדה "${RESTAURANT.name}". נתחי אותם כדי ללמד עוזרת הזמנות קולית את העסק.
+התפריט: ${JSON.stringify(MENU_BRIEF().items.map((i) => i.id + "=" + i.name))}
+התמלולים:
+${transcripts.map((t, i) => `--- שיחה ${i + 1} ---\n${t}`).join("\n")}
+
+החזירי JSON בלבד:
+{"aliases":[{"phrase":"ביטוי של לקוחות","means":"מה זה במנות/תוספות מהתפריט"}],
+ "combos":[{"desc":"שילוב נפוץ","share":"כמה שיחות בערך"}],
+ "groups":"תיאור קצר של גודלי קבוצות נפוצים",
+ "mods":["שינוי שחוזר, למשל בלי בצל"],
+ "questions":["שאלות שחוזרות ואין עליהן מענה באתר"],
+ "upsell":["הזדמנות להגדלת סל שעלתה מהשיחות"],
+ "rules":["חוק קצר שהעוזרת צריכה לדעת, בעברית"]}`;
+  try { return await sample.json(prompt, { modelTier: "default", cache: false }); } catch (e) { return null; }
+}
+
+// Read a menu from a photo: returns items with prices.
+async function readMenuPhoto(blob) {
+  const sample = await getSample();
+  if (!sample) return { error: "no-ai" };
+  try {
+    const lim = await sample.limits?.();
+    if (!lim?.images) return { error: "no-images" };
+    const out = await sample.json(`זו תמונה של תפריט מסעדה. חלצי את כל המנות. החזירי JSON בלבד: {"restaurant":"שם אם מופיע","categories":[{"name":"שם קטגוריה","items":[{"name":"שם","price":מספר או null,"desc":"תיאור קצר אם יש","options":["תוספות/בחירות אם מופיעות"]}]}]}`, { images: [blob], modelTier: "default", cache: false });
+    return out;
+  } catch (e) {
+    return { error: e?.code || "failed" };
+  }
+}
+
+// Apply ops returned by Claude to a cart (validated against the menu).
+function applyOps(cart, ops, makeLine) {
+  const changed = [];
+  for (const op of Array.isArray(ops) ? ops : []) {
+    if (op.op === "add" && itemById(op.item)) {
+      const it = itemById(op.item);
+      const line = makeLine(op.item, { qty: Math.max(1, Math.min(20, Number(op.qty) || 1)) });
+      for (const [g, ids] of Object.entries(op.opts || {})) if (it.groups?.includes(g) && Array.isArray(ids)) line.opts[g] = ids.filter((id) => OPTIONS[g].items.some((o) => o.id === id)).slice(0, OPTIONS[g].max);
+      for (const [g, ids] of Object.entries(op.without || {})) if (line.opts[g]) line.opts[g] = line.opts[g].filter((x) => !ids.includes(x));
+      cart.lines.push(line);
+      changed.push(line.lid);
+    } else if (op.op === "modify" && cart.lines[op.index]) {
+      const line = cart.lines[op.index];
+      const it = itemById(line.itemId);
+      for (const [g, ids] of Object.entries(op.add || {})) if (it.groups?.includes(g)) for (const id of ids) if (OPTIONS[g].items.some((o) => o.id === id) && !line.opts[g].includes(id)) { if (OPTIONS[g].max === 1) line.opts[g] = [id]; else line.opts[g].push(id); }
+      for (const [g, ids] of Object.entries(op.remove || {})) if (line.opts[g]) line.opts[g] = line.opts[g].filter((x) => !ids.includes(x));
+      changed.push(line.lid);
+    } else if (op.op === "remove" && cart.lines[op.index]) cart.lines.splice(op.index, 1);
+    else if (op.op === "party" && Number(op.n) > 0) cart.party = Math.min(30, Number(op.n));
+    else if (op.op === "done") cart.asked.review = true;
+  }
+  return changed;
+}
+
+
+
+return { get linePrice() { return linePrice; }, get aiOn() { return aiOn; }, get getSample() { return getSample; }, get interpret() { return interpret; }, get learn() { return learn; }, get readMenuPhoto() { return readMenuPhoto; }, get applyOps() { return applyOps; } };
+})();
+
+__M["speech"] = (() => {
+// Speech in and out.
+// Inside Claude: the artifact's `dictation` and `tts` capabilities.
+// Anywhere else (the public link on a phone): the browser's own engine in
+// Hebrew – Safari on iPhone, Chrome on Android and desktop.
+// One utterance at a time, like a phone call: Fogi asks, then listens for
+// one answer, then stops until the next question has been spoken.
+const withTimeout = (p, ms) => Promise.race([p.catch(() => null), new Promise((r) => setTimeout(() => r(null), ms))]);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const synth = window.speechSynthesis;
+
+const SP = { canListen: !!SR, canSpeak: !!synth, listening: false, speaking: false, kind: SR ? "browser" : null, ready: false };
+let dict = null, tts = null, rec = null, heVoice = null, voicesKnown = false, cur = null;
+
+function pickVoice() {
+  if (!synth) return;
+  const vs = synth.getVoices();
+  if (!vs.length) return;
+  voicesKnown = true;
+  heVoice = vs.find((v) => /^he|^iw/i.test(v.lang) && /carmit|google|natural|online/i.test(v.name)) || vs.find((v) => /^he|^iw/i.test(v.lang)) || null;
+  if (!tts) SP.canSpeak = !!heVoice;
+}
+
+async function init() {
+  pickVoice();
+  synth?.addEventListener?.("voiceschanged", pickVoice);
+  if (window.claude?.use) {
+    [dict, tts] = await Promise.all([withTimeout(window.claude.use("dictation"), 4000), withTimeout(window.claude.use("tts"), 4000)]);
+    if (dict) { SP.canListen = true; SP.kind = "claude"; }
+    if (tts) SP.canSpeak = true;
+  }
+  SP.ready = true;
+  return SP;
+}
+
+// ---------- listening ----------
+// h: { onPartial(text), onFinal(text), onState(state, reason) }
+function listen(h) {
+  abort();
+  const me = (cur = { h, done: false });
+  const state = (s, reason) => { if (cur !== me && s !== "idle") return; SP.listening = s === "listening"; h.onState?.(s, reason); };
+  if (dict) {
+    const offs = [
+      dict.onPartial(({ text }) => cur === me && h.onPartial?.(text)),
+      dict.onFinal(({ text }) => { if (cur !== me || me.done) return; me.done = true; h.onFinal?.(text); dict.stop().catch(() => {}); }),
+      dict.onState(({ state: s, reason }) => { if (s === "idle") offs.forEach((f) => f?.()); state(s === "starting" ? "listening" : s, reason); }),
+    ];
+    me.stop = () => dict.stop().catch(() => {});
+    me.abort = () => { me.done = true; dict.stop().catch(() => {}); };
+    state("listening");
+    dict.start({ language: "he" }).catch((e) => { offs.forEach((f) => f?.()); state("idle", e?.code === "not_granted" ? "not-allowed" : e?.code || "error"); if (e?.code === "not_granted") { dict = null; SP.canListen = !!SR; SP.kind = SR ? "browser" : null; } });
+    return me;
+  }
+  if (!SR) { state("idle", "unsupported"); return me; }
+  const r = (rec = new SR());
+  r.lang = "he-IL"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  let finalText = "", lastPartial = "", err = null;
+  r.onstart = () => state("listening");
+  r.onresult = (e) => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) finalText += x[0].transcript + " "; else interim += x[0].transcript; }
+    lastPartial = (finalText + interim).trim();
+    if (cur === me && !me.done) h.onPartial?.(lastPartial);
+  };
+  r.onerror = (e) => { err = e.error; };
+  r.onend = () => {
+    if (rec === r) rec = null;
+    const text = (finalText.trim() || lastPartial).trim();
+    const aborted = me.done;
+    me.done = true;
+    state("idle", err || (aborted ? "aborted" : "stopped"));
+    if (!aborted && text && cur === me) h.onFinal?.(text);
+  };
+  me.stop = () => { try { r.stop(); } catch (e) {} };
+  me.abort = () => { me.done = true; try { r.abort(); } catch (e) {} };
+  try { r.start(); } catch (e) { me.done = true; state("idle", "busy"); }
+  return me;
+}
+const stop = () => cur?.stop?.();
+function abort() { const c = cur; cur = null; c?.abort?.(); SP.listening = false; }
+
+// ---------- speaking ----------
+const clean = (t) => t.replace(/₪\s?(\d+)/g, "$1 שקלים").replace(/(\d+)\s?₪/g, "$1 שקלים").replace(/\(.*?\)/g, "").replace(/[\u{1F300}-\u{1FAFF}☀-➿✓←→·×]/gu, "").replace(/\s+/g, " ").trim();
+function say(text) {
+  const t = clean(text);
+  if (!t) return Promise.resolve();
+  if (tts) { SP.speaking = true; return tts.speak(t, { language: "he" }).catch(() => {}).finally(() => (SP.speaking = false)); }
+  if (!synth || (voicesKnown && !heVoice)) return Promise.resolve();
+  return new Promise((res) => {
+    let done = false;
+    const fin = () => { if (done) return; done = true; SP.speaking = false; res(); };
+    try {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = "he-IL";
+      if (heVoice) u.voice = heVoice;
+      u.rate = 1.08; u.pitch = 1.1;
+      u.onend = fin; u.onerror = fin;
+      SP.speaking = true;
+      synth.speak(u);
+      setTimeout(fin, 1800 + t.length * 95); // some browsers never fire onend
+    } catch (e) { fin(); }
+  });
+}
+function hush() { try { tts?.stop?.(); synth?.cancel(); } catch (e) {} SP.speaking = false; }
+
+return { get SP() { return SP; }, get init() { return init; }, get listen() { return listen; }, get stop() { return stop; }, get abort() { return abort; }, get say() { return say; }, get hush() { return hush; } };
+})();
+
+__M["site"] = (() => {
+// The demo restaurant site: home with the voice-ordering hero, menu, a dish
+// builder whose drawing updates with every choice, cart drawer, checkout and
+// live order tracking. Holds the shared cart that the voice mode edits.
+const { RESTAURANT, ITEMS, OPTIONS, DEALS, CATEGORIES, itemById } = __M["menu"];
+const E = __M["engine"];
+const { dishSVG, mascot } = __M["art"];
+const Live = __M["live"];
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const money = (n) => `₪${Math.round(n).toLocaleString("he-IL")}`;
+const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("fog:" + k) || "null"); localStorage.setItem("fog:" + k, JSON.stringify(v)); } catch (e) { return null; } };
+
+// ---------------- shared state ----------------
+const S = { cart: ls("cart") || E.emptyCart(), soldOut: new Set(), listeners: new Set(), voiceUsed: false };
+function setCart(cart, { source = "site" } = {}) {
+  S.cart = cart;
+  ls("cart", { ...cart, asked: cart.asked });
+  if (source === "voice") S.voiceUsed = true;
+  S.listeners.forEach((f) => f(source));
+  renderCartBadge();
+}
+const onCart = (f) => S.listeners.add(f);
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.textContent = msg;
+  $("#toasts").appendChild(t);
+  setTimeout(() => t.classList.add("out"), 2600);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ---------------- routing ----------------
+const EXTRA = {};
+let leave = null;
+function registerView(name, render, onLeave) { EXTRA[name] = { render, onLeave }; }
+function go(h) { if (location.hash.slice(1) === h) route(); else location.hash = h; }
+function route() {
+  const h = location.hash.slice(1);
+  const [v, ...rest] = h.split("-");
+  const param = rest.join("-");
+  leave?.(); leave = null;
+  const main = $("#main");
+  document.body.classList.toggle("app-mode", !!EXTRA[v]);
+  document.querySelectorAll(".mode-sw a").forEach((a) => a.classList.toggle("on", a.dataset.mode === (EXTRA[v] ? v : "site")));
+  closeDrawer();
+  if (EXTRA[v]) { EXTRA[v].render(main, param); leave = EXTRA[v].onLeave || null; }
+  else if (v === "checkout") main.innerHTML = viewCheckout();
+  else if (v === "done") viewDone(main, param);
+  else main.innerHTML = viewHome();
+  if (v !== "menu") window.scrollTo(0, 0); else $("#menu")?.scrollIntoView();
+}
+
+// ---------------- home ----------------
+function dealCard(d) {
+  return `<article class="deal"><div class="deal-p">${money(d.price)}</div><b>${esc(d.name)}</b><span>${esc(d.desc)}</span>${d.lunchOnly ? `<i class="tag">${E.lunchNow() ? "פעיל עכשיו" : "בצהריים"}</i>` : ""}</article>`;
+}
+function dishCard(it) {
+  const sold = S.soldOut.has(it.id);
+  return `<article class="card ${sold ? "sold" : ""}" data-item="${it.id}">
+    <button class="card-art" data-act="open" data-id="${it.id}" aria-label="${esc(it.name)}">${dishSVG({ itemId: it.id, lid: "menu-" + it.id, opts: it.defaults || {} }, { size: 200 })}${it.popular ? `<i class="tag hot">הכי מוזמן</i>` : ""}${sold ? `<i class="tag soldtag">אזל להיום</i>` : ""}</button>
+    <div class="card-b"><b>${esc(it.name)}</b><span>${esc(it.desc)}</span><div class="card-f"><em>${money(it.price)}</em><button class="add" data-act="${it.groups ? "open" : "quick"}" data-id="${it.id}" ${sold ? "disabled" : ""} aria-label="הוספת ${esc(it.name)}">+</button></div></div></article>`;
+}
+function viewHome() {
+  return `<section class="hero">
+    <div class="hero-txt">
+      <span class="kicker">חדש · הזמנה קולית</span>
+      <h1>מדברים.<br><span class="hl">ההזמנה נבנית</span><br>מול העיניים.</h1>
+      <p>תגידו מה בא לכם, כמו לחבר בדלפק. פוגי בונה לכם את המנות, בוחר את המבצע הכי משתלם, ושולח למטבח.</p>
+      <div class="hero-cta"><button class="mic-cta" data-act="voice"><span class="mic-dot">🎙️</span><span><b>הזמינו בקול</b><small>לחיצה אחת ומדברים</small></span></button><button class="ghost" data-act="demo">▶ צפו בהדגמה</button></div>
+      <ul class="facts"><li>⏱️ איסוף ${RESTAURANT.prepMinutes} דק' · משלוח ${RESTAURANT.deliveryMinutes} דק'</li><li>✡️ ${esc(RESTAURANT.kosher)}</li><li>📍 ${esc(RESTAURANT.address)}</li></ul>
+    </div>
+    <div class="hero-art"><div class="hero-mascot">${mascot("idle")}</div><div class="bubble">"שתי טורטיות, אחת עוף בלי בצל ואחת אנטריקוט חריף"</div>${dishSVG({ itemId: "tortilla", lid: "hero", opts: { protein: ["entrecote"], rice: ["mex-rice"], beans: ["black-beans"], toppings: ["lettuce", "tomato", "corn", "jalapeno"], premium: ["guac"], sauces: ["chipotle", "garlic"], spice: ["hot"], size: ["regular"] } }, { size: 320 })}</div>
+  </section>
+  <section><div class="sec-h"><h2>מבצעים</h2><small>פוגי בוחר לכם אוטומטית את השילוב הכי זול</small></div><div class="deals">${DEALS.filter((d) => d.id !== "dessert").map(dealCard).join("")}</div></section>
+  <section id="menu" class="menu">${CATEGORIES.map((c) => `<div class="cat" id="cat-${c.kind}"><h2>${c.icon} ${esc(c.name)}</h2><div class="cards">${ITEMS.filter((i) => i.kind === c.kind).map(dishCard).join("")}</div></div>`).join("")}</section>`;
+}
+
+// ---------------- builder modal ----------------
+let draft = null;
+function openBuilder(id, lid) {
+  const it = itemById(id);
+  const existing = lid && S.cart.lines.find((l) => l.lid === lid);
+  draft = existing ? JSON.parse(JSON.stringify(existing)) : E.makeLine(id);
+  const m = $("#modal");
+  m.hidden = false;
+  m.innerHTML = `<div class="sheet" role="dialog" aria-label="${esc(it.name)}"><button class="x" data-act="close-modal" aria-label="סגירה">×</button>
+    <div class="b-art" id="b-art"></div>
+    <div class="b-body"><h2>${esc(it.name)}</h2><p class="muted">${esc(it.desc)}</p><div id="b-groups"></div></div>
+    <div class="b-foot"><div class="qty"><button data-act="dq" data-d="-1">−</button><span id="b-qty">${draft.qty}</span><button data-act="dq" data-d="1">+</button></div><button class="primary big" data-act="b-save" data-edit="${existing ? 1 : ""}">${existing ? "עדכון" : "הוספה"} · <span id="b-price"></span></button></div></div>`;
+  drawBuilder();
+}
+function drawBuilder() {
+  const it = itemById(draft.itemId);
+  $("#b-art").innerHTML = dishSVG(draft, { size: 260 });
+  $("#b-groups").innerHTML = (it.groups || []).map((g) => {
+    const def = OPTIONS[g];
+    return `<fieldset><legend>${esc(def.label)}${def.max > 1 ? ` <small>עד ${def.max}</small>` : ""}</legend><div class="opts">${def.items.map((o) => `<button class="opt ${draft.opts[g]?.includes(o.id) ? "on" : ""}" data-act="opt" data-g="${g}" data-o="${o.id}" style="--c:${o.color || "#888"}"><i></i>${esc(o.name)}${o.price ? ` <small>+${o.price}</small>` : ""}</button>`).join("")}</div></fieldset>`;
+  }).join("");
+  $("#b-price").textContent = money(E.linePrice(draft) * draft.qty);
+  $("#b-qty").textContent = draft.qty;
+}
+function toggleOpt(g, o) {
+  const def = OPTIONS[g];
+  const sel = draft.opts[g] || (draft.opts[g] = []);
+  if (def.max === 1) draft.opts[g] = [o];
+  else if (sel.includes(o)) { if (sel.length > (def.min || 0)) draft.opts[g] = sel.filter((x) => x !== o); }
+  else if (sel.length < def.max) sel.push(o);
+  else toast(`אפשר עד ${def.max} ב${def.label}`);
+  drawBuilder();
+}
+
+// ---------------- cart drawer ----------------
+function renderCartBadge() {
+  const p = E.priceCart(S.cart);
+  const b = $("#cart-n");
+  if (b) { b.textContent = p.count; b.hidden = !p.count; }
+  const t = $("#cart-t");
+  if (t) t.textContent = p.count ? money(p.total) : "";
+  const m = $("#m-sum");
+  if (m) m.textContent = p.count ? money(p.total) : "";
+}
+function openDrawer() { renderDrawer(); $("#drawer").hidden = false; $("#scrim").hidden = false; }
+function closeDrawer() { const d = $("#drawer"); if (d) d.hidden = true; const s = $("#scrim"); if (s) s.hidden = true; }
+function receiptHTML(cart, { editable = true, highlight = new Set() } = {}) {
+  const p = E.priceCart(cart);
+  if (!cart.lines.length) return `<div class="empty"><p>עוד אין כלום בהזמנה.</p></div>`;
+  return `<ul class="rc">${cart.lines.map((l) => `<li class="${highlight.has(l.lid) ? "flash" : ""}" data-lid="${l.lid}"><span class="rc-art">${dishSVG(l, { size: 46 })}</span><span class="rc-n"><b>${l.qty > 1 ? l.qty + "× " : ""}${esc(itemById(l.itemId).name)}</b><small>${esc(E.lineSummary(l))}</small></span><span class="rc-p">${money(E.linePrice(l) * l.qty)}</span>${editable ? `<span class="rc-a">${itemById(l.itemId).groups ? `<button data-act="edit" data-lid="${l.lid}" aria-label="עריכה">✎</button>` : ""}<button data-act="minus" data-lid="${l.lid}" aria-label="פחות">−</button><button data-act="plus" data-lid="${l.lid}" aria-label="עוד">+</button></span>` : ""}</li>`).join("")}</ul>
+  ${p.deals.map((d) => `<div class="rc-deal">🎉 ${esc(d.name)} <b>−${money(d.gain)}</b></div>`).join("")}
+  <div class="rc-sum">${p.saving ? `<span>לפני מבצעים <s>${money(p.full)}</s></span>` : ""}${p.delivery ? `<span>משלוח ${money(p.delivery)}</span>` : ""}<span class="rc-total">סה"כ <b data-total="${p.total}">${money(p.total)}</b></span></div>`;
+}
+function renderDrawer() {
+  $("#drawer-b").innerHTML = receiptHTML(S.cart) + (S.cart.lines.length ? `<a class="primary big block" href="#checkout">לתשלום</a><button class="ghost block" data-act="voice">🎙️ להמשיך בקול</button>` : `<button class="primary big block" data-act="voice">🎙️ הזמינו בקול</button>`);
+}
+
+// ---------------- checkout & tracking ----------------
+function viewCheckout() {
+  const p = E.priceCart(S.cart);
+  if (!S.cart.lines.length) return `<div class="empty big"><h1>ההזמנה ריקה</h1><button class="primary big" data-act="voice">🎙️ הזמינו בקול</button></div>`;
+  const mode = S.cart.mode || "pickup";
+  return `<div class="co"><form id="co" novalidate><h1>כמעט סיימנו</h1>
+    <div class="seg" role="radiogroup"><button type="button" role="radio" aria-checked="${mode === "pickup"}" data-act="mode" data-m="pickup">🛍️ איסוף · ${RESTAURANT.prepMinutes} דק'</button><button type="button" role="radio" aria-checked="${mode === "delivery"}" data-act="mode" data-m="delivery">🛵 משלוח · ${RESTAURANT.deliveryMinutes} דק'</button></div>
+    <label>שם<input id="co-name" required value="${esc(ls("name") || "")}" autocomplete="name" placeholder="איך לקרוא לך?"></label>
+    <label>טלפון<input id="co-phone" required inputmode="tel" value="${esc(ls("phone") || "")}" autocomplete="tel" placeholder="050-0000000"></label>
+    ${mode === "delivery" ? `<label>כתובת<input id="co-addr" required autocomplete="street-address" placeholder="רחוב, מספר, קומה"></label>` : ""}
+    <label>הערה למטבח<input id="co-note" placeholder="למשל: לחתוך לשניים את טורטיית הילדים"></label>
+    <fieldset><legend>תשלום</legend><div class="pays">${["💳 אשראי", "📱 Bit", " Apple Pay", "💵 במקום"].map((t, i) => `<label class="pay"><input type="radio" name="pay" ${i === 0 ? "checked" : ""}><span>${t}</span></label>`).join("")}</div><small class="muted">דמו: לא מתבצע חיוב. בגרסה המלאה התשלום עובר דרך ספק סליקה מאובטח.</small></fieldset>
+    <button class="primary big block" type="submit">שליחת ההזמנה · ${money(p.total)}</button></form>
+    <aside class="co-sum"><h2>ההזמנה שלך</h2>${receiptHTML(S.cart, { editable: false })}</aside></div>`;
+}
+async function placeOrder(e) {
+  e.preventDefault();
+  const name = $("#co-name").value.trim(), phone = $("#co-phone").value.trim();
+  if (!name || !phone || ($("#co-addr") && !$("#co-addr").value.trim())) { toast("נא למלא שם, טלפון" + ($("#co-addr") ? " וכתובת" : "")); return; }
+  ls("name", name); ls("phone", phone);
+  const p = E.priceCart(S.cart);
+  const id = Live.newId("o");
+  const num = String(100 + Math.floor(Math.random() * 900));
+  const order = {
+    num, t: Date.now(), status: "new", name, phone: phone.replace(/\d(?=\d{3})/g, "•"), mode: S.cart.mode || "pickup", address: $("#co-addr")?.value || "", note: $("#co-note").value || "",
+    party: S.cart.party || null, voice: S.voiceUsed, total: p.total, full: p.full, saving: p.saving, deals: p.deals.map((d) => d.name),
+    lines: S.cart.lines.map((l) => ({ name: itemById(l.itemId).name, itemId: l.itemId, qty: l.qty, summary: E.lineSummary(l), price: E.linePrice(l) * l.qty, opts: l.opts })),
+    upsold: S.cart.upsold || 0,
+  };
+  ls("last", { lines: S.cart.lines, party: S.cart.party });
+  const ok = await Live.put("orders", id, order);
+  const local = ls("orders") || {}; local[id] = order; ls("orders", local);
+  setCart(E.emptyCart());
+  S.voiceUsed = false;
+  go("done-" + id);
+}
+const STAGES = [["new", "התקבלה"], ["prep", "בהכנה"], ["ready", "מוכנה"], ["out", "יצאה / נאספה"]];
+let unwatch = null;
+function viewDone(main, id) {
+  const local = (ls("orders") || {})[id];
+  const draw = (o) => {
+    if (!o) { main.innerHTML = `<div class="empty big"><h1>ההזמנה לא נמצאה</h1><a class="primary" href="#">לתפריט</a></div>`; return; }
+    const si = Math.max(0, STAGES.findIndex(([k]) => k === o.status));
+    main.innerHTML = `<div class="done"><div class="done-m">${mascot("happy")}</div><h1>ההזמנה #${esc(o.num)} התקבלה!</h1><p>${o.mode === "delivery" ? `משלוח בעוד כ-${RESTAURANT.deliveryMinutes} דק'` : `מוכנה לאיסוף בעוד כ-${RESTAURANT.prepMinutes} דק'`} · ${money(o.total)}${o.saving ? ` · חסכת ${money(o.saving)} 🎉` : ""}</p>
+      <ol class="track">${STAGES.map(([k, n], i) => `<li class="${i < si ? "done" : i === si ? "now" : ""}">${n}</li>`).join("")}</ol>
+      <p class="muted">הסטטוס מתעדכן בזמן אמת מהמטבח. נסו לפתוח את "מטבח" במסך אחר ולהזיז את ההזמנה.</p><a class="ghost" href="#">חזרה לתפריט</a></div>`;
+  };
+  draw(local);
+  Live.watchDoc("orders/" + id, (o) => o && draw(o)).then((u) => (unwatch = u));
+  leave = () => unwatch?.();
+}
+
+// ---------------- events ----------------
+function onClick(e) {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id, lid = b.dataset.lid;
+  if (a === "open") { if (!S.soldOut.has(id)) openBuilder(id); }
+  else if (a === "quick") { if (S.soldOut.has(id)) return; const c = E.cloneCart(S.cart); const ex = c.lines.find((l) => l.itemId === id); if (ex) ex.qty++; else c.lines.push(E.makeLine(id)); setCart(c); toast(`נוסף: ${itemById(id).name}`); bump(); }
+  else if (a === "opt") toggleOpt(b.dataset.g, b.dataset.o);
+  else if (a === "dq") { draft.qty = Math.max(1, draft.qty + Number(b.dataset.d)); drawBuilder(); }
+  else if (a === "b-save") { const c = E.cloneCart(S.cart); const i = c.lines.findIndex((l) => l.lid === draft.lid); if (i >= 0) c.lines[i] = draft; else c.lines.push(draft); setCart(c); closeModal(); toast("נוסף להזמנה"); bump(); }
+  else if (a === "close-modal") closeModal();
+  else if (a === "cart") openDrawer();
+  else if (a === "close-drawer") closeDrawer();
+  else if (a === "edit") { closeDrawer(); openBuilder(S.cart.lines.find((l) => l.lid === lid).itemId, lid); }
+  else if (a === "minus" || a === "plus") { const c = E.cloneCart(S.cart); const l = c.lines.find((x) => x.lid === lid); l.qty += a === "plus" ? 1 : -1; if (l.qty <= 0) c.lines = c.lines.filter((x) => x !== l); setCart(c); }
+  else if (a === "mode") { const c = E.cloneCart(S.cart); c.mode = b.dataset.m; setCart(c); $("#main").innerHTML = viewCheckout(); }
+  else if (a === "voice") { closeDrawer(); hideTip(); window.Voice?.open({ listen: true }); }
+  else if (a === "tip-x") hideTip(true);
+  else if (a === "demo") window.Voice?.open({ demo: true });
+}
+function hideTip(forever) { const t = $("#fab-tip"); if (t) t.hidden = true; if (forever) ls("tip", 1); }
+function bump() { const c = $(".cart-btn"); c?.classList.remove("bump"); void c?.offsetWidth; c?.classList.add("bump"); }
+function closeModal() { $("#modal").hidden = true; $("#modal").innerHTML = ""; draft = null; }
+
+function boot() {
+  document.addEventListener("click", onClick);
+  document.addEventListener("submit", (e) => { if (e.target.id === "co") placeOrder(e); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal(); closeDrawer(); } });
+  $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
+  window.addEventListener("hashchange", route);
+  onCart((src) => { if (!$("#drawer").hidden) renderDrawer(); if (src !== "voice" && location.hash === "#checkout") $("#main").innerHTML = viewCheckout(); });
+  const sw = document.createElement("nav");
+  sw.className = "mode-sw";
+  sw.setAttribute("aria-label", "מסכי הדמו");
+  sw.innerHTML = `<a href="#" data-mode="site">🌮 אתר</a><a href="#kitchen" data-mode="kitchen">👨‍🍳 מטבח<span class="cnt" id="kitchen-n" hidden></span></a><a href="#admin" data-mode="admin">📊 מסעדה</a><a href="#console" data-mode="console">🧭 פלטפורמה</a>`;
+  document.body.appendChild(sw);
+  Live.watch("menu_state", (docs) => { S.soldOut = new Set(docs.filter((d) => d.soldOut).map((d) => d.id)); if (!document.body.classList.contains("app-mode") && !location.hash.startsWith("#checkout") && !location.hash.startsWith("#done")) { const y = scrollY; $("#main").innerHTML = viewHome(); scrollTo(0, y); } }, null, { order: "t" });
+  route();
+  renderCartBadge();
+  const av = $(".fab-av");
+  if (av) av.innerHTML = mascot();
+  if (!ls("tip")) setTimeout(() => { const t = $("#fab-tip"); if (t && !document.body.classList.contains("voice-open")) { t.hidden = false; setTimeout(() => (t.hidden = true), 9000); } }, 1400);
+}
+
+return { get money() { return money; }, get S() { return S; }, get setCart() { return setCart; }, get onCart() { return onCart; }, get toast() { return toast; }, get registerView() { return registerView; }, get go() { return go; }, get renderCartBadge() { return renderCartBadge; }, get receiptHTML() { return receiptHTML; }, get boot() { return boot; } };
+})();
+
+__M["voice"] = (() => {
+// Voice ordering mode, led like a phone agent: Fogi asks one question at a
+// time and pops the answers on screen as big visual choices. What would you
+// like -> how many are you (or type a number) -> for every diner, the dish is
+// built step by step (dough, meat, rice, beans, veggies, extras, sauces,
+// heat) and drawn live -> sides -> drinks -> dessert -> review -> pay.
+// Every question can be answered by voice, by typing, or by tapping, and a
+// full sentence ("tortilla, chicken, no onion, spicy") skips what it covers.
+const { RESTAURANT, ITEMS, OPTIONS, itemById, optionById } = __M["menu"];
+const E = __M["engine"];
+const { dishSVG, mascot } = __M["art"];
+const { S, setCart, money, toast, go } = __M["site"];
+const AI = __M["ai"];
+const Live = __M["live"];
+const Speech = __M["speech"];
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("fog:" + k) || "null"); localStorage.setItem("fog:" + k, JSON.stringify(v)); } catch (e) { return null; } };
+
+const V = { seen: new Set(), open: false, preview: null, highlight: new Set(), handsFree: false, needTap: false, retries: 0, talkId: 0, listening: false, speakOn: ls("speak") ?? true, demo: false, learned: [], busy: false, talkTimer: 0 };
+// The agent's place in the conversation.
+const G = { phase: "what", focus: null, gi: 0, panel: null };
+const el = {};
+
+// Size and premium extras are offered inside other steps, so a dish is 7 quick questions at most.
+const BUILD_ORDER = ["dough", "protein", "rice", "beans", "toppings", "sauces", "spice"];
+const Q = {
+  size: "איזה גודל?", dough: "איזה בצק?", protein: "איזה בשר?", rice: "אורז בפנים?", beans: "ושעועית?", toppings: "אילו תוספות לשים?", premium: "משהו מיוחד בפנים?", sauces: "איזה רוטב? (עד 2 בלי תוספת)", spice: "כמה חריף?",
+};
+const MAINS = ["tortilla", "bowl", "tacos", "quesadilla", "kids"];
+const SIDES = ["nachos-grande", "nachos", "fries", "sweet-fries", "corn"];
+const DRINKS = ["cola", "cola-zero", "sprite", "lemonade", "water", "horchata", "corona"];
+const DESSERTS = ["churros", "tres"];
+
+const groupsOf = (line) => BUILD_ORDER.filter((g) => itemById(line.itemId).groups?.includes(g));
+const focusLine = () => S.cart.lines.find((l) => l.lid === G.focus);
+const eaters = (c = S.cart) => { const n = E.counts(c); return n.main + n.kids; };
+
+// ---------------- rendering ----------------
+const PHASE_STEP = { what: "mains", party: "party", build: "mains", next: "mains", sides: "sides", drinks: "drinks", dessert: "dessert", review: "review" };
+function stepBar() {
+  const order = ["party", "mains", "sides", "drinks", "dessert", "review"];
+  const cur = order.indexOf(PHASE_STEP[G.phase]);
+  const labels = { party: "סועדים", mains: eaters() && S.cart.party ? `מנות ${Math.min(eaters(), S.cart.party)}/${S.cart.party}` : "מנות", sides: "לנשנש", drinks: "שתייה", dessert: "קינוח", review: "סיכום" };
+  return order.map((k, i) => `<li class="${(k === "party" ? S.cart.party : i < cur) ? "ok" : i === cur ? "now" : ""}">${labels[k]}</li>`).join("");
+}
+function trayHTML(cart, ghostLids = new Set()) {
+  if (!cart.lines.length) return `<div class="tray-empty"><div class="plate"></div><p>המגש מחכה לכם.<br><b>תגידו מה בא לכם</b></p></div>`;
+  let dish = 0;
+  return cart.lines.map((l) => {
+    const it = itemById(l.itemId);
+    const isMain = it.kind === "main" || it.kind === "kids";
+    if (isMain) dish += l.qty;
+    const ghost = ghostLids.has(l.lid);
+    const building = l.lid === G.focus && G.phase === "build";
+    return `<figure class="dish-card ${ghost ? "ghost" : ""} ${building ? "building" : ""} ${V.highlight.has(l.lid) ? "pop" : ""}" data-lid="${l.lid}">
+      ${isMain && cart.party > 1 ? `<span class="dc-who">${l.qty > 1 ? `סועדים ${dish - l.qty + 1}–${dish}` : `סועד ${dish}`}</span>` : ""}
+      <div class="dc-art">${dishSVG(l, { size: 170 })}${l.qty > 1 ? `<span class="dc-q">×${l.qty}</span>` : ""}</div>
+      <figcaption><b>${esc(it.name)}</b><small>${esc(E.lineSummary(l)) || esc(it.desc)}</small><em>${money(E.linePrice(l) * l.qty)}</em></figcaption>
+      ${ghost ? `<span class="dc-live">● בונה…</span>` : building ? `<span class="dc-live">✎ בבנייה</span>` : `<button class="dc-x" data-v="rm" data-lid="${l.lid}" aria-label="הסרה">×</button>`}</figure>`;
+  }).join("");
+}
+function receipt(cart, ghostLids) {
+  const p = E.priceCart(cart);
+  return `<div class="vr-top"><span>${cart.party ? `👥 ${cart.party} סועדים` : "👥 —"}</span><span>${cart.mode === "delivery" ? "🛵 משלוח" : "🛍️ איסוף"}</span></div>
+    <ul class="vr-lines">${cart.lines.map((l) => `<li class="${ghostLids.has(l.lid) ? "ghost" : ""}"><span>${l.qty > 1 ? l.qty + "× " : ""}${esc(itemById(l.itemId).name)}</span><b>${money(E.linePrice(l) * l.qty)}</b></li>`).join("") || `<li class="muted">—</li>`}</ul>
+    ${p.deals.map((d) => `<div class="vr-deal">🎉 ${esc(d.name)}<b>−${money(d.gain)}</b></div>`).join("")}
+    <div class="vr-total"><span>סה"כ</span><b>${money(p.total)}</b></div>${p.saving ? `<small class="vr-save">חסכתם ${money(p.saving)} במבצעים</small>` : ""}`;
+}
+function render() {
+  const cart = V.preview || S.cart;
+  const ghosts = V.preview ? E.diffCarts(S.cart, V.preview) : new Set();
+  el.steps.innerHTML = stepBar();
+  el.tray.innerHTML = trayHTML(cart, ghosts);
+  el.tray.querySelectorAll(".dish-card").forEach((card) => {
+    const lid = card.dataset.lid;
+    if (V.seen.has(lid)) card.classList.add("seen"); else V.seen.add(lid);
+    card.querySelectorAll(".ly").forEach((ly) => { const k = lid + "|" + ly.dataset.ly; if (V.seen.has(k)) ly.classList.add("seen"); else V.seen.add(k); });
+  });
+  el.tray.querySelector(".building, .ghost")?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+  el.receipt.innerHTML = receipt(cart, ghosts);
+  el.pay.disabled = !S.cart.lines.length;
+  drawNudge();
+}
+function drawNudge() {
+  if (V.preview || !S.cart.lines.length || ["what", "party", "build"].includes(G.phase)) { el.nudge.hidden = true; return; }
+  const n = E.dealNudges(S.cart).find((x) => !S.soldOut.has(x.itemId));
+  if (!n) { el.nudge.hidden = true; return; }
+  const it = itemById(n.itemId);
+  el.nudge.hidden = false;
+  el.nudge.innerHTML = `<span class="nd-art">${dishSVG({ itemId: n.itemId, lid: "nd" }, { size: 44 })}</span><span>💡 ${n.qty > 1 ? n.qty + " " : ""}${esc(it.name)} ${n.delta <= 0 ? `<b>בלי תוספת תשלום</b>` : `ב-<b>${money(n.delta)}</b> בלבד`} <small>במקום ${money(n.listPrice)} · ${esc(n.deal)}</small></span><button data-v="nudge" data-id="${n.itemId}" data-q="${n.qty}">הוספה</button>`;
+}
+
+// ---------------- talking ----------------
+function bubble(text) {
+  const m = document.createElement("div");
+  m.className = "vm a";
+  m.innerHTML = `<p></p>`;
+  m.firstChild.textContent = text;
+  el.log.appendChild(m);
+  return m;
+}
+function userLine(text) {
+  const m = document.createElement("div");
+  m.className = "vm u";
+  m.textContent = text;
+  el.log.appendChild(m);
+  scroll();
+}
+// Keep the current question in view from its top (on a phone the answers can be taller than the screen).
+const scroll = () => requestAnimationFrame(() => {
+  const q = [...el.log.querySelectorAll(".vm.q")].pop();
+  const tail = el.log.lastElementChild;
+  if (q && (tail === q || q.nextElementSibling === tail) && q.offsetHeight > el.log.clientHeight * 0.6) {
+    const prev = q.previousElementSibling?.classList.contains("u") ? q.previousElementSibling : null;
+    el.log.scrollTop = Math.min(prev ? prev.offsetTop - 8 : q.offsetTop - 6, q.offsetTop - 6);
+  }
+  else el.log.scrollTop = el.log.scrollHeight;
+});
+function talk(text) {
+  clearTimeout(V.talkTimer);
+  const id = ++V.talkId;
+  Speech.abort(); // never listen to ourselves
+  el.root.classList.add("talking");
+  const after = () => { if (id !== V.talkId) return; el.root.classList.remove("talking"); listenSoon(); };
+  if (V.speakOn && Speech.SP.canSpeak && !V.demo) Speech.say(text).then(after);
+  else { V.talkTimer = setTimeout(() => id === V.talkId && el.root.classList.remove("talking"), Math.min(2600, 400 + text.length * 35)); setTimeout(listenSoon, 350); }
+}
+// Hands-free like a phone call: after Fogi asks, the mic opens by itself.
+function listenSoon() {
+  if (!V.handsFree || !V.open || V.demo || V.busy || V.needTap) return;
+  setTimeout(() => { if (V.handsFree && V.open && !V.demo && !V.busy && !Speech.SP.listening && !Speech.SP.speaking) startListening(false); }, 220);
+}
+function micUI(on) {
+  V.listening = on;
+  el.mic.classList.toggle("on", on);
+  el.mic.classList.toggle("tap", !on && V.needTap);
+  el.mic.setAttribute("aria-pressed", String(on));
+  el.root.classList.toggle("listening", on);
+  el.micHint.textContent = on ? "מקשיב… דברו חופשי" : V.needTap ? "לחצו על המיקרופון כדי לענות" : Speech.SP.canListen ? "לחצו על המיקרופון ודברו" : "לחצו על האפשרויות או הקלידו";
+}
+function startListening(fromTap) {
+  if (!Speech.SP.canListen) return noMic();
+  Speech.hush();
+  V.needTap = false;
+  Speech.listen({
+    onPartial: (t) => partial(t),
+    onFinal: (t) => { V.retries = 0; partial(""); commit(t); },
+    onState: (st, reason) => {
+      if (st === "listening") return micUI(true);
+      micUI(false);
+      if (!V.open || st !== "idle") return;
+      if (reason === "not-allowed" || reason === "service-not-allowed") {
+        if (fromTap) { V.handsFree = false; toast("אין גישה למיקרופון. אפשר לאשר אותה בהגדרות הדפדפן, או פשוט ללחוץ ולהקליד."); }
+        else { V.needTap = true; micUI(false); }
+      } else if (reason === "no-speech" && V.handsFree) {
+        if (V.retries++ < 1) listenSoon(); else { V.needTap = true; V.retries = 0; micUI(false); }
+      }
+    },
+  });
+}
+let noMicShown = false;
+function noMic() {
+  if (!noMicShown) toast("הדיבור לא זמין בתצוגה הזו. בטלפון פתחו את הקישור בספארי או בכרום. בינתיים אפשר ללחוץ על האפשרויות או להקליד.");
+  noMicShown = true;
+  micUI(false);
+}
+function mood(m) { el.root.classList.remove("thinking", "happy"); if (m && m !== "listening") el.root.classList.add(m); }
+
+// ---------------- the question card ----------------
+// Each question is an assistant bubble with a live panel of choices; older panels freeze.
+function ask(text, panelFn, { lead = "" } = {}) {
+  el.log.querySelectorAll(".q-panel").forEach((p) => p.classList.add("past"));
+  el.log.querySelectorAll(".vm-av").forEach((a) => a.remove());
+  const m = bubble(lead + text);
+  m.classList.add("q");
+  el.log.querySelectorAll(".vm.cur").forEach((x) => x.classList.remove("cur"));
+  m.classList.add("cur");
+  m.insertAdjacentHTML("afterbegin", `<span class="vm-av">${mascot()}</span>`);
+  const panel = document.createElement("div");
+  panel.className = "q-panel";
+  m.appendChild(panel);
+  G.panel = { el: panel, fn: panelFn };
+  panelFn(panel);
+  scroll();
+  talk(lead + text);
+  render();
+}
+// Short follow-up on the same question ("nachos ✓ anything else?"): update the
+// question in place and move it under the customer's answer.
+function reask(text) {
+  const q = G.panel && !G.panel.el.classList.contains("past") ? G.panel.el.closest(".vm") : null;
+  if (!q) { bubble(text); talk(text); scroll(); return; }
+  q.querySelector(":scope > p").textContent = text;
+  el.log.appendChild(q);
+  refreshPanel();
+  talk(text);
+  scroll();
+}
+const refreshPanel = () => G.panel && !G.panel.el.classList.contains("past") && G.panel.fn(G.panel.el);
+
+const itemCard = (id, { qty = 0, counter = false } = {}) => {
+  const it = itemById(id);
+  if (S.soldOut.has(id)) return "";
+  return `<div class="qc ${qty ? "on" : ""}"><button class="qc-b" data-v="${counter ? "inc" : "pick"}" data-id="${id}"><span>${dishSVG({ itemId: id, lid: "q-" + id }, { size: 74 })}</span><b>${esc(it.name)}</b><small>${money(it.price)}</small></button>${counter ? `<div class="qc-c">${qty ? `<button data-v="dec" data-id="${id}" aria-label="פחות">−</button><i>${qty}</i>` : ""}<button data-v="inc" data-id="${id}" aria-label="עוד">+</button></div>` : ""}</div>`;
+};
+const chips = (list) => `<div class="v-chips">${list.map(([label, act, val]) => `<button data-v="${act}" data-val="${esc(val ?? "")}">${esc(label)}</button>`).join("")}</div>`;
+const qtyOf = (id) => S.cart.lines.filter((l) => l.itemId === id).reduce((s, l) => s + l.qty, 0);
+
+// ---------------- the flow ----------------
+function askWhat(lead = "") {
+  G.phase = "what"; G.focus = null;
+  ask("מה תרצו להזמין?", (p) => { p.innerHTML = `<div class="qcards">${MAINS.map((id) => itemCard(id)).join("")}</div>${chips([["רק משהו לנשנש", "goto", "sides"], ["רק שתייה", "goto", "drinks"]])}`; }, { lead });
+}
+function askParty(lead = "") {
+  G.phase = "party";
+  ask("כמה אתם היום?", (p) => {
+    p.innerHTML = `<div class="nums">${[1, 2, 3, 4, 5, 6].map((n) => `<button data-v="party" data-val="${n}" class="${S.cart.party === n ? "on" : ""}">${n === 1 ? "רק אני" : n}</button>`).join("")}<form class="num-other" data-form="party"><input type="number" min="1" max="40" inputmode="numeric" placeholder="מספר אחר" aria-label="מספר סועדים"><button>אישור</button></form></div>`;
+  }, { lead });
+}
+function askGroup(lead = "") {
+  const line = focusLine();
+  if (!line) return afterDish(lead);
+  const groups = groupsOf(line);
+  if (G.gi >= groups.length) return finishDish(lead);
+  G.phase = "build";
+  const g = groups[G.gi];
+  const def = OPTIONS[g];
+  const multi = def.max > 1 && g !== "protein";
+  const dishN = dishIndex(line);
+  const head = G.gi === 0 ? `${S.cart.party > 1 ? `מנה ${dishN} מתוך ${S.cart.party}: ` : ""}${itemById(line.itemId).name}. ` : "";
+  ask(head + Q[g], (p) => {
+    const sel = focusLine()?.opts[g] || [];
+    p.innerHTML = `<div class="opt-grid ${multi ? "multi" : ""}">${def.items.map((o) => `<button data-v="opt" data-g="${g}" data-val="${o.id}" class="${sel.includes(o.id) ? "on" : ""}" style="--c:${o.color || "#888"}"><i></i><span>${esc(o.name)}</span>${o.price ? `<small>+${o.price}</small>` : ""}</button>`).join("")}</div>
+      ${g === "toppings" ? `<p class="opt-sub">✨ תוספות מיוחדות</p><div class="opt-grid multi">${OPTIONS.premium.items.map((o) => `<button data-v="opt" data-g="premium" data-val="${o.id}" class="${(focusLine()?.opts.premium || []).includes(o.id) ? "on" : ""}" style="--c:${o.color || "#888"}"><i></i><span>${esc(o.name)}</span>${o.price ? `<small>+${o.price}</small>` : ""}</button>`).join("")}</div>` : ""}
+      ${g === "dough" && itemById(line.itemId).groups.includes("size") ? `<div class="opt-grid multi xl">${OPTIONS.size.items.filter((o) => o.price).map((o) => `<button data-v="opt" data-g="size" data-val="${o.id}" class="${(focusLine()?.opts.size || []).includes(o.id) ? "on" : ""}" style="--c:var(--tomato)"><i></i><span>📏 ${esc(o.name)}</span><small>+${o.price}</small></button>`).join("")}</div>` : ""}
+      ${chips([
+        ...(def.min === 0 && !multi ? [["בלי", "none", g]] : []),
+        ...(g === "toppings" ? [["עם הכל", "all", g], ["בלי ירקות", "none", g]] : multi && def.min === 0 ? [["בלי", "none", g]] : []),
+        ...(multi ? [["זהו, הלאה ←", "next", g]] : [["כמו שמציעים ←", "next", g]]),
+        ...(G.gi > 0 ? [["→ חזרה", "back", g]] : []),
+      ])}`;
+  }, { lead });
+}
+function dishIndex(line) {
+  let n = 0;
+  for (const l of S.cart.lines) { const k = itemById(l.itemId).kind; if (k === "main" || k === "kids") { if (l.lid === line.lid) return n + 1; n += l.qty; } }
+  return n;
+}
+function finishDish(lead = "") {
+  const line = focusLine();
+  const summary = line ? E.lineSummary(line) : "";
+  const done = `${lead}מנה מוכנה ✓ ${line ? itemById(line.itemId).name + (summary ? ` (${summary})` : "") : ""}. `;
+  G.focus = null;
+  afterDish(done);
+}
+function afterDish(lead = "") {
+  const party = S.cart.party || 1;
+  const have = eaters();
+  if (have < party) {
+    G.phase = "next";
+    const last = [...S.cart.lines].reverse().find((l) => itemById(l.itemId).groups);
+    ask(`מה למנה ${have + 1} מתוך ${party}?`, (p) => {
+      p.innerHTML = `${chips([...(last ? [["🔁 אותו דבר בדיוק", "same", ""]] : []), ...(last && party - have > 1 ? [[`🔁 אותו דבר לכל ה-${party - have} הנותרים`, "sameAll", ""]] : [])])}<div class="qcards">${MAINS.map((id) => itemCard(id)).join("")}</div>${chips([["זה מספיק לעיקריות", "goto", "sides"]])}`;
+    }, { lead });
+  } else askSides(lead);
+}
+function askSides(lead = "") {
+  G.phase = "sides";
+  const party = S.cart.party || 1;
+  const rec = party >= 3 ? "נאצ'וס גראנדה מספיק לכל השולחן" : "נאצ'וס עם גוואקמולה הולך מעולה";
+  ask(`משהו לנשנש לשולחן? ${rec}.`, (p) => { p.innerHTML = `<div class="qcards">${SIDES.map((id) => itemCard(id, { counter: true, qty: qtyOf(id) })).join("")}</div>${chips([[SIDES.some(qtyOf) ? "זהו, לשתייה ←" : "לא תודה", "goto", "drinks"]])}`; }, { lead });
+}
+function askDrinks(lead = "") {
+  G.phase = "drinks";
+  const c = E.counts(S.cart);
+  const need = Math.max(0, (S.cart.party || c.main) - c.kids);
+  ask(`ומה שותים?${need > 1 ? ` (${need} שתיות${c.kids ? ", למנות הילדים יש שתייה" : ""})` : ""}`, (p) => { p.innerHTML = `<div class="qcards">${DRINKS.map((id) => itemCard(id, { counter: true, qty: qtyOf(id) })).join("")}</div>${chips([[DRINKS.some(qtyOf) ? "זהו, הלאה ←" : "בלי שתייה", "goto", "dessert"]])}`; }, { lead });
+}
+function askDessert(lead = "") {
+  G.phase = "dessert";
+  const meal = E.priceCart(S.cart).deals.some((d) => d.id !== "dessert");
+  ask(`מקום לקינוח? ${meal ? "עם הארוחה הקינוח רק ב-15 ₪ 🍫" : "צ'ורוס חמים עם שוקולד 🍫"}`, (p) => { p.innerHTML = `<div class="qcards">${DESSERTS.map((id) => itemCard(id, { counter: true, qty: qtyOf(id) })).join("")}</div>${chips([[DESSERTS.some(qtyOf) ? "זהו, לסיכום ←" : "בלי קינוח", "goto", "review"]])}`; }, { lead });
+}
+function askReview(lead = "") {
+  G.phase = "review";
+  const p0 = E.priceCart(S.cart);
+  ask(`זו ההזמנה: ${p0.count} פריטים, ${money(p0.total)}${p0.saving ? `, כולל ${money(p0.saving)} הנחה` : ""}. איסוף או משלוח?`, (p) => {
+    p.innerHTML = `<div class="seg2"><button data-v="mode" data-val="pickup" class="${S.cart.mode !== "delivery" ? "on" : ""}">🛍️ איסוף · ${RESTAURANT.prepMinutes} דק'</button><button data-v="mode" data-val="delivery" class="${S.cart.mode === "delivery" ? "on" : ""}">🛵 משלוח · ${RESTAURANT.deliveryMinutes} דק'</button></div>${chips([["✓ לתשלום", "pay", ""], ["+ עוד משהו", "goto", "what"]])}`;
+  }, { lead });
+}
+const GOTO = { what: askWhat, sides: askSides, drinks: askDrinks, dessert: askDessert, review: askReview };
+
+// ---------------- answers ----------------
+function update(mut, { quiet } = {}) {
+  const c = E.cloneCart(S.cart);
+  const before = E.cloneCart(S.cart);
+  mut(c);
+  E.diffCarts(before, c).forEach((l) => V.highlight.add(l));
+  setCart(c, { source: "voice" });
+  render();
+  setTimeout(() => V.highlight.clear(), 900);
+  if (!quiet) refreshPanel();
+}
+function chooseMain(id) {
+  const it = itemById(id);
+  let lid;
+  update((c) => { const l = E.makeLine(id); c.lines.push(l); lid = l.lid; }, { quiet: true });
+  userLine(it.name);
+  startDish(lid);
+}
+function startDish(lid, lead = "") {
+  const line = S.cart.lines.find((l) => l.lid === lid);
+  if (!S.cart.party && G.phase === "what") { G.focus = lid; G.gi = 0; return askParty(lead || `${itemById(line.itemId).name}, בחירה מצוינת. `); }
+  if (!itemById(line.itemId).groups) { G.focus = null; return afterDish(`${lead}${itemById(line.itemId).name} ✓. `); }
+  G.focus = lid; G.gi = 0;
+  askGroup(lead);
+}
+
+// Typed or spoken answer.
+async function commit(text) {
+  text = (text || "").trim();
+  if (!text || V.busy) return;
+  V.preview = null;
+  userLine(text);
+  if (G.phase === "next" && /אותו (ה)?דבר|כמו (ה)?קודם|אותה (ה)?מנה|גם (לו|לה|להם|לכולם)/.test(text)) return sameDish(/כולם|לכל|כולן|להם/.test(text));
+  const before = E.cloneCart(S.cart);
+  const fl = focusLine();
+  const beforeFocus = fl ? JSON.stringify(fl.opts) : null;
+  const r = E.parse(text, S.cart, { focus: G.phase === "build" ? G.focus : null });
+  const intents = new Set(r.intents);
+  const cart = r.cart;
+  // a number alone answers the party question
+  if (G.phase === "party" && !cart.party) { const n = Number((text.match(/\d+/) || [])[0]); if (n) cart.party = Math.min(40, n); }
+  if (intents.has("repeat")) { const last = ls("last"); if (last?.lines?.length) { cart.lines = last.lines.map((l) => ({ ...E.makeLine(l.itemId, { qty: l.qty }), opts: l.opts })); cart.party = last.party; } }
+  let aiReply = null;
+  const skipWords = /^(כן|לא|סבבה|זהו|הלאה|המשך|רגיל|כרגיל|כמו שמציעים|תדלג|דלג|לא תודה|בלי|ככה טוב|אין|נו|ok|אוקיי)[\s!.]*$/;
+  if (!r.understood && !intents.size && !skipWords.test(text) && !(G.phase === "party" && cart.party)) {
+    V.busy = true; mood("thinking");
+    const t = document.createElement("div"); t.className = "vm a typing"; t.innerHTML = "<p><i></i><i></i><i></i></p>"; el.log.appendChild(t); scroll();
+    const ai = await AI.interpret(text, cart, { learned: V.learned });
+    t.remove(); V.busy = false; mood(null);
+    if (ai) { AI.applyOps(cart, ai.ops, E.makeLine); aiReply = ai.reply; }
+  }
+  E.diffCarts(before, cart).forEach((l) => V.highlight.add(l));
+  const oldIds = new Set(before.lines.map((l) => l.lid));
+  cart.lines.filter((l) => !oldIds.has(l.lid)).forEach((l, j) => { const pv = "pv" + j; if (!V.seen.has(pv)) return; V.seen.add(l.lid); for (const k of [...V.seen]) if (k.startsWith(pv + "|")) V.seen.add(l.lid + k.slice(pv.length)); });
+  for (const k of [...V.seen]) if (k.startsWith("pv")) V.seen.delete(k);
+  setCart(cart, { source: "voice" });
+  render();
+  setTimeout(() => V.highlight.clear(), 900);
+  if (r.ops.length) { mood("happy"); setTimeout(() => mood(V.listening ? "listening" : null), 1100); }
+
+  if (/לתשלום/.test(text) && S.cart.lines.length) { bubble("סגרנו! מעבירה אתכם לתשלום 🙌"); talk("סגרנו! מעבירה אתכם לתשלום"); setTimeout(() => { close(); go("checkout"); }, 1300); return; }
+  if (intents.has("done") && S.cart.lines.length) {
+    if (G.phase === "build") { G.gi++; return askGroup(); }
+    if (G.phase === "next") return askSides();
+    if (["what", "party"].includes(G.phase)) return askReview();
+  }
+  const lead = aiReply ? aiReply + " " : "";
+  const newMains = cart.lines.filter((l) => !oldIds.has(l.lid) && ["main", "kids"].includes(itemById(l.itemId).kind));
+  const said = r.ops.filter((o) => !/סועד/.test(o));
+
+  if (G.phase === "party") {
+    if (!S.cart.party) return askParty(lead || "לא הבנתי כמה. ");
+    const msg = `${S.cart.party === 1 ? "מושלם" : S.cart.party + " סועדים, מעולה"}. `;
+    if (G.focus && focusLine()) return askGroup(msg + (S.cart.party > 1 ? "נתחיל מהמנה הראשונה. " : ""));
+    return eaters() ? afterDish(msg) : askWhat(msg);
+  }
+  if (newMains.length) {
+    if (!S.cart.party && G.phase === "what" && newMains.length === 1 && newMains[0].qty === 1 && said.length <= 1) return startDish(newMains[0].lid);
+    if (!S.cart.party) update((c) => (c.party = eaters(c)), { quiet: true });
+    const detailed = newMains.length > 1 || newMains[0].qty > 1 || said.length > 1;
+    if (detailed) { G.focus = null; return afterDish(`${lead}רשמתי: ${said.slice(0, 5).join(", ")}. `); }
+    return startDish(newMains[0].lid, lead);
+  }
+  if (G.phase === "build") {
+    const line = focusLine();
+    const groups = line ? groupsOf(line) : [];
+    let changed = -1;
+    if (line && beforeFocus !== JSON.stringify(line.opts)) {
+      const old = JSON.parse(beforeFocus);
+      groups.forEach((g, i) => { if (JSON.stringify(old[g]) !== JSON.stringify(line.opts[g])) changed = Math.max(changed, i); });
+    }
+    if (changed >= 0) G.gi = Math.max(G.gi + 1, changed + 1);
+    else if (skipWords.test(text) || aiReply) G.gi++;
+    return askGroup(lead);
+  }
+  if (["sides", "drinks", "dessert"].includes(G.phase)) {
+    const next = { sides: askDrinks, drinks: askDessert, dessert: askReview }[G.phase];
+    if (intents.has("done") || intents.has("no") || skipWords.test(text)) return next(lead);
+    if (said.length) {
+      if (G.phase === "dessert") return askReview(`${lead}${said.join(", ")} ✓. `);
+      return reask(`${lead}${said.join(", ")} ✓ עוד משהו?`);
+    }
+  }
+  if (G.phase === "review" && (intents.has("pickup") || intents.has("delivery"))) { return reask(`${S.cart.mode === "delivery" ? "משלוח" : "איסוף"} ✓ אפשר ללחוץ "לתשלום" או להגיד "לתשלום".`); }
+  if (aiReply) { bubble(aiReply); talk(aiReply); scroll(); return; }
+  if (!r.understood) reask("לא בטוח שהבנתי 🙂 אפשר לבחור מהאפשרויות או להגיד את זה אחרת.");
+  else listenSoon();
+}
+
+// Partial transcript (voice or typing): preview cart with stable ids.
+function partial(text) {
+  el.live.textContent = text;
+  el.live.hidden = !text;
+  if (!text.trim()) { V.preview = null; render(); return; }
+  const r = E.parse(text, S.cart, { partial: true, focus: G.phase === "build" ? G.focus : null });
+  const known = new Set(S.cart.lines.map((l) => l.lid));
+  let j = 0;
+  r.cart.lines.forEach((l) => { if (!known.has(l.lid)) l.lid = "pv" + j++; });
+  V.preview = r.cart;
+  render();
+}
+
+// ---------------- mic ----------------
+function mic() {
+  if (Speech.SP.listening) { V.handsFree = false; Speech.stop(); return; }
+  if (!Speech.SP.canListen) return noMic();
+  V.handsFree = true;
+  clearTimeout(V.talkTimer); V.talkId++;
+  el.root.classList.remove("talking");
+  startListening(true);
+}
+
+// ---------------- scripted demo (works on any device) ----------------
+const SCRIPT = ["טורטיה", "אנחנו ארבעה", "קמח מלא", "עוף", "אורז מקסיקני", "שחורה", "בלי בצל", "גוואקמולה", "צ'יפוטלה ושום", "חריף", "קערה עם אנטריקוט בלי אורז חריף", "שתי מנות ילדים", "נאצ'וס גראנדה", "זהו", "שתי קולה זירו", "זהו", "צ'ורוס", "איסוף"];
+async function runDemo() {
+  V.demo = true;
+  el.demoBar.hidden = false;
+  for (const line of SCRIPT) {
+    if (!V.open || !V.demo) break;
+    await wait(1100);
+    mood("listening");
+    const words = line.split(" ");
+    for (let i = 1; i <= words.length; i++) { if (!V.demo) break; partial(words.slice(0, i).join(" ")); await wait(230 + Math.random() * 90); }
+    await wait(300);
+    partial(""); mood(null);
+    await commit(line);
+    await wait(700 + Math.min(1200, line.length * 20));
+  }
+  V.demo = false;
+  el.demoBar.hidden = true;
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---------------- open / close ----------------
+function open({ demo, listen } = {}) {
+  if (V.open) return;
+  V.open = true;
+  V.handsFree = !!listen && !demo && Speech.SP.canListen;
+  V.needTap = false; V.retries = 0;
+  micUI(false);
+  el.root.hidden = false;
+  document.body.classList.add("voice-open");
+  el.log.innerHTML = "";
+  if (demo) { setCart(E.emptyCart(), { source: "voice" }); V.seen.clear(); }
+  render();
+  const c = S.cart;
+  const last = ls("last");
+  if (demo) bubble("הדגמה: משפחה של 4 מזמינה, תשובה אחרי תשובה 👇");
+  if (!c.lines.length && last?.lines?.length && !demo) {
+    G.phase = "what";
+    ask("היי, טוב לראות אותך שוב! להזמין כמו בפעם הקודמת?", (p) => { p.innerHTML = chips([["✓ כמו בפעם הקודמת", "repeat", ""], ["משהו אחר", "goto", "what"]]); });
+  } else if (!c.lines.length) askWhat("היי, אני פוגי 🌮 ");
+  else {
+    const step = E.currentStep(c);
+    ({ party: () => askWhat(), mains: () => afterDish("ממשיכים מאיפה שעצרנו. "), sides: () => askSides("ממשיכים. "), drinks: () => askDrinks("ממשיכים. "), dessert: () => askDessert("ממשיכים. "), review: () => askReview() }[step] || askWhat)();
+  }
+  if (demo) runDemo();
+  // No voice to speak the first question: open the mic right away, inside the tap.
+  else if (V.handsFree && !(V.speakOn && Speech.SP.canSpeak)) startListening(true);
+}
+function close() {
+  V.open = false; V.demo = false; V.handsFree = false; V.talkId++;
+  Speech.abort(); Speech.hush();
+  el.root.hidden = true;
+  document.body.classList.remove("voice-open");
+  V.preview = null;
+}
+
+function sameDish(all) {
+  const last = [...S.cart.lines].reverse().find((l) => itemById(l.itemId).groups);
+  if (!last) return askWhat();
+  const n = all ? Math.max(1, (S.cart.party || 1) - eaters()) : 1;
+  update((c) => { const l = c.lines.find((x) => x.lid === last.lid); l.qty += n; }, { quiet: true });
+  afterDish(`${n > 1 ? `${n} מנות זהות` : "עוד אחת זהה"} ✓. `);
+}
+
+function onClick(e) {
+  const b = e.target.closest("[data-v]");
+  if (!b || b.closest(".past")) return;
+  const v = b.dataset.v, val = b.dataset.val, id = b.dataset.id;
+  if (!["mic", "speak", "close", "stop-demo", "demo"].includes(v)) { Speech.abort(); partial(""); }
+  if (v === "close") close();
+  else if (v === "mic") mic();
+  else if (v === "pick") { if (["what", "next"].includes(G.phase)) chooseMain(id); else commit(itemById(id).name); }
+  else if (v === "party") { const n = Number(val); userLine(n === 1 ? "רק אני" : `${n}`); update((c) => (c.party = n), { quiet: true }); if (G.focus && focusLine()) askGroup(`${n === 1 ? "מושלם" : n + " סועדים, מעולה"}. `); else afterDish(); }
+  else if (v === "opt") {
+    const g = b.dataset.g, def = OPTIONS[g];
+    const extra = g !== groupsOf(focusLine() || { itemId: "tortilla" })[G.gi]; // XL / premium shown inside another step
+    const multi = (def.max > 1 && g !== "protein") || extra;
+    update((c) => {
+      const l = c.lines.find((x) => x.lid === G.focus);
+      if (!l) return;
+      const sel = l.opts[g] || (l.opts[g] = []);
+      if (g === "size") l.opts.size = sel.includes(val) ? ["regular"] : [val];
+      else if (!multi) l.opts[g] = [val];
+      else if (sel.includes(val)) l.opts[g] = sel.filter((x) => x !== val);
+      else if (sel.length < def.max) sel.push(val);
+      else toast(`עד ${def.max}`);
+    }, { quiet: !multi });
+    if (!multi) { userLine(optionById(g, val).name); G.gi++; askGroup(); }
+  }
+  else if (v === "none") { update((c) => { const l = c.lines.find((x) => x.lid === G.focus); if (l) l.opts[val] = []; }, { quiet: true }); userLine("בלי"); G.gi++; askGroup(); }
+  else if (v === "all") update((c) => { const l = c.lines.find((x) => x.lid === G.focus); if (l) l.opts.toppings = OPTIONS.toppings.items.map((o) => o.id).filter((x) => x !== "jalapeno"); });
+  else if (v === "next") { const l = focusLine(); const g = val; userLine(OPTIONS[g].max > 1 && g !== "protein" ? (l?.opts[g]?.map((x) => optionById(g, x).name).join(", ") || "בלי") : "כמו שמציעים"); G.gi++; askGroup(); }
+  else if (v === "back") { G.gi = Math.max(0, G.gi - 1); askGroup(); }
+  else if (v === "same" || v === "sameAll") { userLine(v === "sameAll" ? "אותו דבר לכולם" : "אותו דבר"); sameDish(v === "sameAll"); }
+  else if (v === "goto") { if (val === "what") G.focus = null; userLine(b.textContent.replace(/[←→]/g, "").trim()); GOTO[val]?.(); }
+  else if (v === "inc" || v === "dec") update((c) => { const ex = c.lines.find((l) => l.itemId === id); if (v === "inc") { if (ex) ex.qty++; else c.lines.push(E.makeLine(id)); } else if (ex) { ex.qty--; if (!ex.qty) c.lines = c.lines.filter((x) => x !== ex); } });
+  else if (v === "mode") update((c) => (c.mode = val));
+  else if (v === "pay") { if (!S.cart.lines.length) return; close(); go("checkout"); }
+  else if (v === "repeat") commit("כמו בפעם הקודמת");
+  else if (v === "rm") { if (b.dataset.lid === G.focus) G.focus = null; update((c) => (c.lines = c.lines.filter((l) => l.lid !== b.dataset.lid)), { quiet: true }); }
+  else if (v === "nudge") { update((c) => { c.lines.push(E.makeLine(id, { qty: Number(b.dataset.q) || 1 })); c.upsold = (c.upsold || 0) + 1; }); toast("נוסף, והמחיר עודכן לפי המבצע 🎉"); }
+  else if (v === "speak") { V.speakOn = !V.speakOn; ls("speak", V.speakOn); b.setAttribute("aria-pressed", String(V.speakOn)); b.textContent = V.speakOn ? "🔊" : "🔈"; if (!V.speakOn) Speech.hush(); }
+  else if (v === "stop-demo") { V.demo = false; el.demoBar.hidden = true; }
+  else if (v === "demo") { if (!V.demo) { setCart(E.emptyCart(), { source: "voice" }); V.seen.clear(); el.log.innerHTML = ""; bubble("הדגמה: משפחה של 4 מזמינה, תשובה אחרי תשובה 👇"); askWhat(); runDemo(); } }
+}
+
+async function mount() {
+  const root = document.createElement("div");
+  root.id = "voice";
+  root.hidden = true;
+  root.innerHTML = `<div class="v-wrap" role="dialog" aria-label="הזמנה קולית">
+    <header class="v-head"><div class="v-brand"><b>${esc(RESTAURANT.name)}</b><small>הזמנה קולית</small></div><ol class="v-steps" aria-label="שלבי ההזמנה"></ol>
+      <div class="v-tools"><button data-v="demo" class="v-ic" title="הדגמה" aria-label="הדגמה">▶</button><button data-v="speak" class="v-ic" aria-pressed="${V.speakOn}" aria-label="קול">${V.speakOn ? "🔊" : "🔈"}</button><button data-v="close" class="v-ic" aria-label="סגירה">×</button></div></header>
+    <div class="v-body">
+      <section class="v-talk">
+        <div class="v-stage">${mascot()}</div>
+        <div class="v-log" aria-live="polite"></div>
+        <div class="v-live" hidden></div>
+        <div class="v-demo" hidden><span>▶ הדגמה רצה…</span><button data-v="stop-demo">עצירה</button></div>
+        <form class="v-input"><button type="button" class="v-mic" data-v="mic" aria-pressed="false" aria-label="דיבור"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg></button><div class="v-in"><small class="v-hint">לחצו ודברו</small><input placeholder="או הקלידו… למשל: טורטיה עוף בלי בצל" aria-label="תשובה"></div></form>
+      </section>
+      <section class="v-tray" aria-label="המגש שלך"><h2>המגש שלך</h2><div class="tray"></div><div class="v-nudge" hidden></div></section>
+      <aside class="v-receipt"><div class="vr"></div><button class="primary big block v-pay" data-v="pay">לסיכום ותשלום</button></aside>
+    </div></div>`;
+  document.body.appendChild(root);
+  Object.assign(el, { root, steps: root.querySelector(".v-steps"), tray: root.querySelector(".tray"), receipt: root.querySelector(".vr"), log: root.querySelector(".v-log"), live: root.querySelector(".v-live"), stage: root.querySelector(".v-stage"), input: root.querySelector(".v-input input"), mic: root.querySelector(".v-mic"), micHint: root.querySelector(".v-hint"), nudge: root.querySelector(".v-nudge"), pay: root.querySelector(".v-pay"), demoBar: root.querySelector(".v-demo") });
+  root.addEventListener("click", onClick);
+  root.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  root.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (e.target.dataset.form === "party") { const n = Number(e.target.querySelector("input").value); if (n > 0) { userLine(String(n)); update((c) => (c.party = Math.min(40, n)), { quiet: true }); if (G.focus && focusLine()) askGroup(`${n} סועדים, מעולה. `); else afterDish(); } return; }
+    const t = el.input.value; el.input.value = ""; partial(""); commit(t);
+  });
+  el.input.addEventListener("input", () => partial(el.input.value));
+  window.Voice = { open, close };
+  micUI(false);
+  await Speech.init();
+  micUI(false);
+  Live.watch("learned", (docs) => { V.learned = docs.filter((d) => d.on !== false).map((d) => d.rule); }, null, { order: "t" });
+}
+
+return { get open() { return open; }, get close() { return close; }, get mount() { return mount; } };
+})();
+
+__M["ops"] = (() => {
+// Back office inside the demo:
+//  #kitchen – live orders with sound, status flow (new -> prep -> ready -> out)
+//  #admin   – the restaurant's dashboard: results, menu availability, deals,
+//             learning from phone-order transcripts, install code
+//  #console – the platform owner's console: restaurants, connect a new one,
+//             import a menu from a photo, plans
+//  #guide   – how it works, in short
+const { RESTAURANT, ITEMS, DEALS, itemById } = __M["menu"];
+const { dishSVG, mascot } = __M["art"];
+const { registerView, money, toast, S } = __M["site"];
+const Live = __M["live"];
+const AI = __M["ai"];
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const ls = (k) => { try { return JSON.parse(localStorage.getItem("fog:" + k) || "null"); } catch (e) { return null; } };
+
+let orders = [], ordersReady = false, dbState = "loading", known = new Set(), primed = false, audio = null;
+const subs = new Set();
+async function feed() {
+  await Live.watch("orders", (list) => {
+    orders = list; ordersReady = true; dbState = "ok";
+    const fresh = list.filter((o) => o.status === "new");
+    if (primed) for (const o of fresh) if (!known.has(o.id)) ding(o);
+    known = new Set(list.map((o) => o.id));
+    const n = $("#kitchen-n"); if (n) { n.textContent = fresh.length; n.hidden = !fresh.length; }
+    subs.forEach((f) => f());
+  }, () => { dbState = "none"; const lo = ls("orders") || {}; orders = Object.entries(lo).map(([id, o]) => ({ id, ...o })).sort((a, b) => b.t - a.t); ordersReady = true; subs.forEach((f) => f()); });
+  setTimeout(() => (primed = true), 2500);
+}
+function ding(o) {
+  toast(`🔔 הזמנה חדשה #${o.num}${o.voice ? " · 🎙️ קולית" : ""} · ${money(o.total)}`);
+  try { audio ??= new AudioContext(); [660, 880].forEach((f, i) => { const os = audio.createOscillator(), g = audio.createGain(); os.frequency.value = f; g.gain.setValueAtTime(0.0001, audio.currentTime + i * 0.18); g.gain.exponentialRampToValueAtTime(0.25, audio.currentTime + i * 0.18 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + i * 0.18 + 0.3); os.connect(g).connect(audio.destination); os.start(audio.currentTime + i * 0.18); os.stop(audio.currentTime + i * 0.18 + 0.32); }); } catch (e) {}
+}
+const shell = (active, body) => `<div class="ops"><header class="ops-h"><div class="ops-b">${mascot()}<div><b>${active === "console" ? "SayOrder · פלטפורמה" : esc(RESTAURANT.name) + " · ניהול"}</b><small>${{ kitchen: "מסך מטבח", admin: "לוח המסעדה", console: "כל המסעדות שלך", guide: "איך זה עובד" }[active]}</small></div></div>
+  <nav class="ops-t">${[["kitchen", "👨‍🍳 מטבח"], ["admin", "📊 מסעדה"], ["console", "🧭 פלטפורמה"], ["guide", "📘 איך זה עובד"]].map(([k, l]) => `<a href="#${k}" class="${k === active ? "on" : ""}">${l}</a>`).join("")}</nav></header>${body}</div>`;
+const noDb = `<div class="panel warn">הנתונים החיים זמינים כשפותחים את הדף מתוך Claude. כרגע מוצגות רק הזמנות שנשלחו מהדפדפן הזה.</div>`;
+let localNote = "";
+Live.isLocal().then((l) => { if (l) localNote = `<div class="panel">🧪 מצב הדגמה בדפדפן: ההזמנות נשמרות במכשיר הזה ומתעדכנות חי בין לשוניות. פתחו את המטבח בלשונית אחת ואת האתר בשנייה. בגרסה האמיתית כל המכשירים מחוברים לשרת.</div>`; });
+
+// ================= KITCHEN =================
+const FLOW = { new: ["prep", "להכנה"], prep: ["ready", "מוכנה"], ready: ["out", "נמסרה"] };
+function renderKitchen(main) {
+  const draw = () => {
+    const cols = [["new", "חדשות"], ["prep", "בהכנה"], ["ready", "מוכנות"]];
+    main.innerHTML = shell("kitchen", `${dbState === "none" ? noDb : localNote}<div class="kds">${cols.map(([k, n]) => {
+      const list = orders.filter((o) => o.status === k).sort((a, b) => a.t - b.t);
+      return `<section class="kcol k-${k}"><h2>${n} <span>${list.length}</span></h2>${list.map((o) => `<article class="ticket"><header><b>#${esc(o.num)}</b>${o.voice ? `<i class="pill voice">🎙️ קולית</i>` : ""}<i class="pill">${o.mode === "delivery" ? "🛵 משלוח" : "🛍️ איסוף"}</i><time>${Live.ago(o.t)}</time></header>
+        <ul>${(o.lines || []).map((l) => `<li><span class="t-art">${dishSVG({ itemId: l.itemId, lid: o.id + l.itemId, opts: l.opts }, { size: 40 })}</span><span><b>${l.qty > 1 ? l.qty + "× " : ""}${esc(l.name)}</b><small>${esc(l.summary)}</small></span></li>`).join("")}</ul>
+        ${o.note ? `<p class="t-note">📝 ${esc(o.note)}</p>` : ""}<footer><span>${esc(o.name)} · ${money(o.total)}</span>${FLOW[o.status] ? `<button class="primary" data-k="${o.id}" data-to="${FLOW[o.status][0]}">${FLOW[o.status][1]} ←</button>` : ""}</footer></article>`).join("") || `<p class="muted pad">אין הזמנות</p>`}</section>`;
+    }).join("")}</div>${ordersReady && !orders.length ? `<div class="panel">עוד אין הזמנות. פתחו את האתר בטאב אחר או בטלפון, הזמינו בקול ושלחו – ההזמנה תקפוץ כאן עם צליל.</div>` : ""}`);
+    main.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", async () => { b.disabled = true; const o = orders.find((x) => x.id === b.dataset.k); const { id: _id, ...rest } = o; const ok = await Live.put("orders", o.id, { ...rest, status: b.dataset.to }); if (!ok) toast("העדכון לא נשמר, נסו שוב"); }));
+  };
+  subs.add(draw); draw();
+  return () => subs.delete(draw);
+}
+
+// ================= RESTAURANT ADMIN =================
+let tab = "overview";
+const SAMPLE_CALLS = [
+  "לקוח: היי אפשר להזמין? אני רוצה טורטיה עוף בלי בצל, ותשים הרבה צ'יפוטלה.\nמוקדנית: בטח, משהו לשתות?\nלקוח: זירו. ותוסיף צ'יפס.\nמוקדנית: יש ארוחה אישית עם צ'יפס ושתייה, יוצא זול יותר.\nלקוח: אה מעולה, אז זה.",
+  "לקוחה: אנחנו חמישה, שלושה ילדים. אפשר שלוש מנות ילדים ושתי קערות, אחת טבעונית?\nמוקדן: טופו ופטריות לטבעונית, השנייה?\nלקוחה: פרגית חריפה. ויש לכם משהו בלי גלוטן?\nמוקדן: הקערות בלי טורטיה.\nלקוחה: ונאצ'וס גראנדה לשולחן.",
+  "לקוח: תן לי את הרגיל שלי, הטורטיה הענקית עם אנטריקוט וגוואקמולה, חריף אש.\nמוקדנית: והשתייה?\nלקוח: קורונה. אה ואם יש צ'ורוס אז גם.\nמוקדנית: עם ארוחה הקינוח ב-15.",
+  "לקוחה: כמה זמן משלוח לפלורנטין?\nמוקדן: בערך 40 דקות.\nלקוחה: ואפשר בלי כוסברה בכל המנות? אני שונאת כוסברה. שלוש טאקו בשר ושתי לימונענע.",
+];
+function kpis() {
+  const real = orders;
+  const voice = real.filter((o) => o.voice);
+  const avg = (l) => (l.length ? l.reduce((s, o) => s + o.total, 0) / l.length : 0);
+  return { n: real.length, voiceN: voice.length, aovV: avg(voice), aovO: avg(real.filter((o) => !o.voice)), saved: real.reduce((s, o) => s + o.total * RESTAURANT.marketCommission, 0), upsold: real.reduce((s, o) => s + (o.upsold || 0), 0) };
+}
+function renderAdmin(main) {
+  let learnedDocs = [], stateDocs = [];
+  let unL = null, unS = null;
+  const draw = () => {
+    const k = kpis();
+    const tabs = [["overview", "סקירה"], ["learn", "אימון מהשיחות"], ["menu", "תפריט וזמינות"], ["deals", "מבצעים והצעות"], ["install", "התקנה באתר"]];
+    const panes = {
+      overview: `<div class="kpis"><div class="kpi"><span>הזמנות (חי)</span><b>${k.n}</b><small>${k.voiceN} מהן קוליות</small></div><div class="kpi"><span>סל ממוצע בהזמנה קולית</span><b>${k.aovV ? money(k.aovV) : "—"}</b><small>${k.aovO ? `מול ${money(k.aovO)} בלי קול` : "עוד אין השוואה"}</small></div><div class="kpi"><span>הצעות שהתקבלו</span><b>${k.upsold}</b><small>תוספות שפוגי הציע ונקנו</small></div><div class="kpi"><span>עמלות שנחסכו</span><b>${money(k.saved)}</b><small>לעומת ${Math.round(RESTAURANT.marketCommission * 100)}% עמלת אפליקציית משלוחים</small></div></div>
+        <h3>דוגמה: 30 יום במסעדה בינונית <small class="muted">(נתוני המחשה)</small></h3>
+        <div class="kpis"><div class="kpi"><span>הזמנות ישירות</span><b>1,240</b><small>38% מהן קוליות</small></div><div class="kpi"><span>סל ממוצע</span><b>₪124</b><small>+14% בהזמנות קוליות</small></div><div class="kpi"><span>נטישת הזמנה</span><b>21%</b><small>מול 49% לפני</small></div><div class="kpi"><span>עמלות שנחסכו</span><b>₪41,300</b><small>הזמנות שעברו מאפליקציות לאתר</small></div></div>
+        <div class="panel"><h3>הכי מבקשים בקול</h3><ol><li>טורטיה עוף בלי בצל</li><li>"הרגיל" – טורטיה ענקית אנטריקוט, גוואקמולה, חריף</li><li>ארוחה משפחתית ל-4</li><li>בלי כוסברה בכל המנות</li></ol></div>`,
+      learn: `<div class="panel"><h3>פוגי לומד את העסק מהשיחות</h3><p>מעלים תמלולים (או הקלטות, בגרסה המלאה) של הזמנות טלפוניות: מומלץ 30–100 שיחות של סוגי לקוחות שונים (זוגות, משפחות, מנויים קבועים). פוגי מחלץ כינויים, שילובים נפוצים, שינויים חוזרים והזדמנויות למכירה, ואתם מאשרים מה נכנס.</p>
+        <textarea id="tr" rows="8" placeholder="הדביקו כאן תמלולים, שיחה בכל פסקה (שורה ריקה בין שיחות)">${esc(SAMPLE_CALLS.join("\n\n"))}</textarea>
+        <div class="row"><label class="ghost file">📄 העלאת קובץ טקסט<input type="file" id="tr-file" accept=".txt,text/plain" hidden></label><button class="primary" id="learn-go">🧠 ללמוד מהשיחות</button><span class="muted" id="learn-st"></span></div></div>
+        <div id="learn-out"></div>
+        <div class="panel"><h3>חוקים פעילים (${learnedDocs.filter((d) => d.on !== false).length})</h3>${learnedDocs.length ? `<ul class="rules">${learnedDocs.map((d) => `<li><label><input type="checkbox" data-rule="${d.id}" ${d.on !== false ? "checked" : ""}> ${esc(d.rule)}</label></li>`).join("")}</ul>` : `<p class="muted">עוד אין חוקים. לחצו "ללמוד מהשיחות".</p>`}</div>`,
+      menu: `<div class="panel"><h3>זמינות מנות</h3><p class="muted">מסמנים "אזל" – והמנה נעלמת מהאתר ומההזמנה הקולית מיד.</p><div class="avail">${ITEMS.map((it) => { const so = stateDocs.find((d) => d.id === it.id)?.soldOut; return `<label class="av ${so ? "off" : ""}"><span>${dishSVG({ itemId: it.id, lid: "av" + it.id, opts: it.defaults || {} }, { size: 44 })}</span><b>${esc(it.name)}</b><input type="checkbox" data-av="${it.id}" ${so ? "" : "checked"}><i>${so ? "אזל" : "זמין"}</i></label>`; }).join("")}</div></div>`,
+      deals: `<div class="panel"><h3>מבצעים שפוגי מחשב אוטומטית</h3><ul class="rules">${DEALS.map((d) => `<li><b>${esc(d.name)}</b> – ${esc(d.desc)} · ${money(d.price)}</li>`).join("")}</ul><h3>מה פוגי מציע ומתי</h3><ul class="rules"><li>✔ השלמה למבצע: מציע פריט שמוזיל את ההזמנה בזכות מבצע</li><li>✔ נאצ'וס גראנדה לשולחן מ-3 סועדים</li><li>✔ שתייה אחרי העיקריות, קינוח בסוף</li><li>✔ לכל היותר הצעה אחת בכל שלב (לא מטרד)</li></ul></div>`,
+      install: `<div class="panel"><h3>להוסיף לאתר שלכם</h3><div class="code" dir="ltr"><code id="emb">&lt;script src="https://sayorder.example/widget.js" data-r="${RESTAURANT.id}" defer&gt;&lt;/script&gt;</code><button class="primary" id="copy-emb">העתקה</button></div><p>הכפתור "🎙️ הזמינו בקול" מופיע באתר, והתפריט נמשך אוטומטית. אין אתר? <b>דף הזמנה מאורח</b>: <span dir="ltr">sayorder.example/${RESTAURANT.id}</span> – לאינסטגרם, לגוגל ול-QR על השולחן.</p></div>`,
+    };
+    main.innerHTML = shell("admin", `${dbState === "none" ? noDb : ""}<div class="tabs" role="tablist">${tabs.map(([kk, l]) => `<button role="tab" aria-selected="${tab === kk}" data-tab="${kk}">${l}</button>`).join("")}</div><div class="tabp">${panes[tab]}</div>`);
+    main.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.tab; draw(); }));
+    main.querySelectorAll("[data-av]").forEach((c) => c.addEventListener("change", async () => { const ok = await Live.put("menu_state", c.dataset.av, { soldOut: !c.checked, t: Date.now() }); toast(ok ? (c.checked ? "זמין שוב" : "סומן כאזל") : "השמירה נכשלה, נסו שוב"); }));
+    main.querySelectorAll("[data-rule]").forEach((c) => c.addEventListener("change", () => { const d = learnedDocs.find((x) => x.id === c.dataset.rule); const { id: _i, ...rest } = d; Live.put("learned", d.id, { ...rest, on: c.checked }); }));
+    $("#copy-emb")?.addEventListener("click", () => navigator.clipboard?.writeText($("#emb").textContent).then(() => toast("הועתק"), () => toast("סמנו והעתיקו ידנית")));
+    $("#tr-file")?.addEventListener("change", async (e) => { const f = e.target.files?.[0]; if (f) $("#tr").value = await f.text(); });
+    $("#learn-go")?.addEventListener("click", learnNow);
+  };
+  async function learnNow() {
+    const txt = $("#tr").value.trim();
+    if (!txt) return;
+    const calls = txt.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean).slice(0, 60);
+    $("#learn-go").disabled = true;
+    $("#learn-st").textContent = `מנתח ${calls.length} שיחות…`;
+    let res = await AI.learn(calls);
+    if (!res) res = offlineLearn(calls);
+    $("#learn-go").disabled = false;
+    $("#learn-st").textContent = res._offline ? "ניתוח בסיסי (Claude לא זמין כרגע)" : "✓ הניתוח הסתיים";
+    const rules = [...(res.rules || []), ...(res.aliases || []).map((a) => `"${a.phrase}" = ${a.means}`)];
+    $("#learn-out").innerHTML = `<div class="panel learned"><h3>מה פוגי למד</h3>
+      ${res.aliases?.length ? `<h4>כינויים של לקוחות</h4><ul>${res.aliases.map((a) => `<li><b>"${esc(a.phrase)}"</b> ← ${esc(a.means)}</li>`).join("")}</ul>` : ""}
+      ${res.combos?.length ? `<h4>שילובים נפוצים</h4><ul>${res.combos.map((c) => `<li>${esc(c.desc)}${c.share ? ` <small class="muted">(${esc(c.share)})</small>` : ""}</li>`).join("")}</ul>` : ""}
+      ${res.groups ? `<h4>קבוצות</h4><p>${esc(res.groups)}</p>` : ""}
+      ${res.mods?.length ? `<h4>שינויים חוזרים</h4><ul>${res.mods.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
+      ${res.questions?.length ? `<h4>שאלות שחוזרות</h4><ul>${res.questions.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
+      ${res.upsell?.length ? `<h4>הזדמנויות מכירה</h4><ul>${res.upsell.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
+      <h4>חוקים מוצעים</h4><ul class="rules">${rules.map((r, i) => `<li><label><input type="checkbox" data-new="${i}" checked> ${esc(r)}</label></li>`).join("")}</ul><button class="primary" id="save-rules">שמירת החוקים המסומנים</button></div>`;
+    $("#save-rules").addEventListener("click", async () => {
+      const chosen = [...document.querySelectorAll("[data-new]:checked")].map((c) => rules[Number(c.dataset.new)]);
+      let ok = true;
+      for (const r of chosen) ok = (await Live.put("learned", Live.newId("r"), { rule: r, on: true, t: Date.now() })) && ok;
+      toast(ok ? `נשמרו ${chosen.length} חוקים – פוגי משתמש בהם מעכשיו` : "השמירה נכשלה, נסו שוב");
+    });
+  }
+  unL = null;
+  Live.watch("learned", (d) => { learnedDocs = d; if (tab === "learn") draw(); }, null, { order: "t" }).then((u) => (unL = u));
+  Live.watch("menu_state", (d) => { stateDocs = d; if (tab === "menu") draw(); }, null, { order: "t" }).then((u) => (unS = u));
+  subs.add(draw); draw();
+  return () => { subs.delete(draw); unL?.(); unS?.(); };
+}
+function offlineLearn(calls) {
+  const all = calls.join(" ");
+  const count = (re) => (all.match(re) || []).length;
+  return {
+    _offline: true,
+    aliases: /הרגיל/.test(all) ? [{ phrase: "הרגיל שלי", means: "לקוח קבוע – להציע את ההזמנה הקודמת" }] : [],
+    combos: [{ desc: "עיקרית + שתייה + צ'יפס (ארוחה אישית)", share: `${count(/צ'יפס/g)} אזכורים` }],
+    groups: count(/ילדים|חמישה|ארבעה/g) ? "יש משפחות עם ילדים – לשאול כמה ילדים ולהציע מנות ילדים" : "בעיקר יחידים וזוגות",
+    mods: [count(/בלי בצל/g) && "בלי בצל", count(/כוסברה/g) && "בלי כוסברה"].filter(Boolean),
+    questions: [count(/גלוטן/g) && "האם יש אפשרות ללא גלוטן", count(/כמה זמן|משלוח/g) && "זמני משלוח לשכונות"].filter(Boolean),
+    upsell: [count(/צ'ורוס|קינוח/g) && "קינוח ב-15 ₪ עם ארוחה", "נאצ'וס גראנדה למשפחות"].filter(Boolean),
+    rules: ["כשלקוח אומר \"הרגיל\" – להציע את ההזמנה הקודמת שלו", "במשפחות עם ילדים – לשאול כמה ילדים לפני העיקריות", "\"בלי גלוטן\" – להציע קערה במקום טורטיה"],
+  };
+}
+
+// ================= PLATFORM CONSOLE =================
+let rests = [], restReady = false, restState = "loading", restUn = null;
+const PLATFORMS = { tabit: "Tabit", wix: "Wix Restaurants", shopify: "Shopify", woo: "WordPress / WooCommerce", script: "שורת קוד (כל אתר)", hosted: "דף הזמנה מאורח (בלי אתר)" };
+function renderConsole(main) {
+  if (!restUn) Live.watch("restaurants", (l) => { rests = l; restReady = true; restState = "ok"; subs.forEach((f) => f()); }, () => { restState = "none"; restReady = true; subs.forEach((f) => f()); }, { order: "createdAt", dir: "asc" }).then((u) => (restUn = u));
+  const draw = () => {
+    const k = kpis();
+    const live = { id: "live", name: RESTAURANT.name + " (דמו חי)", platform: "script", city: "תל אביב", status: "active", stats: { orders: k.n, voiceShare: k.n ? Math.round((k.voiceN / k.n) * 100) : 0, aov: Math.round(k.aovV || 0), saved: Math.round(k.saved) }, live: true };
+    const list = [live, ...rests];
+    const sum = (f) => list.reduce((s, r) => s + (Number(r.stats?.[f]) || 0), 0);
+    main.innerHTML = shell("console", `<div class="con-h"><div><h1>המסעדות שלך</h1><p class="muted">כל מסעדה שמחוברת להזמנה הקולית.</p></div><button class="primary" id="add-r">+ חיבור מסעדה</button></div>
+      <div class="kpis"><div class="kpi"><span>מסעדות</span><b>${list.length}</b><small>${list.filter((r) => r.status === "active").length} פעילות</small></div><div class="kpi"><span>הזמנות החודש</span><b>${sum("orders").toLocaleString("he-IL")}</b><small>כולל הדמו החי</small></div><div class="kpi"><span>עמלות שנחסכו ללקוחות שלך</span><b>${money(sum("saved"))}</b><small>הנימוק הכי חזק במכירה</small></div><div class="kpi"><span>הכנסה חודשית שלך</span><b>${money(list.reduce((s, r) => s + (r.mrr || 0), 0))}</b><small>מנויים פעילים</small></div></div>
+      ${restState === "none" ? noDb : ""}
+      <div class="tscroll"><table class="tbl"><thead><tr><th>מסעדה</th><th>חיבור</th><th>סטטוס</th><th>הזמנות</th><th>% קוליות</th><th>סל ממוצע</th><th>עמלות שנחסכו</th></tr></thead><tbody>
+      ${list.map((r) => `<tr><td><b>${esc(r.name)}</b>${r.sample ? ` <i class="pill">דוגמה</i>` : ""}${r.live ? ` <i class="pill voice">חי</i>` : ""}<br><small class="muted">${esc(r.city || "")}</small></td><td>${esc(PLATFORMS[r.platform] || r.platform)}</td><td><i class="pill ${r.status === "active" ? "ok" : "wait"}">${r.status === "active" ? "פעיל" : "בהקמה"}</i></td><td>${(r.stats?.orders ?? 0).toLocaleString("he-IL")}</td><td>${r.stats?.voiceShare ?? 0}%</td><td>${r.stats?.aov ? money(r.stats.aov) : "—"}</td><td>${money(r.stats?.saved || 0)}</td></tr>`).join("")}
+      </tbody></table></div>
+      <div class="panel"><h3>שלוש דרכים לחבר מסעדה</h3><ol><li><b>פלטפורמה</b> (Tabit, Wix Restaurants, Shopify, WooCommerce): התפריט נמשך וההזמנה נכנסת למערכת שלהם.</li><li><b>שורת קוד</b> בכל אתר: התפריט נקרא מהאתר או מתמונה, וההזמנה מנוהלת אצלנו ונשלחת למטבח.</li><li><b>דף מאורח</b> למסעדות בלי אתר: קישור לאינסטגרם, לגוגל ול-QR.</li></ol></div>`);
+    $("#add-r").addEventListener("click", addRestaurant);
+  };
+  subs.add(draw); draw();
+  return () => subs.delete(draw);
+}
+function addRestaurant() {
+  const d = document.createElement("div");
+  d.className = "modal-bg";
+  d.innerHTML = `<form class="mcard" id="ar"><h2>חיבור מסעדה</h2>
+    <label>שם המסעדה<input id="ar-n" required placeholder="למשל: שווארמה הכרמל"></label>
+    <label>עיר<input id="ar-c" placeholder="חיפה"></label>
+    <label>איך מחברים?<select id="ar-p">${Object.entries(PLATFORMS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
+    <fieldset><legend>התפריט</legend><label>כתובת האתר (לסריקה)<input id="ar-u" inputmode="url" placeholder="https://"></label><label class="ghost file">📷 או צילום של התפריט – Claude יקרא אותו<input type="file" id="ar-img" accept="image/*" hidden></label><div id="ar-menu"></div></fieldset>
+    <div class="row end"><button type="button" class="ghost" data-x>ביטול</button><button class="primary" type="submit">חיבור</button></div></form>`;
+  document.body.appendChild(d);
+  d.querySelector("[data-x]").onclick = () => d.remove();
+  d.addEventListener("click", (e) => { if (e.target === d) d.remove(); });
+  let menu = null;
+  d.querySelector("#ar-img").addEventListener("change", async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const box = d.querySelector("#ar-menu");
+    box.innerHTML = `<p class="muted">🔎 Claude קורא את התפריט…</p>`;
+    const r = await AI.readMenuPhoto(f);
+    if (r?.error || !r?.categories) { box.innerHTML = `<p class="muted">${r?.error === "no-images" || r?.error === "no-ai" ? "קריאת תמונות זמינה כשפותחים את הדף מתוך Claude." : "לא הצלחתי לקרוא את התמונה. נסו צילום חד יותר."}</p>`; return; }
+    menu = r;
+    const n = r.categories.reduce((s, c) => s + (c.items?.length || 0), 0);
+    box.innerHTML = `<p>✓ נמצאו <b>${n}</b> מנות ב-${r.categories.length} קטגוריות. בדקו ותקנו:</p><div class="menu-prev">${r.categories.map((c) => `<b>${esc(c.name)}</b><ul>${(c.items || []).map((i) => `<li>${esc(i.name)} ${i.price ? `· ₪${esc(i.price)}` : ""}</li>`).join("")}</ul>`).join("")}</div>`;
+    if (r.restaurant && !d.querySelector("#ar-n").value) d.querySelector("#ar-n").value = r.restaurant;
+  });
+  d.querySelector("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = d.querySelector("#ar-n").value.trim();
+    if (!name) return;
+    const ok = await Live.put("restaurants", Live.newId("r"), { name, city: d.querySelector("#ar-c").value.trim(), platform: d.querySelector("#ar-p").value, url: d.querySelector("#ar-u").value.trim(), status: "setup", createdAt: Date.now(), mrr: 0, stats: { orders: 0, voiceShare: 0, aov: 0, saved: 0 }, menuItems: menu ? menu.categories.reduce((s, c) => s + (c.items?.length || 0), 0) : 0 });
+    d.remove();
+    toast(ok ? "המסעדה נוספה ✓" : "השמירה נכשלה, נסו שוב");
+  });
+}
+
+// ================= GUIDE =================
+function renderGuide(main) {
+  main.innerHTML = shell("guide", `<article class="guide"><h1>איך זה עובד</h1><div class="flow">${[["🎙️", "הלקוח מדבר", "או מקליד – בכל מכשיר"], ["⚡", "המנה נבנית חי", "כל מילה מעדכנת את הציור והמחיר"], ["💡", "מבצע והצעה", "השילוב הכי זול + הצעה אחת בזמן הנכון"], ["✅", "אישור ותשלום", "הלקוח רואה הכל לפני ששולח"], ["👨‍🍳", "מטבח", "ההזמנה קופצת עם צליל"], ["📊", "נתונים", "סל ממוצע, הצעות, עמלות שנחסכו"]].map(([i, t, s]) => `<div class="step"><i>${i}</i><b>${t}</b><span>${s}</span></div>`).join("")}</div>
+  <h2>לנסות עכשיו</h2><ol><li>פתחו את <a href="#" target="_blank" rel="noopener">האתר</a> בטאב אחר או בטלפון ולחצו "הזמינו בקול" (או "צפו בהדגמה").</li><li>שלחו את ההזמנה.</li><li>חזרו ל<a href="#kitchen">מסך המטבח</a> – ההזמנה קופצת עם צליל. הזיזו אותה ל"בהכנה" ול"מוכנה".</li><li>בטאב של הלקוח, מסך המעקב מתעדכן בזמן אמת.</li></ol></article>`);
+}
+
+function mount() {
+  registerView("kitchen", (m) => { cleanup = renderKitchen(m); }, () => cleanup?.());
+  registerView("admin", (m) => { cleanup = renderAdmin(m); }, () => cleanup?.());
+  registerView("console", (m) => { cleanup = renderConsole(m); }, () => cleanup?.());
+  registerView("guide", (m) => renderGuide(m));
+  feed();
+  document.addEventListener("pointerdown", () => { try { audio ??= new AudioContext(); audio.resume(); } catch (e) {} }, { once: true });
+}
+let cleanup = null;
+
+return { get mount() { return mount; } };
+})();
+__M.ops.mount();
+__M.site.boot();
+__M.voice.mount();
+</script>

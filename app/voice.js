@@ -11,19 +11,21 @@ import { dishSVG, mascot } from "./art.js";
 import { S, setCart, money, toast, go } from "./site.js";
 import * as AI from "./ai.js";
 import * as Live from "./live.js";
+import * as Speech from "./speech.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("fog:" + k) || "null"); localStorage.setItem("fog:" + k, JSON.stringify(v)); } catch (e) { return null; } };
 
-const V = { seen: new Set(), open: false, preview: null, highlight: new Set(), dict: null, tts: null, listening: false, speakOn: ls("speak") ?? true, demo: false, learned: [], busy: false, talkTimer: 0 };
+const V = { seen: new Set(), open: false, preview: null, highlight: new Set(), handsFree: false, needTap: false, retries: 0, talkId: 0, listening: false, speakOn: ls("speak") ?? true, demo: false, learned: [], busy: false, talkTimer: 0 };
 // The agent's place in the conversation.
 const G = { phase: "what", focus: null, gi: 0, panel: null };
 const el = {};
 
-const BUILD_ORDER = ["size", "dough", "protein", "rice", "beans", "toppings", "premium", "sauces", "spice"];
+// Size and premium extras are offered inside other steps, so a dish is 7 quick questions at most.
+const BUILD_ORDER = ["dough", "protein", "rice", "beans", "toppings", "sauces", "spice"];
 const Q = {
-  size: "איזה גודל?", dough: "איזה בצק?", protein: "איזה בשר?", rice: "אורז בפנים?", beans: "ושעועית?", toppings: "אילו ירקות לשים?", premium: "משהו מיוחד בפנים?", sauces: "איזה רוטב? (עד 2 בלי תוספת)", spice: "כמה חריף?",
+  size: "איזה גודל?", dough: "איזה בצק?", protein: "איזה בשר?", rice: "אורז בפנים?", beans: "ושעועית?", toppings: "אילו תוספות לשים?", premium: "משהו מיוחד בפנים?", sauces: "איזה רוטב? (עד 2 בלי תוספת)", spice: "כמה חריף?",
 };
 const MAINS = ["tortilla", "bowl", "tacos", "quesadilla", "kids"];
 const SIDES = ["nachos-grande", "nachos", "fries", "sweet-fries", "corn"];
@@ -40,7 +42,7 @@ function stepBar() {
   const order = ["party", "mains", "sides", "drinks", "dessert", "review"];
   const cur = order.indexOf(PHASE_STEP[G.phase]);
   const labels = { party: "סועדים", mains: eaters() && S.cart.party ? `מנות ${Math.min(eaters(), S.cart.party)}/${S.cart.party}` : "מנות", sides: "לנשנש", drinks: "שתייה", dessert: "קינוח", review: "סיכום" };
-  return order.map((k, i) => `<li class="${i < cur || (k === "party" && S.cart.party) ? "ok" : i === cur ? "now" : ""}">${labels[k]}</li>`).join("");
+  return order.map((k, i) => `<li class="${(k === "party" ? S.cart.party : i < cur) ? "ok" : i === cur ? "now" : ""}">${labels[k]}</li>`).join("");
 }
 function trayHTML(cart, ghostLids = new Set()) {
   if (!cart.lines.length) return `<div class="tray-empty"><div class="plate"></div><p>המגש מחכה לכם.<br><b>תגידו מה בא לכם</b></p></div>`;
@@ -105,21 +107,76 @@ function userLine(text) {
   el.log.appendChild(m);
   scroll();
 }
-const scroll = () => requestAnimationFrame(() => (el.log.scrollTop = el.log.scrollHeight));
+// Keep the current question in view from its top (on a phone the answers can be taller than the screen).
+const scroll = () => requestAnimationFrame(() => {
+  const q = [...el.log.querySelectorAll(".vm.q")].pop();
+  const tail = el.log.lastElementChild;
+  if (q && (tail === q || q.nextElementSibling === tail) && q.offsetHeight > el.log.clientHeight * 0.6) {
+    const prev = q.previousElementSibling?.classList.contains("u") ? q.previousElementSibling : null;
+    el.log.scrollTop = Math.min(prev ? prev.offsetTop - 8 : q.offsetTop - 6, q.offsetTop - 6);
+  }
+  else el.log.scrollTop = el.log.scrollHeight;
+});
 function talk(text) {
   clearTimeout(V.talkTimer);
-  el.stage.classList.add("talking");
-  const done = () => el.stage.classList.remove("talking");
-  if (V.speakOn && V.tts && !V.listening) V.tts.speak(text.replace(/₪(\d+)/g, "$1 שקלים").replace(/\(.*?\)/g, "").replace(/[🎉💡🌮👇🙂✓🍫]/g, ""), { language: "he" }).catch(() => {}).finally(done);
-  else V.talkTimer = setTimeout(done, Math.min(3500, 500 + text.length * 45));
+  const id = ++V.talkId;
+  Speech.abort(); // never listen to ourselves
+  el.root.classList.add("talking");
+  const after = () => { if (id !== V.talkId) return; el.root.classList.remove("talking"); listenSoon(); };
+  if (V.speakOn && Speech.SP.canSpeak && !V.demo) Speech.say(text).then(after);
+  else { V.talkTimer = setTimeout(() => id === V.talkId && el.root.classList.remove("talking"), Math.min(2600, 400 + text.length * 35)); setTimeout(listenSoon, 350); }
 }
-function mood(m) { el.stage.classList.remove("listening", "thinking", "happy"); if (m) el.stage.classList.add(m); }
+// Hands-free like a phone call: after Fogi asks, the mic opens by itself.
+function listenSoon() {
+  if (!V.handsFree || !V.open || V.demo || V.busy || V.needTap) return;
+  setTimeout(() => { if (V.handsFree && V.open && !V.demo && !V.busy && !Speech.SP.listening && !Speech.SP.speaking) startListening(false); }, 220);
+}
+function micUI(on) {
+  V.listening = on;
+  el.mic.classList.toggle("on", on);
+  el.mic.classList.toggle("tap", !on && V.needTap);
+  el.mic.setAttribute("aria-pressed", String(on));
+  el.root.classList.toggle("listening", on);
+  el.micHint.textContent = on ? "מקשיב… דברו חופשי" : V.needTap ? "לחצו על המיקרופון כדי לענות" : Speech.SP.canListen ? "לחצו על המיקרופון ודברו" : "לחצו על האפשרויות או הקלידו";
+}
+function startListening(fromTap) {
+  if (!Speech.SP.canListen) return noMic();
+  Speech.hush();
+  V.needTap = false;
+  Speech.listen({
+    onPartial: (t) => partial(t),
+    onFinal: (t) => { V.retries = 0; partial(""); commit(t); },
+    onState: (st, reason) => {
+      if (st === "listening") return micUI(true);
+      micUI(false);
+      if (!V.open || st !== "idle") return;
+      if (reason === "not-allowed" || reason === "service-not-allowed") {
+        if (fromTap) { V.handsFree = false; toast("אין גישה למיקרופון. אפשר לאשר אותה בהגדרות הדפדפן, או פשוט ללחוץ ולהקליד."); }
+        else { V.needTap = true; micUI(false); }
+      } else if (reason === "no-speech" && V.handsFree) {
+        if (V.retries++ < 1) listenSoon(); else { V.needTap = true; V.retries = 0; micUI(false); }
+      }
+    },
+  });
+}
+let noMicShown = false;
+function noMic() {
+  if (!noMicShown) toast("הדיבור לא זמין בתצוגה הזו. בטלפון פתחו את הקישור בספארי או בכרום. בינתיים אפשר ללחוץ על האפשרויות או להקליד.");
+  noMicShown = true;
+  micUI(false);
+}
+function mood(m) { el.root.classList.remove("thinking", "happy"); if (m && m !== "listening") el.root.classList.add(m); }
 
 // ---------------- the question card ----------------
 // Each question is an assistant bubble with a live panel of choices; older panels freeze.
 function ask(text, panelFn, { lead = "" } = {}) {
   el.log.querySelectorAll(".q-panel").forEach((p) => p.classList.add("past"));
+  el.log.querySelectorAll(".vm-av").forEach((a) => a.remove());
   const m = bubble(lead + text);
+  m.classList.add("q");
+  el.log.querySelectorAll(".vm.cur").forEach((x) => x.classList.remove("cur"));
+  m.classList.add("cur");
+  m.insertAdjacentHTML("afterbegin", `<span class="vm-av">${mascot()}</span>`);
   const panel = document.createElement("div");
   panel.className = "q-panel";
   m.appendChild(panel);
@@ -128,6 +185,17 @@ function ask(text, panelFn, { lead = "" } = {}) {
   scroll();
   talk(lead + text);
   render();
+}
+// Short follow-up on the same question ("nachos ✓ anything else?"): update the
+// question in place and move it under the customer's answer.
+function reask(text) {
+  const q = G.panel && !G.panel.el.classList.contains("past") ? G.panel.el.closest(".vm") : null;
+  if (!q) { bubble(text); talk(text); scroll(); return; }
+  q.querySelector(":scope > p").textContent = text;
+  el.log.appendChild(q);
+  refreshPanel();
+  talk(text);
+  scroll();
 }
 const refreshPanel = () => G.panel && !G.panel.el.classList.contains("past") && G.panel.fn(G.panel.el);
 
@@ -164,6 +232,8 @@ function askGroup(lead = "") {
   ask(head + Q[g], (p) => {
     const sel = focusLine()?.opts[g] || [];
     p.innerHTML = `<div class="opt-grid ${multi ? "multi" : ""}">${def.items.map((o) => `<button data-v="opt" data-g="${g}" data-val="${o.id}" class="${sel.includes(o.id) ? "on" : ""}" style="--c:${o.color || "#888"}"><i></i><span>${esc(o.name)}</span>${o.price ? `<small>+${o.price}</small>` : ""}</button>`).join("")}</div>
+      ${g === "toppings" ? `<p class="opt-sub">✨ תוספות מיוחדות</p><div class="opt-grid multi">${OPTIONS.premium.items.map((o) => `<button data-v="opt" data-g="premium" data-val="${o.id}" class="${(focusLine()?.opts.premium || []).includes(o.id) ? "on" : ""}" style="--c:${o.color || "#888"}"><i></i><span>${esc(o.name)}</span>${o.price ? `<small>+${o.price}</small>` : ""}</button>`).join("")}</div>` : ""}
+      ${g === "dough" && itemById(line.itemId).groups.includes("size") ? `<div class="opt-grid multi xl">${OPTIONS.size.items.filter((o) => o.price).map((o) => `<button data-v="opt" data-g="size" data-val="${o.id}" class="${(focusLine()?.opts.size || []).includes(o.id) ? "on" : ""}" style="--c:var(--tomato)"><i></i><span>📏 ${esc(o.name)}</span><small>+${o.price}</small></button>`).join("")}</div>` : ""}
       ${chips([
         ...(def.min === 0 && !multi ? [["בלי", "none", g]] : []),
         ...(g === "toppings" ? [["עם הכל", "all", g], ["בלי ירקות", "none", g]] : multi && def.min === 0 ? [["בלי", "none", g]] : []),
@@ -191,7 +261,7 @@ function afterDish(lead = "") {
     G.phase = "next";
     const last = [...S.cart.lines].reverse().find((l) => itemById(l.itemId).groups);
     ask(`מה למנה ${have + 1} מתוך ${party}?`, (p) => {
-      p.innerHTML = `<div class="qcards">${MAINS.map((id) => itemCard(id)).join("")}</div>${chips([...(last ? [["אותו דבר בדיוק", "same", ""]] : []), ...(last && party - have > 1 ? [[`אותו דבר לכל ה-${party - have} הנותרים`, "sameAll", ""]] : []), ["זה מספיק לעיקריות", "goto", "sides"]])}`;
+      p.innerHTML = `${chips([...(last ? [["🔁 אותו דבר בדיוק", "same", ""]] : []), ...(last && party - have > 1 ? [[`🔁 אותו דבר לכל ה-${party - have} הנותרים`, "sameAll", ""]] : [])])}<div class="qcards">${MAINS.map((id) => itemCard(id)).join("")}</div>${chips([["זה מספיק לעיקריות", "goto", "sides"]])}`;
     }, { lead });
   } else askSides(lead);
 }
@@ -253,6 +323,7 @@ async function commit(text) {
   if (!text || V.busy) return;
   V.preview = null;
   userLine(text);
+  if (G.phase === "next" && /אותו (ה)?דבר|כמו (ה)?קודם|אותה (ה)?מנה|גם (לו|לה|להם|לכולם)/.test(text)) return sameDish(/כולם|לכל|כולן|להם/.test(text));
   const before = E.cloneCart(S.cart);
   const fl = focusLine();
   const beforeFocus = fl ? JSON.stringify(fl.opts) : null;
@@ -320,12 +391,13 @@ async function commit(text) {
     if (intents.has("done") || intents.has("no") || skipWords.test(text)) return next(lead);
     if (said.length) {
       if (G.phase === "dessert") return askReview(`${lead}${said.join(", ")} ✓. `);
-      refreshPanel(); bubble(`${lead}${said.join(", ")} ✓ עוד משהו?`); talk(`${said.join(", ")}. עוד משהו?`); scroll(); return;
+      return reask(`${lead}${said.join(", ")} ✓ עוד משהו?`);
     }
   }
-  if (G.phase === "review" && (intents.has("pickup") || intents.has("delivery"))) { refreshPanel(); bubble(`${S.cart.mode === "delivery" ? "משלוח" : "איסוף"} ✓ אפשר ללחוץ "לתשלום" או להגיד "לתשלום".`); scroll(); return; }
+  if (G.phase === "review" && (intents.has("pickup") || intents.has("delivery"))) { return reask(`${S.cart.mode === "delivery" ? "משלוח" : "איסוף"} ✓ אפשר ללחוץ "לתשלום" או להגיד "לתשלום".`); }
   if (aiReply) { bubble(aiReply); talk(aiReply); scroll(); return; }
-  if (!r.understood) { bubble("לא בטוח שהבנתי 🙂 אפשר לבחור מהאפשרויות או להגיד את זה אחרת."); scroll(); }
+  if (!r.understood) reask("לא בטוח שהבנתי 🙂 אפשר לבחור מהאפשרויות או להגיד את זה אחרת.");
+  else listenSoon();
 }
 
 // Partial transcript (voice or typing): preview cart with stable ids.
@@ -342,23 +414,13 @@ function partial(text) {
 }
 
 // ---------------- mic ----------------
-async function mic() {
-  if (!V.dict) { toast("הדיבור עובד בדפדפן Chrome או באפליקציית Claude במחשב. אפשר להקליד או ללחוץ – זה נבנה חי בדיוק אותו דבר."); el.input.focus(); return; }
-  if (V.listening) { V.dict.stop().catch(() => {}); return; }
-  V.tts?.stop?.();
-  V.offs?.forEach((f) => f());
-  V.offs = [
-    V.dict.onPartial(({ text }) => partial(text)),
-    V.dict.onFinal(({ text }) => { partial(""); commit(text); }),
-    V.dict.onState(({ state }) => {
-      V.listening = state === "listening" || state === "starting";
-      el.mic.classList.toggle("on", V.listening);
-      el.mic.setAttribute("aria-pressed", String(V.listening));
-      mood(V.listening ? "listening" : null);
-      el.micHint.textContent = V.listening ? "מקשיב… דברו חופשי" : "לחצו ודברו";
-    }),
-  ];
-  V.dict.start({ language: "he" }).catch((e) => { if (e?.code === "not_granted") { V.dict = null; toast("אין גישה למיקרופון. אפשר להקליד או ללחוץ."); } });
+function mic() {
+  if (Speech.SP.listening) { V.handsFree = false; Speech.stop(); return; }
+  if (!Speech.SP.canListen) return noMic();
+  V.handsFree = true;
+  clearTimeout(V.talkTimer); V.talkId++;
+  el.root.classList.remove("talking");
+  startListening(true);
 }
 
 // ---------------- scripted demo (works on any device) ----------------
@@ -383,9 +445,12 @@ async function runDemo() {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------------- open / close ----------------
-export function open({ demo } = {}) {
+export function open({ demo, listen } = {}) {
   if (V.open) return;
   V.open = true;
+  V.handsFree = !!listen && !demo && Speech.SP.canListen;
+  V.needTap = false; V.retries = 0;
+  micUI(false);
   el.root.hidden = false;
   document.body.classList.add("voice-open");
   el.log.innerHTML = "";
@@ -403,32 +468,44 @@ export function open({ demo } = {}) {
     ({ party: () => askWhat(), mains: () => afterDish("ממשיכים מאיפה שעצרנו. "), sides: () => askSides("ממשיכים. "), drinks: () => askDrinks("ממשיכים. "), dessert: () => askDessert("ממשיכים. "), review: () => askReview() }[step] || askWhat)();
   }
   if (demo) runDemo();
+  // No voice to speak the first question: open the mic right away, inside the tap.
+  else if (V.handsFree && !(V.speakOn && Speech.SP.canSpeak)) startListening(true);
 }
 export function close() {
-  V.open = false; V.demo = false;
-  V.dict?.stop?.().catch?.(() => {});
-  V.tts?.stop?.();
+  V.open = false; V.demo = false; V.handsFree = false; V.talkId++;
+  Speech.abort(); Speech.hush();
   el.root.hidden = true;
   document.body.classList.remove("voice-open");
   V.preview = null;
+}
+
+function sameDish(all) {
+  const last = [...S.cart.lines].reverse().find((l) => itemById(l.itemId).groups);
+  if (!last) return askWhat();
+  const n = all ? Math.max(1, (S.cart.party || 1) - eaters()) : 1;
+  update((c) => { const l = c.lines.find((x) => x.lid === last.lid); l.qty += n; }, { quiet: true });
+  afterDish(`${n > 1 ? `${n} מנות זהות` : "עוד אחת זהה"} ✓. `);
 }
 
 function onClick(e) {
   const b = e.target.closest("[data-v]");
   if (!b || b.closest(".past")) return;
   const v = b.dataset.v, val = b.dataset.val, id = b.dataset.id;
+  if (!["mic", "speak", "close", "stop-demo", "demo"].includes(v)) { Speech.abort(); partial(""); }
   if (v === "close") close();
   else if (v === "mic") mic();
   else if (v === "pick") { if (["what", "next"].includes(G.phase)) chooseMain(id); else commit(itemById(id).name); }
   else if (v === "party") { const n = Number(val); userLine(n === 1 ? "רק אני" : `${n}`); update((c) => (c.party = n), { quiet: true }); if (G.focus && focusLine()) askGroup(`${n === 1 ? "מושלם" : n + " סועדים, מעולה"}. `); else afterDish(); }
   else if (v === "opt") {
     const g = b.dataset.g, def = OPTIONS[g];
-    const multi = def.max > 1 && g !== "protein";
+    const extra = g !== groupsOf(focusLine() || { itemId: "tortilla" })[G.gi]; // XL / premium shown inside another step
+    const multi = (def.max > 1 && g !== "protein") || extra;
     update((c) => {
       const l = c.lines.find((x) => x.lid === G.focus);
       if (!l) return;
       const sel = l.opts[g] || (l.opts[g] = []);
-      if (!multi) l.opts[g] = [val];
+      if (g === "size") l.opts.size = sel.includes(val) ? ["regular"] : [val];
+      else if (!multi) l.opts[g] = [val];
       else if (sel.includes(val)) l.opts[g] = sel.filter((x) => x !== val);
       else if (sel.length < def.max) sel.push(val);
       else toast(`עד ${def.max}`);
@@ -439,13 +516,7 @@ function onClick(e) {
   else if (v === "all") update((c) => { const l = c.lines.find((x) => x.lid === G.focus); if (l) l.opts.toppings = OPTIONS.toppings.items.map((o) => o.id).filter((x) => x !== "jalapeno"); });
   else if (v === "next") { const l = focusLine(); const g = val; userLine(OPTIONS[g].max > 1 && g !== "protein" ? (l?.opts[g]?.map((x) => optionById(g, x).name).join(", ") || "בלי") : "כמו שמציעים"); G.gi++; askGroup(); }
   else if (v === "back") { G.gi = Math.max(0, G.gi - 1); askGroup(); }
-  else if (v === "same" || v === "sameAll") {
-    const last = [...S.cart.lines].reverse().find((l) => itemById(l.itemId).groups);
-    const n = v === "sameAll" ? (S.cart.party || 1) - eaters() : 1;
-    update((c) => { const l = c.lines.find((x) => x.lid === last.lid); l.qty += n; }, { quiet: true });
-    userLine(v === "sameAll" ? "אותו דבר לכולם" : "אותו דבר");
-    afterDish(`${n > 1 ? `${n} מנות זהות` : "עוד אחת זהה"} ✓. `);
-  }
+  else if (v === "same" || v === "sameAll") { userLine(v === "sameAll" ? "אותו דבר לכולם" : "אותו דבר"); sameDish(v === "sameAll"); }
   else if (v === "goto") { if (val === "what") G.focus = null; userLine(b.textContent.replace(/[←→]/g, "").trim()); GOTO[val]?.(); }
   else if (v === "inc" || v === "dec") update((c) => { const ex = c.lines.find((l) => l.itemId === id); if (v === "inc") { if (ex) ex.qty++; else c.lines.push(E.makeLine(id)); } else if (ex) { ex.qty--; if (!ex.qty) c.lines = c.lines.filter((x) => x !== ex); } });
   else if (v === "mode") update((c) => (c.mode = val));
@@ -453,7 +524,7 @@ function onClick(e) {
   else if (v === "repeat") commit("כמו בפעם הקודמת");
   else if (v === "rm") { if (b.dataset.lid === G.focus) G.focus = null; update((c) => (c.lines = c.lines.filter((l) => l.lid !== b.dataset.lid)), { quiet: true }); }
   else if (v === "nudge") { update((c) => { c.lines.push(E.makeLine(id, { qty: Number(b.dataset.q) || 1 })); c.upsold = (c.upsold || 0) + 1; }); toast("נוסף, והמחיר עודכן לפי המבצע 🎉"); }
-  else if (v === "speak") { V.speakOn = !V.speakOn; ls("speak", V.speakOn); b.setAttribute("aria-pressed", String(V.speakOn)); b.textContent = V.speakOn ? "🔊" : "🔈"; if (!V.speakOn) V.tts?.stop?.(); }
+  else if (v === "speak") { V.speakOn = !V.speakOn; ls("speak", V.speakOn); b.setAttribute("aria-pressed", String(V.speakOn)); b.textContent = V.speakOn ? "🔊" : "🔈"; if (!V.speakOn) Speech.hush(); }
   else if (v === "stop-demo") { V.demo = false; el.demoBar.hidden = true; }
   else if (v === "demo") { if (!V.demo) { setCart(E.emptyCart(), { source: "voice" }); V.seen.clear(); el.log.innerHTML = ""; bubble("הדגמה: משפחה של 4 מזמינה, תשובה אחרי תשובה 👇"); askWhat(); runDemo(); } }
 }
@@ -487,10 +558,8 @@ export async function mount() {
   });
   el.input.addEventListener("input", () => partial(el.input.value));
   window.Voice = { open, close };
-  if (window.claude?.use) {
-    const [d, t] = await Promise.all([window.claude.use("dictation").catch(() => null), window.claude.use("tts").catch(() => null)]);
-    V.dict = d; V.tts = t;
-  }
-  el.micHint.textContent = V.dict ? "לחצו ודברו" : "הקלידו או לחצו – זה נבנה חי";
+  micUI(false);
+  await Speech.init();
+  micUI(false);
   Live.watch("learned", (docs) => { V.learned = docs.filter((d) => d.on !== false).map((d) => d.rule); }, null, { order: "t" });
 }

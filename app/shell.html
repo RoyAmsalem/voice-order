@@ -13,6 +13,10 @@
 <div id="scrim" hidden data-act="close-drawer"></div>
 <aside id="drawer" hidden aria-label="ההזמנה שלי"><header><h2>ההזמנה שלי</h2><button class="x" data-act="close-drawer" aria-label="סגירה" style="position:static">×</button></header><div id="drawer-b"></div></aside>
 <div id="modal" hidden></div>
-<button class="m-cta" data-act="voice"><span class="mic-dot">🎙️</span><span><b>הזמינו בקול</b><small>מדברים, וההזמנה נבנית</small></span><span class="m-sum" id="m-sum"></span></button>
+<div class="fab" id="fab">
+  <div class="fab-tip" id="fab-tip" hidden><button class="fab-tip-x" data-act="tip-x" aria-label="סגירה">×</button><b>היי, אני פוגי 👋</b><span>לחצו עליי ותגידו מה בא לכם. אני בונה לכם את ההזמנה מול העיניים.</span></div>
+  <button class="fab-b" data-act="voice" aria-label="להזמין בקול עם פוגי"><span class="fab-glow"></span><span class="fab-av"></span><span class="fab-mic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg></span><span class="m-sum" id="m-sum"></span></button>
+  <span class="fab-label">להזמין בקול</span>
+</div>
 <div id="toasts" aria-live="polite"></div>
 <script>/*JS*/</script>

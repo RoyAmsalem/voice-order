@@ -118,7 +118,7 @@ export function renderCartBadge() {
   const t = $("#cart-t");
   if (t) t.textContent = p.count ? money(p.total) : "";
   const m = $("#m-sum");
-  if (m) m.textContent = p.count ? `🛒 ${money(p.total)}` : "";
+  if (m) m.textContent = p.count ? money(p.total) : "";
 }
 function openDrawer() { renderDrawer(); $("#drawer").hidden = false; $("#scrim").hidden = false; }
 function closeDrawer() { const d = $("#drawer"); if (d) d.hidden = true; const s = $("#scrim"); if (s) s.hidden = true; }
@@ -167,7 +167,6 @@ async function placeOrder(e) {
   const local = ls("orders") || {}; local[id] = order; ls("orders", local);
   setCart(E.emptyCart());
   S.voiceUsed = false;
-  if (!ok) toast("ההזמנה נשמרה מקומית (המטבח החי זמין כשפותחים מתוך Claude)");
   go("done-" + id);
 }
 const STAGES = [["new", "התקבלה"], ["prep", "בהכנה"], ["ready", "מוכנה"], ["out", "יצאה / נאספה"]];
@@ -202,9 +201,11 @@ function onClick(e) {
   else if (a === "edit") { closeDrawer(); openBuilder(S.cart.lines.find((l) => l.lid === lid).itemId, lid); }
   else if (a === "minus" || a === "plus") { const c = E.cloneCart(S.cart); const l = c.lines.find((x) => x.lid === lid); l.qty += a === "plus" ? 1 : -1; if (l.qty <= 0) c.lines = c.lines.filter((x) => x !== l); setCart(c); }
   else if (a === "mode") { const c = E.cloneCart(S.cart); c.mode = b.dataset.m; setCart(c); $("#main").innerHTML = viewCheckout(); }
-  else if (a === "voice") { closeDrawer(); window.Voice?.open(); }
+  else if (a === "voice") { closeDrawer(); hideTip(); window.Voice?.open({ listen: true }); }
+  else if (a === "tip-x") hideTip(true);
   else if (a === "demo") window.Voice?.open({ demo: true });
 }
+function hideTip(forever) { const t = $("#fab-tip"); if (t) t.hidden = true; if (forever) ls("tip", 1); }
 function bump() { const c = $(".cart-btn"); c?.classList.remove("bump"); void c?.offsetWidth; c?.classList.add("bump"); }
 function closeModal() { $("#modal").hidden = true; $("#modal").innerHTML = ""; draft = null; }
 
@@ -223,4 +224,7 @@ export function boot() {
   Live.watch("menu_state", (docs) => { S.soldOut = new Set(docs.filter((d) => d.soldOut).map((d) => d.id)); if (!document.body.classList.contains("app-mode") && !location.hash.startsWith("#checkout") && !location.hash.startsWith("#done")) { const y = scrollY; $("#main").innerHTML = viewHome(); scrollTo(0, y); } }, null, { order: "t" });
   route();
   renderCartBadge();
+  const av = $(".fab-av");
+  if (av) av.innerHTML = mascot();
+  if (!ls("tip")) setTimeout(() => { const t = $("#fab-tip"); if (t && !document.body.classList.contains("voice-open")) { t.hidden = false; setTimeout(() => (t.hidden = true), 9000); } }, 1400);
 }

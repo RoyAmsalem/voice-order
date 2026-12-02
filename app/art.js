@@ -169,19 +169,35 @@ export function dishSVG(line, { size = 240, idPrefix = "" } = {}) {
 }
 export const dishURL = (line, size) => "data:image/svg+xml," + encodeURIComponent(dishSVG(line, { size }).replace('class="dish" ', 'xmlns="http://www.w3.org/2000/svg" '));
 
-// The mascot: "פוגי", a taco with a face. States come from parent classes:
+// The mascot: "פוגי", a standing taco with a face. States come from parent classes:
 // .listening (eyes wide, sound rings), .talking (mouth moves), .thinking (eyes look up), .happy.
 export function mascot(cls = "") {
   return `<svg class="mascot ${cls}" viewBox="0 0 160 160" aria-hidden="true">
-    <g class="m-rings"><circle cx="80" cy="88" r="60" /><circle cx="80" cy="88" r="72" /></g>
+    <defs><linearGradient id="mShell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdc7a"/><stop offset=".55" stop-color="#f6b73c"/><stop offset="1" stop-color="#e0901f"/></linearGradient>
+      <radialGradient id="mCheek"><stop offset="0" stop-color="#ff7a59" stop-opacity=".75"/><stop offset="1" stop-color="#ff7a59" stop-opacity="0"/></radialGradient></defs>
+    <g class="m-rings"><circle cx="80" cy="96" r="60"/><circle cx="80" cy="96" r="72"/></g>
+    <ellipse cx="80" cy="150" rx="44" ry="5" fill="#000" opacity=".22"/>
     <g class="m-body">
-      <path d="M14 112 a66 66 0 0 1 132 0 z" fill="#f2c14e" stroke="#c98d23" stroke-width="4"/>
-      <path d="M26 104 q16 -26 36 -10 q14 -26 36 -6 q18 -24 36 4" fill="none" stroke="#6fae3a" stroke-width="10" stroke-linecap="round"/>
-      <path d="M30 100 q12 -10 24 -2 M70 92 q12 -12 26 -2 M106 96 q10 -8 22 2" fill="none" stroke="#e8442e" stroke-width="7" stroke-linecap="round"/>
-      <g class="m-eyes"><ellipse class="m-eye" cx="58" cy="76" rx="9" ry="11" fill="#fff"/><ellipse class="m-eye" cx="102" cy="76" rx="9" ry="11" fill="#fff"/>
-        <circle class="m-pupil" cx="60" cy="78" r="5" fill="#2b1a12"/><circle class="m-pupil" cx="104" cy="78" r="5" fill="#2b1a12"/></g>
-      <ellipse cx="44" cy="96" rx="7" ry="4" fill="#ff8a65" opacity=".6"/><ellipse cx="116" cy="96" rx="7" ry="4" fill="#ff8a65" opacity=".6"/>
-      <path class="m-mouth" d="M66 98 q14 14 28 0 q-14 4 -28 0z" fill="#7a1f12"/>
+      <g class="m-fill">
+        <path d="M20 80 q4-22 22-16 q6-22 26-12 q10-20 28-6 q14-16 26 0 q16-6 20 20 z" fill="#4f9d2f"/>
+        <path d="M26 80 q6-14 18-10 q8-16 24-6 q10-14 24-2 q12-10 22 2 q12-2 14 16 z" fill="#79c24a"/>
+        <circle cx="46" cy="66" r="9" fill="#e8442e"/><circle cx="43" cy="63" r="3" fill="#ff8f7a"/>
+        <circle cx="110" cy="64" r="8" fill="#e8442e"/><circle cx="107" cy="61" r="2.6" fill="#ff8f7a"/>
+        <path d="M66 72 l9-17 l9 17z" fill="#ffd23f" stroke="#e8b52a" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="88" y="58" width="12" height="10" rx="3" fill="#8a4a24" transform="rotate(-14 94 63)"/>
+        <rect x="56" y="58" width="10" height="9" rx="3" fill="#8a4a24" transform="rotate(12 61 62)"/>
+      </g>
+      <path d="M14 78 A66 66 0 0 0 146 78 Z" fill="url(#mShell)" stroke="#c47a17" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M26 86 A54 54 0 0 0 52 128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="5" stroke-linecap="round"/>
+      <g fill="#d88a24" opacity=".7"><circle cx="38" cy="112" r="2.4"/><circle cx="124" cy="104" r="2.4"/><circle cx="118" cy="124" r="2"/><circle cx="52" cy="132" r="2"/><circle cx="96" cy="136" r="2.2"/></g>
+      <ellipse cx="46" cy="118" rx="12" ry="8" fill="url(#mCheek)"/><ellipse cx="114" cy="118" rx="12" ry="8" fill="url(#mCheek)"/>
+      <g class="m-eyes">
+        <ellipse class="m-eye" cx="62" cy="100" rx="11" ry="13" fill="#fff" stroke="#c47a17" stroke-width="2"/>
+        <ellipse class="m-eye" cx="98" cy="100" rx="11" ry="13" fill="#fff" stroke="#c47a17" stroke-width="2"/>
+        <g class="m-pupil"><circle cx="64" cy="103" r="6.5" fill="#2b1a12"/><circle cx="66.5" cy="100" r="2.2" fill="#fff"/></g>
+        <g class="m-pupil"><circle cx="100" cy="103" r="6.5" fill="#2b1a12"/><circle cx="102.5" cy="100" r="2.2" fill="#fff"/></g>
+      </g>
+      <path class="m-mouth" d="M68 120 q12 15 24 0 q-12 5 -24 0z" fill="#7a1f12" stroke="#5a150b" stroke-width="1.5" stroke-linejoin="round"/>
     </g>
   </svg>`;
 }

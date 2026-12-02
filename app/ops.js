@@ -35,19 +35,21 @@ function ding(o) {
 const shell = (active, body) => `<div class="ops"><header class="ops-h"><div class="ops-b">${mascot()}<div><b>${active === "console" ? "SayOrder · פלטפורמה" : esc(RESTAURANT.name) + " · ניהול"}</b><small>${{ kitchen: "מסך מטבח", admin: "לוח המסעדה", console: "כל המסעדות שלך", guide: "איך זה עובד" }[active]}</small></div></div>
   <nav class="ops-t">${[["kitchen", "👨‍🍳 מטבח"], ["admin", "📊 מסעדה"], ["console", "🧭 פלטפורמה"], ["guide", "📘 איך זה עובד"]].map(([k, l]) => `<a href="#${k}" class="${k === active ? "on" : ""}">${l}</a>`).join("")}</nav></header>${body}</div>`;
 const noDb = `<div class="panel warn">הנתונים החיים זמינים כשפותחים את הדף מתוך Claude. כרגע מוצגות רק הזמנות שנשלחו מהדפדפן הזה.</div>`;
+let localNote = "";
+Live.isLocal().then((l) => { if (l) localNote = `<div class="panel">🧪 מצב הדגמה בדפדפן: ההזמנות נשמרות במכשיר הזה ומתעדכנות חי בין לשוניות. פתחו את המטבח בלשונית אחת ואת האתר בשנייה. בגרסה האמיתית כל המכשירים מחוברים לשרת.</div>`; });
 
 // ================= KITCHEN =================
 const FLOW = { new: ["prep", "להכנה"], prep: ["ready", "מוכנה"], ready: ["out", "נמסרה"] };
 function renderKitchen(main) {
   const draw = () => {
     const cols = [["new", "חדשות"], ["prep", "בהכנה"], ["ready", "מוכנות"]];
-    main.innerHTML = shell("kitchen", `${dbState === "none" ? noDb : ""}<div class="kds">${cols.map(([k, n]) => {
+    main.innerHTML = shell("kitchen", `${dbState === "none" ? noDb : localNote}<div class="kds">${cols.map(([k, n]) => {
       const list = orders.filter((o) => o.status === k).sort((a, b) => a.t - b.t);
       return `<section class="kcol k-${k}"><h2>${n} <span>${list.length}</span></h2>${list.map((o) => `<article class="ticket"><header><b>#${esc(o.num)}</b>${o.voice ? `<i class="pill voice">🎙️ קולית</i>` : ""}<i class="pill">${o.mode === "delivery" ? "🛵 משלוח" : "🛍️ איסוף"}</i><time>${Live.ago(o.t)}</time></header>
         <ul>${(o.lines || []).map((l) => `<li><span class="t-art">${dishSVG({ itemId: l.itemId, lid: o.id + l.itemId, opts: l.opts }, { size: 40 })}</span><span><b>${l.qty > 1 ? l.qty + "× " : ""}${esc(l.name)}</b><small>${esc(l.summary)}</small></span></li>`).join("")}</ul>
         ${o.note ? `<p class="t-note">📝 ${esc(o.note)}</p>` : ""}<footer><span>${esc(o.name)} · ${money(o.total)}</span>${FLOW[o.status] ? `<button class="primary" data-k="${o.id}" data-to="${FLOW[o.status][0]}">${FLOW[o.status][1]} ←</button>` : ""}</footer></article>`).join("") || `<p class="muted pad">אין הזמנות</p>`}</section>`;
     }).join("")}</div>${ordersReady && !orders.length ? `<div class="panel">עוד אין הזמנות. פתחו את האתר בטאב אחר או בטלפון, הזמינו בקול ושלחו – ההזמנה תקפוץ כאן עם צליל.</div>` : ""}`);
-    main.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", async () => { b.disabled = true; const o = orders.find((x) => x.id === b.dataset.k); const { id: _id, ...rest } = o; const ok = await Live.put("orders", o.id, { ...rest, status: b.dataset.to }); if (!ok) toast("עדכון חי זמין מתוך Claude"); }));
+    main.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", async () => { b.disabled = true; const o = orders.find((x) => x.id === b.dataset.k); const { id: _id, ...rest } = o; const ok = await Live.put("orders", o.id, { ...rest, status: b.dataset.to }); if (!ok) toast("העדכון לא נשמר, נסו שוב"); }));
   };
   subs.add(draw); draw();
   return () => subs.delete(draw);
@@ -89,7 +91,7 @@ function renderAdmin(main) {
     };
     main.innerHTML = shell("admin", `${dbState === "none" ? noDb : ""}<div class="tabs" role="tablist">${tabs.map(([kk, l]) => `<button role="tab" aria-selected="${tab === kk}" data-tab="${kk}">${l}</button>`).join("")}</div><div class="tabp">${panes[tab]}</div>`);
     main.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.tab; draw(); }));
-    main.querySelectorAll("[data-av]").forEach((c) => c.addEventListener("change", async () => { const ok = await Live.put("menu_state", c.dataset.av, { soldOut: !c.checked, t: Date.now() }); toast(ok ? (c.checked ? "זמין שוב" : "סומן כאזל") : "שמירה חיה זמינה מתוך Claude"); }));
+    main.querySelectorAll("[data-av]").forEach((c) => c.addEventListener("change", async () => { const ok = await Live.put("menu_state", c.dataset.av, { soldOut: !c.checked, t: Date.now() }); toast(ok ? (c.checked ? "זמין שוב" : "סומן כאזל") : "השמירה נכשלה, נסו שוב"); }));
     main.querySelectorAll("[data-rule]").forEach((c) => c.addEventListener("change", () => { const d = learnedDocs.find((x) => x.id === c.dataset.rule); const { id: _i, ...rest } = d; Live.put("learned", d.id, { ...rest, on: c.checked }); }));
     $("#copy-emb")?.addEventListener("click", () => navigator.clipboard?.writeText($("#emb").textContent).then(() => toast("הועתק"), () => toast("סמנו והעתיקו ידנית")));
     $("#tr-file")?.addEventListener("change", async (e) => { const f = e.target.files?.[0]; if (f) $("#tr").value = await f.text(); });
@@ -118,7 +120,7 @@ function renderAdmin(main) {
       const chosen = [...document.querySelectorAll("[data-new]:checked")].map((c) => rules[Number(c.dataset.new)]);
       let ok = true;
       for (const r of chosen) ok = (await Live.put("learned", Live.newId("r"), { rule: r, on: true, t: Date.now() })) && ok;
-      toast(ok ? `נשמרו ${chosen.length} חוקים – פוגי משתמש בהם מעכשיו` : "שמירה חיה זמינה מתוך Claude");
+      toast(ok ? `נשמרו ${chosen.length} חוקים – פוגי משתמש בהם מעכשיו` : "השמירה נכשלה, נסו שוב");
     });
   }
   unL = null;
@@ -195,7 +197,7 @@ function addRestaurant() {
     if (!name) return;
     const ok = await Live.put("restaurants", Live.newId("r"), { name, city: d.querySelector("#ar-c").value.trim(), platform: d.querySelector("#ar-p").value, url: d.querySelector("#ar-u").value.trim(), status: "setup", createdAt: Date.now(), mrr: 0, stats: { orders: 0, voiceShare: 0, aov: 0, saved: 0 }, menuItems: menu ? menu.categories.reduce((s, c) => s + (c.items?.length || 0), 0) : 0 });
     d.remove();
-    toast(ok ? "המסעדה נוספה ✓" : "שמירה חיה זמינה מתוך Claude");
+    toast(ok ? "המסעדה נוספה ✓" : "השמירה נכשלה, נסו שוב");
   });
 }
 
