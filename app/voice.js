@@ -122,6 +122,7 @@ const nextLabel = () => ({ party: "רק אני ←", name: "בלי שמות ←"
 // ---------------- Fogi speaks ----------------
 function ask(text, optsFn, { say } = {}) {
   G.q = { text, optsFn };
+  el.root.dataset.phase = G.phase;
   el.qtext.textContent = text;
   el.qtext.classList.remove("in"); void el.qtext.offsetWidth; el.qtext.classList.add("in");
   drawOpts();
@@ -419,6 +420,11 @@ async function commit(text) {
   if (/לתשלום|לשלם|סיימנו/.test(text) && S.cart.lines.length && !["party", "name"].includes(ph)) return pay();
   if (ph === "deal") { if (/^(כן|בטח|סבבה|יאללה|אוקיי|למה לא)|תוסיף|תוסיפי|להוסיף/.test(text)) return dealYes(); dealNo(); if (NO.test(text) || YES.test(text)) return; return commit(text); }
   if (ph === "what" && /אותו (ה)?דבר|כמו (ה)?קודם|אותה (ה)?מנה|גם (לו|לה|להם|לכולם)/.test(text)) return sameAs(/כולם|לכל|כולן|להם/.test(text));
+  if (/מההתחלה|מהתחלה|להתחיל מחדש|נתחיל מחדש|תתחיל מחדש|לחזור לתפריט|חזרה לתפריט|לבטל הכל|לבטל את הכל|לאפס/.test(text)) return restart();
+  if (/^(רגע )?(אחורה|חזרה|תחזור|תחזרי)\b|^חזור\b|שלב אחורה/.test(text)) return goBack();
+  if (/מה הזמנתי|מה הזמנו|תסכם|תסכמי|מה יש בהזמנה|מה בסל|מה יש לי/.test(text)) { const p = E.priceCart(S.cart); return reask(S.cart.lines.length ? `עד עכשיו: ${S.cart.lines.map((l) => `${l.qty > 1 ? l.qty + " " : ""}${itemById(l.itemId).name}${l.person ? ` ל${l.person}` : ""}`).join(", ")}. סה"כ ${p.total} שקלים. ${G.q?.text || ""}` : `עוד לא הזמנו כלום. ${G.q?.text || ""}`); }
+  if (/כמה (זה )?(עולה|יוצא)|מה המחיר|כמה כסף|כמה יצא/.test(text) && S.cart.lines.length) return reask(`כרגע ${E.priceCart(S.cart).total} שקלים. ${G.q?.text || ""}`);
+  if (/מה יש לכם|מה יש בתפריט|מה אתם מוכרים|מה מומלץ|מה אתה ממליץ|מה את ממליצה|מה הכי טעים/.test(text) && !(await Brain.available())) return reask(`יש טורטיה, קערת בוריטו, שלישיית טאקו, קסדייה ומנת ילדים. הכי מוזמנת: טורטיה עם עוף ואורז מקסיקני. ${G.q?.text || ""}`);
   if (ph === "name" && /בלי שמות|לא משנה|דלג|תדלג/.test(text)) return noNames();
   if (ph === "name" && YES.test(text)) return askWhat();
   if (ph === "phone" && (/\d{3}/.test(text.replace(/[\s-]/g, "")) || /אפס|חמש/.test(text))) return setPhone(text);
@@ -495,7 +501,7 @@ async function commit(text) {
     setCart(c, { source: "voice" }); drawOpts(); render();
     if (ai.reply) return reask(ai.reply);
   }
-  reask("לא בטוח שהבנתי 🙂 אפשר להגיד את זה אחרת, או ללחוץ על תשובה.");
+  reask(`לא תפסתי 🙂 ${HINT[G.phase] || "אפשר להגיד את זה במילים אחרות"}`);
 }
 // ---------------- the AI brain ----------------
 const STEP_NAME = { party: "כמה סועדים", name: "שם הסועד", what: "מה מזמינים לסועד", build: "בניית המנה", between: "בניית המנה", sides: "תוספות לשולחן", drinks: "שתייה", dessert: "קינוח", deal: "הצעת מבצע", review: "סיכום, איסוף או משלוח", cname: "שם להזמנה", phone: "טלפון", address: "כתובת", confirm: "אישור ושליחה" };
@@ -561,6 +567,28 @@ async function brainTurn(text) {
   routeAfterBrain(r, it, lead);
   return true;
 }
+const HINT = { party: "כמה אתם? למשל: \"אנחנו שלושה\".", name: "על שם מי המנה? פשוט תגידו שם, או \"בלי שמות\".", what: "תגידו מנה, למשל \"טורטיה\" או \"קערה\". אפשר גם \"מה יש לכם?\".", build: "תגידו למשל \"עוף\", \"בלי בצל\", \"חריף\", או \"הלאה\".", sides: "למשל \"טבעות בצל\", או \"לא תודה\".", drinks: "למשל \"שתי קולה\", או \"בלי שתייה\".", dessert: "למשל \"צ'ורוס\", או \"לא תודה\".", deal: "\"כן\" או \"לא\"?", review: "\"איסוף\", \"משלוח\" או \"לתשלום\".", phone: "תגידו את מספר הטלפון.", confirm: "\"כן, לשלוח\" או \"רגע\"." };
+function afterDishSkipTo() { const used = new Set(mains().map((l) => l.diner)); let i = 0; while (used.has(i)) i++; G.di = i; if (party() < i + 1) update((c) => (c.party = i + 1)); }
+function restart() {
+  setCart({ ...E.emptyCart(), names: [] }, { source: "voice" });
+  G.di = 0; G.focus = null; G.si = 0; G.skip = null; V.seen.clear(); V.hist = [];
+  closeModal(); D.clearGlow();
+  if (location.hash && location.hash !== "#") go("");
+  askParty("בכיף, מתחילים מההתחלה. ");
+}
+function goBack() {
+  switch (G.phase) {
+    case "build": if (G.si > 0) { G.si--; G.skip = null; return askStep("חוזרים שלב. "); } return askWhat("בסדר. ");
+    case "what": case "name": return G.di > 0 ? (G.di--, askWhat("חוזרים למנה הקודמת. ")) : askParty();
+    case "sides": return afterDishBack();
+    case "drinks": return askSides("חוזרים. ");
+    case "dessert": return askDrinks("חוזרים. ");
+    case "deal": case "review": return askDessert("חוזרים. ");
+    case "cname": case "phone": case "address": case "confirm": go(""); return askReview("חוזרים לסיכום. ");
+  }
+  return askParty();
+}
+function afterDishBack() { const l = mains().pop(); if (l) { G.di = l.diner ?? 0; return startDish(l.lid, "נחזור למנה האחרונה. "); } return askWhat(); }
 function routeAfterBrain(r, it, lead) {
   if (it.goto) return ({ sides: askSides, drinks: askDrinks, dessert: askDessert, review: askReview, checkout: () => pay() })[it.goto]?.(lead);
   if (it.newMain && ["party", "name", "what"].includes(G.phase)) { if (it.dishDone) { G.focus = it.newMain; return finishDish(lead); } return startDishSkipping(it.newMain, lead); }
@@ -594,6 +622,8 @@ function advanceFlow(lead, dishDone) {
 function setView(site) {
   V.site = site; ls("view", site ? "site" : "full");
   document.body.classList.toggle("agent-site", site && V.open);
+  document.body.classList.toggle("agent-orb", site && V.open);
+  placeOpts();
   el.view && (el.view.textContent = site ? "⛶" : "🗗");
   if (!site) { D.clearGlow(); D.hideCursor(); closeModal(); }
   else siteShow();
@@ -683,6 +713,8 @@ export function open({ demo, listen } = {}) {
   el.root.hidden = false;
   document.body.classList.add("voice-open");
   document.body.classList.toggle("agent-site", V.site);
+  document.body.classList.toggle("agent-orb", V.site);
+  placeOpts();
   Speech.unlock();
   V.hist = [];
   V.handsFree = !!listen && !demo && Speech.SP.canListen;
@@ -701,6 +733,12 @@ export function open({ demo, listen } = {}) {
 }
 // The two voice orbs breathe, and the one who's talking moves with the speech.
 const AMP = { f: 0, m: 0, bump: 0 };
+// On the site, Fogi is just a round icon with a speech bubble: the answers live inside the bubble.
+function placeOpts() {
+  const bubble = el.root.querySelector(".ag-b");
+  if (V.site) bubble.appendChild(el.opts);
+  else el.root.querySelector(".agent").after(el.opts);
+}
 function ampLoop() {
   if (!V.open) return;
   const t = performance.now() / 1000;
@@ -710,7 +748,7 @@ function ampLoop() {
   AMP.bump *= 0.93;
   AMP.f += (tf - AMP.f) * 0.22; AMP.m += (tm - AMP.m) * 0.3;
   el.orbF.style.setProperty("--amp", AMP.f.toFixed(3));
-  el.orbM.style.setProperty("--amp", AMP.m.toFixed(3));
+  el.orbM.style.setProperty("--amp", (V.site && talking ? AMP.f : AMP.m).toFixed(3));
   el.orbF.classList.toggle("live", talking);
   el.orbM.classList.toggle("live", listening);
   requestAnimationFrame(ampLoop);
@@ -721,7 +759,7 @@ export function close() {
   clearInterval(V.clock);
   Speech.abort(); Speech.hush();
   el.root.hidden = true;
-  document.body.classList.remove("voice-open", "agent-site");
+  document.body.classList.remove("voice-open", "agent-site", "agent-orb");
   D.clearGlow(); D.hideCursor();
   V.preview = null;
 }
@@ -808,7 +846,7 @@ export async function mount() {
     <footer class="call-f">
       <div class="live" hidden></div>
       <form class="kb-row" hidden><input placeholder="הקלידו… למשל: טורטיה עוף בלי בצל" aria-label="הקלדה" enterkeyhint="send"><button>שליחה</button></form>
-      <div class="ctrl"><button class="ci kb" data-v="kb" aria-label="מקלדת">⌨️</button><div class="orbs"><button class="orb orb-me mic" data-v="mic" aria-pressed="false" aria-label="אתם – מיקרופון"><i class="blob"></i><i class="blob b2"></i><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg><span>אתם</span></button><button class="orb orb-fogi" data-v="fogi" aria-label="פוגי – לחיצה עוצרת אותו ומקשיבה"><i class="blob"></i><i class="blob b2"></i>${mascot()}<span>פוגי</span></button></div><button class="nextb" data-v="next">הלאה ←</button></div>
+      <div class="ctrl"><button class="ci kb" data-v="kb" aria-label="מקלדת">⌨️</button><div class="orbs"><button class="orb orb-me mic" data-v="mic" aria-pressed="false" aria-label="אתם – מיקרופון"><i class="blob"></i><i class="blob b2"></i><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg><span class="orb-face">${mascot()}</span><span class="orb-lbl">אתם</span></button><button class="endc" data-v="close" aria-label="סיום השיחה">✕</button><button class="orb orb-fogi" data-v="fogi" aria-label="פוגי – לחיצה עוצרת אותו ומקשיבה"><i class="blob"></i><i class="blob b2"></i>${mascot()}<span>פוגי</span></button></div><button class="nextb" data-v="next">הלאה ←</button></div>
       <p class="status"></p><small class="save"></small>
     </footer></div>`;
   document.body.appendChild(root);
@@ -828,6 +866,16 @@ export async function mount() {
   el.input.addEventListener("input", () => partial(el.input.value));
   window.Voice = { open, close };
   window.SayOrder = { scan: D.scan, open, close };
+  window.Voice.siteTap = (act, id) => {
+    if (!V.open || !V.site) return false;
+    const it = itemById(id);
+    if (!it) return false;
+    Speech.abort(); partial("");
+    if (["main", "kids"].includes(it.kind)) { if (!["what", "name", "party", "build"].includes(G.phase)) G.phase = "what"; if (G.phase === "build") afterDishSkipTo(); heard("👆 " + it.name); addMain(id); return true; }
+    update((c) => { const ex = c.lines.find((l) => l.itemId === id); if (ex) ex.qty++; else c.lines.push(E.makeLine(id)); });
+    drawOpts(); reask(`${it.name} ✓ עוד משהו?`);
+    return true;
+  };
   // the site above keeps clear of the floating panel
   try { new ResizeObserver(() => document.body.style.setProperty("--sheet-px", `${Math.round(root.getBoundingClientRect().height)}px`)).observe(root); } catch (e) {}
   onCart((src) => { if (src === "site" && V.open) { drawOpts(); render(); } });

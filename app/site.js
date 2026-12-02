@@ -198,6 +198,7 @@ function onClick(e) {
   const b = e.target.closest("[data-act]");
   if (!b) return;
   const a = b.dataset.act, id = b.dataset.id, lid = b.dataset.lid;
+  if ((a === "open" || a === "quick") && !b.closest("#modal") && window.Voice?.siteTap?.(a, id)) return;
   if (a === "open") { if (!S.soldOut.has(id)) openBuilder(id); }
   else if (a === "quick") { if (S.soldOut.has(id)) return; const c = E.cloneCart(S.cart); const ex = c.lines.find((l) => l.itemId === id); if (ex) ex.qty++; else c.lines.push(E.makeLine(id)); setCart(c); toast(`נוסף: ${itemById(id).name}`); bump(); }
   else if (a === "opt") toggleOpt(b.dataset.g, b.dataset.o);

@@ -41,6 +41,9 @@
 - **שמיעה**: מנוע הדיבור של הדפדפן בעברית (ספארי באייפון, כרום באנדרואיד). בגרסה מתקדמת: ElevenLabs Scribe או ivrit.ai בזמן אמת.
 - **דיבור**: עדיף קול עברי טבעי מהשרת (Azure, הקול `he-IL-AvriNeural`) דרך `api/tts.js`. בלי שרת, הקול של הטלפון עם ניקוד למילים שפוגי אומר הכי הרבה, כדי שיגיד "בָּשָׂר" ולא "ביסר".
 
+## הקמה בלחיצה אחת
+[![Deploy](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FRoyAmsalem%2Fvoice-order&env=ANTHROPIC_API_KEY&envDescription=Claude%20API%20key%20for%20Fogi&envLink=https%3A%2F%2Fconsole.anthropic.com%2Fsettings%2Fkeys)
+
 ## הקמה: שלב אחר שלב (Vercel, הכי פשוט)
 1. **מפתח Claude**: נכנסים ל-console.anthropic.com, מוסיפים אמצעי תשלום, ויוצרים מפתח API.
 2. **קול עברי (לא חובה, מומלץ)**:
