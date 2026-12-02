@@ -6,7 +6,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 
 const client = new Anthropic();
-const MODEL = process.env.SAYORDER_MODEL || "claude-opus-5-5";
+const MODEL = process.env.SAYORDER_MODEL || "claude-haiku-5-5";
 const EFFORT = process.env.SAYORDER_EFFORT || "low"; // voice needs fast answers
 const ORIGINS = (process.env.SAYORDER_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
 
