@@ -30,4 +30,5 @@ fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);
 // the agent that runs on any restaurant site (served at /agent.js)
 fs.copyFileSync(path.join(HERE, "agent.js"), path.join(path.dirname(out), "agent.js"));
+fs.copyFileSync(path.join(HERE, "static", "sayorder-test.user.js"), path.join(path.dirname(out), "sayorder-test.user.js"));
 console.log(`built ${out} (${(html.length / 1024).toFixed(0)} KB)`);

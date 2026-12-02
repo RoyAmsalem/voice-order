@@ -22,6 +22,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("fog:" + k) || "null"); localStorage.setItem("fog:" + k, JSON.stringify(v)); } catch (e) { return null; } };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const norm2 = (t) => String(t || "").replace(/\s+/g, " ").trim();
 
 const V = { site: ls("view") !== "full", hist: [], open: false, demo: false, handsFree: false, needTap: false, retries: 0, talkId: 0, speakOn: ls("speak") ?? true, learned: [], busy: false, preview: null, seen: new Set(), kb: false, t0: 0, clock: 0, clock2: 0 };
 // phase: party | name | what | build | between | sides | drinks | dessert | deal | review
@@ -833,7 +834,8 @@ function onClick(e) {
   Speech.unlock();
   if (v === "close") return close();
   if (v === "mic") {
-    if (Speech.SP.listening) { V.handsFree = false; Speech.stop(); return; }
+    // a tap while listening never cancels you: with words already heard it means "I'm done, go"
+    if (Speech.SP.listening) { if (norm2(el.live.textContent)) Speech.stop(); return; }
     if (!Speech.SP.canListen) return noMic();
     V.handsFree = true; V.talkId++; el.root.classList.remove("talking");
     return startListening(true);
