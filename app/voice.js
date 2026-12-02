@@ -580,7 +580,7 @@ async function brainTurn(text) {
           if (main) { const d = inp.diner ? inp.diner - 1 : (["party", "name", "what"].includes(G.phase) ? G.di : (c.lines.filter(isMain).length)); l.diner = d; l.person = c.names?.[d] || null; if (!c.party || c.party < d + 1) c.party = Math.max(c.party || 1, d + 1); }
           c.lines.push(l); lid = l.lid;
         });
-        if (main && !it.newMain) it.newMain = lid;
+        if (main) { it.mains = (it.mains || 0) + 1; if (!it.newMain) { it.newMain = lid; it.said = new Set(Object.keys({ ...(inp.options || {}), ...(inp.extra || {}), ...(inp.without || {}) })); } }
         if (!main && V.site) { const card = D.cardFor(item.name); if (card) D.point(D.addButton(card), { tap: true }); }
         return `נוסף בשורה ${S.cart.lines.length}`;
       }
@@ -640,7 +640,10 @@ const noTrailingQ = (t) => { const parts = t.trim().split(/(?<=[.!?])\s+/); whil
 function routeAfterBrain(r, it, lead0) {
   const lead = lead0 ? noTrailingQ(lead0) : "";
   if (it.goto) return ({ sides: askSides, drinks: askDrinks, dessert: askDessert, review: askReview, checkout: () => pay() })[it.goto]?.(lead);
-  if (it.newMain && ["party", "name", "what", "open", "more"].includes(G.phase)) { if (it.dishDone) { G.focus = it.newMain; return finishDish(lead); } return startDishSkipping(it.newMain, lead); }
+  // the customer described several dishes at once: they're done, move on
+  if (it.mains > 1 && ["party", "name", "what", "open", "more"].includes(G.phase)) return askMore(lead);
+  if (it.newMain && ["party", "name", "what", "open", "more"].includes(G.phase)) {
+    if (!it.dishDone) { G.focus = it.newMain; const line = focusLine(); G.si = 0; G.touched = new Set(); G.phase = "build"; G.skip = coveredSteps(line); stepsOf(line).forEach((st, i) => { if (st.groups.some((g) => it.said?.has(g))) G.skip.add(i); }); return askStep(lead); } if (it.dishDone) { G.focus = it.newMain; return finishDish(lead); } return startDishSkipping(it.newMain, lead); }
   if (G.phase === "open" && S.cart.lines.length && !it.next) return askMore(lead);
   if (G.phase === "party" && S.cart.party && !it.next) return askName(lead);
   if (G.phase === "name" && S.cart.names?.[G.di] && !it.next) return askWhat(lead);
