@@ -96,11 +96,12 @@
         const state = (type === "checkbox" || type === "radio" || el.getAttribute("role") === "checkbox" || el.getAttribute("role") === "radio") ? ((el.checked || el.getAttribute("aria-checked") === "true") ? " ✓נבחר" : " ☐") : el.getAttribute("aria-pressed") === "true" || /\b(on|active|selected)\b/.test(el.className) ? " ✓נבחר" : "";
         const val = (tag === "input" && !["checkbox", "radio", "submit", "button"].includes(type)) || tag === "textarea" ? ` ערך="${norm(el.value).slice(0, 40)}"` : "";
         lines.push(`[${id}] ${tag}${type ? ":" + type : ""} "${label}"${state}${val}${ctx && ctx !== label ? ` (בתוך: ${ctx})` : ""}${inView(el) ? "" : " ↓"}`);
-        if (lines.length >= 170) break;
+        if (lines.length >= 120) break;
       }
     }
     const head = norm((dialogs[0] || document.body).innerText).slice(0, dialogs.length ? 1500 : 900);
-    return `כתובת: ${location.href}\n${dialogs.length ? "חלון פתוח כרגע (מוצגים רק הרכיבים שבו)" : "העמוד"}: ${head}\n\nרכיבים (↓ = מחוץ למסך, אפשר לגלול אליו):\n${lines.join("\n")}`;
+    const out = `כתובת: ${location.href}\n${dialogs.length ? "חלון פתוח כרגע (מוצגים רק הרכיבים שבו)" : "העמוד"}: ${head}\n\nרכיבים (↓ = מחוץ למסך, אפשר לגלול אליו):\n${lines.join("\n")}`;
+    return out.length > 7000 ? out.slice(0, 7000) + "\n…" : out;
   }
   const find = (id) => document.querySelector(`[data-sayo="${CSS.escape(String(id))}"]`);
 
@@ -167,7 +168,7 @@ ${MENU.slice(0, 90).join("\n") || "לא נמצאו מחירים בעמוד הר�
       let r;
       try {
         const res = await fetch(`${API}/brain`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ system: system(), tools: TOOLS, messages }) });
-        if (!res.ok) { reply = res.status === 429 ? "רגע, יש עומס. אפשר להגיד שוב?" : "יש לי תקלה קטנה בחיבור. אפשר לנסות שוב?"; break; }
+        if (!res.ok) { try { console.warn("SayOrder brain error", res.status, await res.text()); } catch (e) {} reply = res.status === 429 ? "רגע, יש עומס. אפשר להגיד שוב?" : "יש לי תקלה קטנה בחיבור. אפשר לנסות שוב?"; break; }
         r = await res.json();
       } catch (e) { reply = "אין לי חיבור כרגע. בדקו את האינטרנט ונסו שוב."; break; }
       messages.push({ role: "assistant", content: r.content });
@@ -177,8 +178,6 @@ ${MENU.slice(0, 90).join("\n") || "לא נמצאו מחירים בעמוד הר�
       if (r.stop_reason !== "tool_use" || !uses.length) { reply = said; break; }
       const results = [];
       for (const u of uses) { let out; try { out = await run(u.name, u.input || {}); } catch (e) { out = "שגיאה: " + e.message; } results.push({ type: "tool_result", tool_use_id: u.id, content: out }); }
-      // keep the request small: older page states are replaced by a short note
-      for (const m of messages) if (m.role === "user" && Array.isArray(m.content)) for (const c of m.content) if (c.type === "tool_result" && c.content.length > 400) c.content = c.content.slice(0, 120) + " …(מצב ישן)";
       messages.push({ role: "user", content: results });
     }
     history.push({ role: "user", content: text }, { role: "assistant", content: reply || "בוצע." });
