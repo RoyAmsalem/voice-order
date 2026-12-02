@@ -22,6 +22,9 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method === "GET") return res.status(200).json({ ok: !!process.env.ANTHROPIC_API_KEY, tts: !!process.env.AZURE_TTS_KEY });
   if (req.method !== "POST") return res.status(405).end();
+  // When an allow-list is set, refuse calls from any other site (or from no site at all),
+  // so nobody else can spend the Claude key through this endpoint.
+  if (ORIGINS.length && !ORIGINS.includes(req.headers.origin)) return res.status(403).json({ error: "origin_not_allowed" });
   const { system, tools, messages } = req.body || {};
   // Keep the proxy narrow: a short conversation, our tool shapes, bounded sizes.
   if (typeof system !== "string" || system.length > 40000 || !Array.isArray(messages) || !messages.length || messages.length > 60 || JSON.stringify(messages).length > 200000 || !Array.isArray(tools) || tools.length > 20) {
