@@ -77,10 +77,19 @@ export function listen(h) {
   };
   me.stop = () => { try { r.stop(); } catch (e) {} };
   me.abort = () => { me.done = true; try { r.abort(); } catch (e) {} };
-  let started = false;
-  const on0 = r.onstart; r.onstart = () => { started = true; on0(); };
-  try { r.start(); } catch (e) { me.done = true; state("idle", e?.name === "NotAllowedError" ? "not-allowed" : "busy"); return me; }
-  setTimeout(() => { if (!started && cur === me && !me.done) { me.done = true; try { r.abort(); } catch (e) {} state("idle", "no-start"); } }, 3500);
+  // Safari doesn't always fire "start", so we show "listening" right away and
+  // only report real errors (it worked before without waiting for that event).
+  r.onaudiostart = () => state("listening");
+  try { r.start(); }
+  catch (e) {
+    if (e?.name === "NotAllowedError") { me.done = true; state("idle", "not-allowed"); return me; }
+    // a previous session still closing: try again in a moment
+    setTimeout(() => { if (cur === me && !me.done) { try { r.start(); state("listening"); } catch (e2) { me.done = true; state("idle", "busy"); } } }, 350);
+    return me;
+  }
+state("listening");
+  // soft safety: a silent session with no result at all for 15s is closed quietly
+  setTimeout(() => { if (cur === me && !me.done && !lastPartial) { me.done = true; try { r.abort(); } catch (e) {} state("idle", "no-speech"); } }, 15000);
   return me;
 }
 export const stop = () => cur?.stop?.();

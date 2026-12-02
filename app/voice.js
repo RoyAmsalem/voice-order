@@ -163,8 +163,9 @@ function startListening(fromTap) {
       if (st === "listening") return micUI(true);
       micUI(false);
       if (!V.open || st !== "idle") return;
-      if (reason === "not-allowed" && !fromTap) { V.needTap = true; micUI(false); return; }
-      if (["not-allowed", "service-not-allowed", "audio-capture", "no-start", "language-not-supported", "network", "busy"].includes(reason)) {
+      // when the mic opened by itself (not from a tap), the browser may refuse: just ask for one tap
+      if (!fromTap && ["not-allowed", "audio-capture", "busy"].includes(reason)) { V.needTap = true; micUI(false); return; }
+      if (["not-allowed", "service-not-allowed", "audio-capture", "language-not-supported", "network"].includes(reason)) {
         V.handsFree = false;
         micProblem(reason);
       } else if (reason === "no-speech" && V.handsFree) {
@@ -648,6 +649,7 @@ function dealNo() { askReview(); }
 
 // Live preview while the customer is still talking or typing.
 function partial(text) {
+  if (text && text !== el.live.textContent) AMP.bump = Math.min(0.9, 0.45 + Math.random() * 0.35);
   el.live.textContent = text;
   el.live.hidden = !text;
   if (!text.trim() || ["party", "name"].includes(G.phase)) { if (V.preview) { V.preview = null; render(); } return; }
@@ -685,6 +687,7 @@ export function open({ demo, listen } = {}) {
   V.hist = [];
   V.handsFree = !!listen && !demo && Speech.SP.canListen;
   V.needTap = false; V.retries = 0;
+  requestAnimationFrame(ampLoop);
   V.t0 = Date.now(); clearInterval(V.clock); V.clock = setInterval(tick, 1000); tick();
   micUI(false);
   if (demo) { setCart({ ...E.emptyCart(), names: [] }, { source: "voice" }); V.seen.clear(); }
@@ -695,6 +698,22 @@ export function open({ demo, listen } = {}) {
   else askSides("ממשיכים. ");
   if (demo) runDemo();
   else if (V.handsFree && !(V.speakOn && Speech.SP.canSpeak)) startListening(true);
+}
+// The two voice orbs breathe, and the one who's talking moves with the speech.
+const AMP = { f: 0, m: 0, bump: 0 };
+function ampLoop() {
+  if (!V.open) return;
+  const t = performance.now() / 1000;
+  const talking = el.root.classList.contains("talking"), listening = el.root.classList.contains("listening");
+  const tf = talking ? 0.3 + 0.55 * Math.abs(Math.sin(t * 6.7) * Math.sin(t * 2.3 + 1.3)) : 0.03 + 0.02 * Math.sin(t * 1.5);
+  const tm = listening ? Math.max(0.12 + 0.06 * Math.sin(t * 2.4), AMP.bump) : 0.02;
+  AMP.bump *= 0.93;
+  AMP.f += (tf - AMP.f) * 0.22; AMP.m += (tm - AMP.m) * 0.3;
+  el.orbF.style.setProperty("--amp", AMP.f.toFixed(3));
+  el.orbM.style.setProperty("--amp", AMP.m.toFixed(3));
+  el.orbF.classList.toggle("live", talking);
+  el.orbM.classList.toggle("live", listening);
+  requestAnimationFrame(ampLoop);
 }
 function tick() { const s = Math.floor((Date.now() - V.t0) / 1000); el.timer.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
 export function close() {
@@ -711,13 +730,18 @@ function onClick(e) {
   const b = e.target.closest("[data-v]");
   if (!b) return;
   const v = b.dataset.v, val = b.dataset.val;
-  if (!["mic", "speak", "close", "stop-demo", "demo", "kb", "view"].includes(v)) { Speech.abort(); partial(""); }
+  if (!["mic", "fogi", "speak", "close", "stop-demo", "demo", "kb", "view"].includes(v)) { Speech.abort(); partial(""); }
   Speech.unlock();
   if (v === "close") return close();
   if (v === "mic") {
     if (Speech.SP.listening) { V.handsFree = false; Speech.stop(); return; }
     if (!Speech.SP.canListen) return noMic();
     V.handsFree = true; V.talkId++; el.root.classList.remove("talking");
+    return startListening(true);
+  }
+  if (v === "fogi") {
+    if (!Speech.SP.canListen) return noMic();
+    V.handsFree = true; V.talkId++; Speech.hush(); el.root.classList.remove("talking");
     return startListening(true);
   }
   if (v === "kb") { V.kb = !V.kb; el.kbRow.hidden = !V.kb; if (V.kb) el.input.focus(); return; }
@@ -784,11 +808,11 @@ export async function mount() {
     <footer class="call-f">
       <div class="live" hidden></div>
       <form class="kb-row" hidden><input placeholder="הקלידו… למשל: טורטיה עוף בלי בצל" aria-label="הקלדה" enterkeyhint="send"><button>שליחה</button></form>
-      <div class="ctrl"><button class="ci kb" data-v="kb" aria-label="מקלדת">⌨️</button><button class="mic" data-v="mic" aria-pressed="false" aria-label="מיקרופון"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg></button><button class="nextb" data-v="next">הלאה ←</button></div>
+      <div class="ctrl"><button class="ci kb" data-v="kb" aria-label="מקלדת">⌨️</button><div class="orbs"><button class="orb orb-me mic" data-v="mic" aria-pressed="false" aria-label="אתם – מיקרופון"><i class="blob"></i><i class="blob b2"></i><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg><span>אתם</span></button><button class="orb orb-fogi" data-v="fogi" aria-label="פוגי – לחיצה עוצרת אותו ומקשיבה"><i class="blob"></i><i class="blob b2"></i>${mascot()}<span>פוגי</span></button></div><button class="nextb" data-v="next">הלאה ←</button></div>
       <p class="status"></p><small class="save"></small>
     </footer></div>`;
   document.body.appendChild(root);
-  Object.assign(el, { view: root.querySelector("[data-v=view]"), root, stage: $(".stage", root), diners: $(".diners", root), qtext: $(".qtext", root), heard: $(".heard", root), opts: $(".opts", root), live: $(".live", root), mic: $(".mic", root), next: $(".nextb", root), status: $(".status", root), total: $(".call-total", root), save: $(".save", root), timer: $(".timer", root), kbRow: $(".kb-row", root), input: $(".kb-row input", root), demoBar: $(".v-demo", root) });
+  Object.assign(el, { orbF: root.querySelector(".orb-fogi"), orbM: root.querySelector(".orb-me"), view: root.querySelector("[data-v=view]"), root, stage: $(".stage", root), diners: $(".diners", root), qtext: $(".qtext", root), heard: $(".heard", root), opts: $(".opts", root), live: $(".live", root), mic: $(".mic", root), next: $(".nextb", root), status: $(".status", root), total: $(".call-total", root), save: $(".save", root), timer: $(".timer", root), kbRow: $(".kb-row", root), input: $(".kb-row input", root), demoBar: $(".v-demo", root) });
   root.addEventListener("click", onClick);
   root.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
   root.addEventListener("submit", (e) => {
