@@ -634,7 +634,11 @@ function goBack() {
   return askParty();
 }
 function afterDishBack() { const l = mains().pop(); if (l) { G.di = l.diner ?? 0; return startDish(l.lid, "נחזור למנה האחרונה. "); } return askWhat(); }
-function routeAfterBrain(r, it, lead) {
+// When the app asks the next question itself, drop the AI's own closing question
+// so Fogi never asks twice.
+const noTrailingQ = (t) => { const parts = t.trim().split(/(?<=[.!?])\s+/); while (parts.length > 1 && /\?\s*$/.test(parts[parts.length - 1])) parts.pop(); return parts.length === 1 && /\?\s*$/.test(parts[0]) ? "" : parts.join(" ") + " "; };
+function routeAfterBrain(r, it, lead0) {
+  const lead = lead0 ? noTrailingQ(lead0) : "";
   if (it.goto) return ({ sides: askSides, drinks: askDrinks, dessert: askDessert, review: askReview, checkout: () => pay() })[it.goto]?.(lead);
   if (it.newMain && ["party", "name", "what", "open", "more"].includes(G.phase)) { if (it.dishDone) { G.focus = it.newMain; return finishDish(lead); } return startDishSkipping(it.newMain, lead); }
   if (G.phase === "open" && S.cart.lines.length && !it.next) return askMore(lead);
