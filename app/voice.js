@@ -154,6 +154,7 @@ function micUI(on) {
 }
 function startListening(fromTap) {
   if (!Speech.SP.canListen) return noMic();
+  Speech.startMeter();
   Speech.hush();
   V.needTap = false;
   Speech.listen({
@@ -786,7 +787,8 @@ export function open({ demo, listen } = {}) {
   else if (V.handsFree && !(V.speakOn && Speech.SP.canSpeak)) startListening(true);
 }
 // The two voice orbs breathe, and the one who's talking moves with the speech.
-const AMP = { f: 0, m: 0, bump: 0 };
+const AMP = { f: 0, m: 0, bump: 0, word: 0 };
+Speech.SP.onWord = () => { AMP.word = 0.55 + Math.random() * 0.35; };
 // On the site, Fogi is just a round icon with a speech bubble: the answers live inside the bubble.
 function placeOpts() {
   const bubble = el.root.querySelector(".ag-b");
@@ -797,10 +799,15 @@ function ampLoop() {
   if (!V.open) return;
   const t = performance.now() / 1000;
   const talking = el.root.classList.contains("talking"), listening = el.root.classList.contains("listening");
-  const tf = talking ? 0.3 + 0.55 * Math.abs(Math.sin(t * 6.7) * Math.sin(t * 2.3 + 1.3)) : 0.03 + 0.02 * Math.sin(t * 1.5);
-  const tm = listening ? Math.max(0.12 + 0.06 * Math.sin(t * 2.4), AMP.bump) : 0.02;
+  // Fogi: his real loudness (server voice), or word beats from the phone's voice
+  const out = Speech.outLevel();
+  const tf = talking ? (out != null ? 0.12 + out * 0.9 : Math.max(0.25 + 0.3 * Math.abs(Math.sin(t * 6.7) * Math.sin(t * 2.3 + 1.3)), AMP.word)) : 0.03 + 0.02 * Math.sin(t * 1.5);
+  AMP.word *= 0.9;
+  // You: the real loudness of your voice from the mic (like ChatGPT), or the words as they arrive
+  const mic = Speech.micLevel();
+  const tm = listening ? (mic != null ? Math.max(0.06, mic * 1.1) : Math.max(0.12 + 0.06 * Math.sin(t * 2.4), AMP.bump)) : 0.02;
   AMP.bump *= 0.93;
-  AMP.f += (tf - AMP.f) * 0.22; AMP.m += (tm - AMP.m) * 0.3;
+  AMP.f += (tf - AMP.f) * 0.3; AMP.m += (tm - AMP.m) * 0.35;
   el.orbF.style.setProperty("--amp", AMP.f.toFixed(3));
   el.orbM.style.setProperty("--amp", (V.site && talking ? AMP.f : AMP.m).toFixed(3));
   el.orbF.classList.toggle("live", talking);
@@ -811,7 +818,7 @@ function tick() { const s = Math.floor((Date.now() - V.t0) / 1000); el.timer.tex
 export function close() {
   V.open = false; V.demo = false; V.handsFree = false; V.talkId++;
   clearInterval(V.clock);
-  Speech.abort(); Speech.hush();
+  Speech.abort(); Speech.hush(); Speech.stopMeter();
   el.root.hidden = true;
   document.body.classList.remove("voice-open", "agent-site", "agent-orb");
   D.clearGlow(); D.hideCursor();

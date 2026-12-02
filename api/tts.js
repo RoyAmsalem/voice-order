@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   if (!text.trim()) return res.status(400).end();
   const region = process.env.AZURE_TTS_REGION || "westeurope";
   const voice = process.env.AZURE_TTS_VOICE || "he-IL-AvriNeural";
-  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="he-IL"><voice name="${voice}"><prosody rate="+6%">${esc(text)}</prosody></voice></speak>`;
+  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="he-IL"><voice name="${voice}"><prosody rate="+14%">${esc(text)}</prosody></voice></speak>`;
   try {
     const r = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, { method: "POST", headers: { "Ocp-Apim-Subscription-Key": key, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3", "User-Agent": "sayorder" }, body: ssml });
     if (!r.ok) return res.status(502).json({ error: "tts_upstream", status: r.status });

@@ -13,14 +13,34 @@ const synth = window.speechSynthesis;
 
 export const SP = { canListen: !!SR, canSpeak: !!synth, listening: false, speaking: false, kind: SR ? "browser" : null, ready: false };
 let dict = null, tts = null, rec = null, heVoice = null, voicesKnown = false, cur = null;
-let serverTTS = false, actx = null, playing = null;
+let serverTTS = false, actx = null, playing = null, outAn = null, micAn = null, micStream = null;
+const rms = (an) => { if (!an) return 0; const a = new Uint8Array(an.fftSize); an.getByteTimeDomainData(a); let s = 0; for (const v of a) s += ((v - 128) / 128) ** 2; return Math.sqrt(s / a.length); };
+// Loudness 0..1 of Fogi's voice (server voice only) and of the customer's mic.
+export const outLevel = () => (playing && outAn ? Math.min(1, rms(outAn) * 4) : null);
+export const micLevel = () => (micAn ? Math.min(1, rms(micAn) * 6) : null);
+// The mic meter runs next to speech recognition. iPhone can't share the mic between the two, so there we skip it.
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+export async function startMeter() {
+  if (micAn || IOS || !navigator.mediaDevices?.getUserMedia) return;
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    actx ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    micAn = Object.assign(actx.createAnalyser(), { fftSize: 512 });
+    actx.createMediaStreamSource(micStream).connect(micAn);
+  } catch (e) { micAn = null; }
+}
+export function stopMeter() { try { micStream?.getTracks().forEach((t) => t.stop()); } catch (e) {} micStream = null; micAn = null; }
 
 function pickVoice() {
   if (!synth) return;
   const vs = synth.getVoices();
   if (!vs.length) return;
   voicesKnown = true;
-  heVoice = vs.find((v) => /^he|^iw/i.test(v.lang) && /carmit|google|natural|online/i.test(v.name)) || vs.find((v) => /^he|^iw/i.test(v.lang)) || null;
+  const he = vs.filter((v) => /^he|^iw/i.test(v.lang));
+  // Fogi is a man: prefer a male Hebrew voice when the device has one (Asaf on Windows, some Android voices)
+  heVoice = he.find((v) => /asaf|avri|david|male|זכר|heb-x-.*b|heb-x-.*d/i.test(v.name)) || he.find((v) => /natural|online|google/i.test(v.name)) || he[0] || null;
+  SP.male = !!heVoice && /asaf|avri|david|male|זכר/i.test(heVoice.name);
   if (!tts) SP.canSpeak = !!heVoice;
 }
 
@@ -115,7 +135,9 @@ async function sayServer(t) {
   const audio = await actx.decodeAudioData(buf);
   return new Promise((res) => {
     const src = actx.createBufferSource();
-    src.buffer = audio; src.connect(actx.destination);
+    src.buffer = audio;
+    outAn ??= Object.assign(actx.createAnalyser(), { fftSize: 512 });
+    src.connect(outAn); outAn.connect(actx.destination);
     playing = src;
     src.onended = () => { if (playing === src) playing = null; res(); };
     src.start(0);
@@ -139,11 +161,16 @@ function sayBrowser(t0) {
       const u = new SpeechSynthesisUtterance(t);
       u.lang = "he-IL";
       if (heVoice) u.voice = heVoice;
-      u.rate = 1.02; u.pitch = 1.05;
+      u.rate = 1.14; u.pitch = SP.male ? 1 : 0.88; // a little faster; a lower pitch when only a female voice exists
       u.onend = fin; u.onerror = fin;
+      let started = false;
+      u.onstart = () => { started = true; };
+      u.onboundary = () => { SP.onWord?.(); };
       SP.speaking = true;
       synth.speak(u);
-      setTimeout(fin, 1800 + t0.length * 95); // some browsers never fire onend
+      // If nothing starts speaking quickly (no Hebrew voice on this computer), don't make the customer wait.
+      setTimeout(() => { if (!started) { try { synth.cancel(); } catch (e) {} fin(); } }, 1200);
+      setTimeout(fin, 3000 + t0.length * 80); // some browsers never fire onend
     } catch (e) { fin(); }
   });
 }

@@ -2017,14 +2017,34 @@ const synth = window.speechSynthesis;
 
 const SP = { canListen: !!SR, canSpeak: !!synth, listening: false, speaking: false, kind: SR ? "browser" : null, ready: false };
 let dict = null, tts = null, rec = null, heVoice = null, voicesKnown = false, cur = null;
-let serverTTS = false, actx = null, playing = null;
+let serverTTS = false, actx = null, playing = null, outAn = null, micAn = null, micStream = null;
+const rms = (an) => { if (!an) return 0; const a = new Uint8Array(an.fftSize); an.getByteTimeDomainData(a); let s = 0; for (const v of a) s += ((v - 128) / 128) ** 2; return Math.sqrt(s / a.length); };
+// Loudness 0..1 of Fogi's voice (server voice only) and of the customer's mic.
+const outLevel = () => (playing && outAn ? Math.min(1, rms(outAn) * 4) : null);
+const micLevel = () => (micAn ? Math.min(1, rms(micAn) * 6) : null);
+// The mic meter runs next to speech recognition. iPhone can't share the mic between the two, so there we skip it.
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+async function startMeter() {
+  if (micAn || IOS || !navigator.mediaDevices?.getUserMedia) return;
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    actx ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    micAn = Object.assign(actx.createAnalyser(), { fftSize: 512 });
+    actx.createMediaStreamSource(micStream).connect(micAn);
+  } catch (e) { micAn = null; }
+}
+function stopMeter() { try { micStream?.getTracks().forEach((t) => t.stop()); } catch (e) {} micStream = null; micAn = null; }
 
 function pickVoice() {
   if (!synth) return;
   const vs = synth.getVoices();
   if (!vs.length) return;
   voicesKnown = true;
-  heVoice = vs.find((v) => /^he|^iw/i.test(v.lang) && /carmit|google|natural|online/i.test(v.name)) || vs.find((v) => /^he|^iw/i.test(v.lang)) || null;
+  const he = vs.filter((v) => /^he|^iw/i.test(v.lang));
+  // Fogi is a man: prefer a male Hebrew voice when the device has one (Asaf on Windows, some Android voices)
+  heVoice = he.find((v) => /asaf|avri|david|male|זכר|heb-x-.*b|heb-x-.*d/i.test(v.name)) || he.find((v) => /natural|online|google/i.test(v.name)) || he[0] || null;
+  SP.male = !!heVoice && /asaf|avri|david|male|זכר/i.test(heVoice.name);
   if (!tts) SP.canSpeak = !!heVoice;
 }
 
@@ -2119,7 +2139,9 @@ async function sayServer(t) {
   const audio = await actx.decodeAudioData(buf);
   return new Promise((res) => {
     const src = actx.createBufferSource();
-    src.buffer = audio; src.connect(actx.destination);
+    src.buffer = audio;
+    outAn ??= Object.assign(actx.createAnalyser(), { fftSize: 512 });
+    src.connect(outAn); outAn.connect(actx.destination);
     playing = src;
     src.onended = () => { if (playing === src) playing = null; res(); };
     src.start(0);
@@ -2143,17 +2165,22 @@ function sayBrowser(t0) {
       const u = new SpeechSynthesisUtterance(t);
       u.lang = "he-IL";
       if (heVoice) u.voice = heVoice;
-      u.rate = 1.02; u.pitch = 1.05;
+      u.rate = 1.14; u.pitch = SP.male ? 1 : 0.88; // a little faster; a lower pitch when only a female voice exists
       u.onend = fin; u.onerror = fin;
+      let started = false;
+      u.onstart = () => { started = true; };
+      u.onboundary = () => { SP.onWord?.(); };
       SP.speaking = true;
       synth.speak(u);
-      setTimeout(fin, 1800 + t0.length * 95); // some browsers never fire onend
+      // If nothing starts speaking quickly (no Hebrew voice on this computer), don't make the customer wait.
+      setTimeout(() => { if (!started) { try { synth.cancel(); } catch (e) {} fin(); } }, 1200);
+      setTimeout(fin, 3000 + t0.length * 80); // some browsers never fire onend
     } catch (e) { fin(); }
   });
 }
 function hush() { try { tts?.stop?.(); synth?.cancel(); playing?.stop(); } catch (e) {} playing = null; SP.speaking = false; }
 
-return { get SP() { return SP; }, get init() { return init; }, get listen() { return listen; }, get stop() { return stop; }, get abort() { return abort; }, get unlock() { return unlock; }, get say() { return say; }, get hush() { return hush; } };
+return { get SP() { return SP; }, get outLevel() { return outLevel; }, get micLevel() { return micLevel; }, get startMeter() { return startMeter; }, get stopMeter() { return stopMeter; }, get init() { return init; }, get listen() { return listen; }, get stop() { return stop; }, get abort() { return abort; }, get unlock() { return unlock; }, get say() { return say; }, get hush() { return hush; } };
 })();
 
 __M["brain"] = (() => {
@@ -2815,6 +2842,7 @@ function micUI(on) {
 }
 function startListening(fromTap) {
   if (!Speech.SP.canListen) return noMic();
+  Speech.startMeter();
   Speech.hush();
   V.needTap = false;
   Speech.listen({
@@ -3447,7 +3475,8 @@ function open({ demo, listen } = {}) {
   else if (V.handsFree && !(V.speakOn && Speech.SP.canSpeak)) startListening(true);
 }
 // The two voice orbs breathe, and the one who's talking moves with the speech.
-const AMP = { f: 0, m: 0, bump: 0 };
+const AMP = { f: 0, m: 0, bump: 0, word: 0 };
+Speech.SP.onWord = () => { AMP.word = 0.55 + Math.random() * 0.35; };
 // On the site, Fogi is just a round icon with a speech bubble: the answers live inside the bubble.
 function placeOpts() {
   const bubble = el.root.querySelector(".ag-b");
@@ -3458,10 +3487,15 @@ function ampLoop() {
   if (!V.open) return;
   const t = performance.now() / 1000;
   const talking = el.root.classList.contains("talking"), listening = el.root.classList.contains("listening");
-  const tf = talking ? 0.3 + 0.55 * Math.abs(Math.sin(t * 6.7) * Math.sin(t * 2.3 + 1.3)) : 0.03 + 0.02 * Math.sin(t * 1.5);
-  const tm = listening ? Math.max(0.12 + 0.06 * Math.sin(t * 2.4), AMP.bump) : 0.02;
+  // Fogi: his real loudness (server voice), or word beats from the phone's voice
+  const out = Speech.outLevel();
+  const tf = talking ? (out != null ? 0.12 + out * 0.9 : Math.max(0.25 + 0.3 * Math.abs(Math.sin(t * 6.7) * Math.sin(t * 2.3 + 1.3)), AMP.word)) : 0.03 + 0.02 * Math.sin(t * 1.5);
+  AMP.word *= 0.9;
+  // You: the real loudness of your voice from the mic (like ChatGPT), or the words as they arrive
+  const mic = Speech.micLevel();
+  const tm = listening ? (mic != null ? Math.max(0.06, mic * 1.1) : Math.max(0.12 + 0.06 * Math.sin(t * 2.4), AMP.bump)) : 0.02;
   AMP.bump *= 0.93;
-  AMP.f += (tf - AMP.f) * 0.22; AMP.m += (tm - AMP.m) * 0.3;
+  AMP.f += (tf - AMP.f) * 0.3; AMP.m += (tm - AMP.m) * 0.35;
   el.orbF.style.setProperty("--amp", AMP.f.toFixed(3));
   el.orbM.style.setProperty("--amp", (V.site && talking ? AMP.f : AMP.m).toFixed(3));
   el.orbF.classList.toggle("live", talking);
@@ -3472,7 +3506,7 @@ function tick() { const s = Math.floor((Date.now() - V.t0) / 1000); el.timer.tex
 function close() {
   V.open = false; V.demo = false; V.handsFree = false; V.talkId++;
   clearInterval(V.clock);
-  Speech.abort(); Speech.hush();
+  Speech.abort(); Speech.hush(); Speech.stopMeter();
   el.root.hidden = true;
   document.body.classList.remove("voice-open", "agent-site", "agent-orb");
   D.clearGlow(); D.hideCursor();
