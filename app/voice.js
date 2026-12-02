@@ -34,11 +34,10 @@ const DRINKS = ["cola", "cola-zero", "sprite", "water", "lemonade", "oj", "icete
 const DESSERTS = ["churros", "tres"];
 
 // A dish is at most 4 short questions. Dough and XL ride along with the meat.
+// Nothing is mandatory: a dish has at most two short questions, and "ככה טוב" finishes it.
 const STEPS = [
-  { key: "protein", groups: ["protein"], extras: ["dough", "size"], q: (n, it) => `${n ? n + ", " : ""}איזה בשר ב${it.name}?` },
-  { key: "base", groups: ["rice", "beans"], q: () => "אורז ושעועית בפנים?" },
-  { key: "toppings", groups: ["toppings", "premium"], q: () => "ותוספות? סימנתי את הקלאסיות. מה להוריד או להוסיף?" },
-  { key: "sauce", groups: ["sauces", "spice"], q: () => "איזה רוטב, וכמה חריף?" },
+  { key: "protein", groups: ["protein"], extras: ["dough", "size"], q: (n, it) => `${n ? n + ", " : ""}איזה בשר ב${it.name}? הכי מוזמן זה עוף.` },
+  { key: "tweak", groups: ["rice", "beans", "toppings", "premium", "sauces", "spice"], q: () => "רוצים לשנות משהו בפנים, ברוטב או בחריפות, או ככה טוב?" },
 ];
 const stepsOf = (line) => { const it = itemById(line.itemId); return STEPS.filter((s) => s.groups.some((g) => it.groups?.includes(g))); };
 const GROUP_LABEL = { protein: "בשר", dough: "טורטיה", size: "גודל", rice: "אורז", beans: "שעועית", toppings: "ירקות", premium: "תוספות מיוחדות", sauces: "רוטב (2 בלי תוספת)", spice: "חריפות" };
@@ -117,7 +116,7 @@ function render() {
   el.next.textContent = nextLabel();
   el.next.classList.toggle("pay", G.phase === "review");
 }
-const nextLabel = () => ({ party: "רק אני ←", name: "בלי שמות ←", what: "דלג ←", build: G.si >= (focusLine() ? stepsOf(focusLine()).length - 1 : 0) ? "המנה מוכנה ✓" : "כן, הלאה ←", sides: "הלאה ←", drinks: "הלאה ←", dessert: "הלאה ←", deal: "לא תודה ←", review: "לתשלום ✓" })[G.phase] || "הלאה ←";
+const nextLabel = () => ({ open: "הלאה ←", more: "זהו, לסיכום ←", party: "רק אני ←", name: "בלי שמות ←", what: "דלג ←", build: G.si >= (focusLine() ? stepsOf(focusLine()).length - 1 : 0) ? "המנה מוכנה ✓" : "כן, הלאה ←", sides: "הלאה ←", drinks: "הלאה ←", dessert: "הלאה ←", deal: "לא תודה ←", review: "לתשלום ✓" })[G.phase] || "הלאה ←";
 
 // ---------------- Fogi speaks ----------------
 function ask(text, optsFn, { say } = {}) {
@@ -264,13 +263,37 @@ function finishDish(lead = "") {
   if (V.site && line && builderLid() === line.lid) { syncDraft(); D.point($("#modal [data-act=b-save]"), { click: true }).then(() => afterDish(msg)); return; }
   setTimeout(() => afterDish(msg), 450);
 }
-function afterDish(lead = "") {
+function afterDish(lead = "") { return askMore(lead); }
+function afterDishOld(lead = "") {
   const n = party();
   const used = new Set(mains().map((l) => l.diner));
   let nxt = -1;
   for (let i = 0; i < n; i++) if (!used.has(i)) { nxt = i; break; }
   if (nxt >= 0 && eaters() < n) { G.di = nxt; return S.cart.names?.[nxt] || S.cart.noNames ? askWhat(lead) : askName(lead); }
   askSides(lead);
+}
+// The open conversation: the customer orders whatever they like, in any order.
+function askOpen(lead = "") {
+  G.phase = "open"; G.focus = null;
+  ask(`${lead}מה בא לכם להזמין?`, () => `${itemCircles(MAINS)}<div class="ocs" style="margin-top:10px">${["cola", "water", "lemonade", "fries", "onion-rings"].filter((id) => !S.soldOut.has(id)).map((id) => { const it = itemById(id); return `<div class="oc-w">${circle({ key: P.itemKey(id), label: it.name, sub: money(it.price), v: "inc", val: id })}</div>`; }).join("")}</div>`, { say: `${lead}מה בא לכם להזמין? אפשר להגיד הכל, אפילו רק משהו לשתות.` });
+}
+function suggestion() {
+  const c = E.counts(S.cart);
+  if (!c.drink && (c.main || c.kids)) return "אולי משהו לשתות?";
+  if (!c.side && c.main + c.kids >= 2) return "משהו בצד לשולחן?";
+  return "";
+}
+function askMore(lead = "") {
+  G.phase = "more"; G.focus = null;
+  const sug = suggestion();
+  ask(`${lead}עוד משהו?${sug ? " " + sug : ""}`, () => itemCircles(!E.counts(S.cart).drink ? [...DRINKS, ...SIDES] : [...SIDES, ...DRINKS, ...DESSERTS], { counter: true }) + chips([["זהו, לסיכום ←", "done"]]));
+}
+// Business rules the restaurant taught Fogi (e.g. minimum order for delivery).
+function minProblem() {
+  if (S.cart.mode !== "delivery" || !RESTAURANT.minDelivery) return "";
+  const p = E.priceCart(S.cart);
+  const sub = p.total - (p.delivery || 0);
+  return sub < RESTAURANT.minDelivery ? `למשלוח יש אצלנו מינימום של ${RESTAURANT.minDelivery} ₪, וכרגע יש ${sub}. חסרים ${RESTAURANT.minDelivery - sub} ₪. רוצים להוסיף משהו, או לעבור לאיסוף?` : "";
 }
 function askSides(lead = "") {
   G.phase = "sides"; G.focus = null;
@@ -307,6 +330,8 @@ function askReview(lead = "") {
 }
 function next() {
   switch (G.phase) {
+    case "open": return S.cart.lines.length ? askDeal() : reask("מה בא לכם? אפשר גם רק שתייה.");
+    case "more": return askDeal();
     case "party": return setParty(1);
     case "name": return noNames();
     case "what": return afterDishSkip();
@@ -316,7 +341,7 @@ function next() {
     case "dessert": return askDeal();
     case "deal": return askReview();
     case "review": return pay();
-    case "cname": return askPhone();
+    case "cname": return reask("על איזה שם לרשום את ההזמנה? מספיק שם פרטי.");
     case "phone": return askConfirm();
     case "confirm": return submitOrder();
   }
@@ -331,7 +356,9 @@ function setParty(n) {
 function noNames() { update((c) => { c.noNames = true; }); askWhat(); }
 // Checkout: Fogi fills the restaurant's own form, asks what's missing, and sends.
 async function pay() {
-  if (!S.cart.lines.length) return askWhat();
+  if (!S.cart.lines.length) return askOpen("ההזמנה עוד ריקה. ");
+  const mp = minProblem();
+  if (mp) { G.phase = "more"; return reask(mp); }
   if (!V.site) setView(true);
   closeModal();
   const cartBtn = $(".cart-btn");
@@ -371,6 +398,8 @@ function askAddress(lead = "") {
 }
 async function setAddress(a) { const f = D.scan().fields; if (f.address) await D.typeInto(f.address, a); update((c) => (c.contact = { ...(c.contact || {}), address: a })); askConfirm("מעולה. "); }
 function askConfirm(lead = "") {
+  const nf = D.scan().fields.name;
+  if (nf && !nf.value.trim()) return askCheckoutName(lead);
   G.phase = "confirm";
   const p = E.priceCart(S.cart);
   const when = S.cart.mode === "delivery" ? `משלוח בעוד כ-${RESTAURANT.deliveryMinutes} דקות` : `איסוף בעוד כ-${RESTAURANT.prepMinutes} דקות`;
@@ -429,7 +458,15 @@ async function commit(text) {
   if (ph === "name" && YES.test(text)) return askWhat();
   if (ph === "phone" && (/\d{3}/.test(text.replace(/[\s-]/g, "")) || /אפס|חמש/.test(text))) return setPhone(text);
   if (ph === "address" && text.length > 4 && !YES.test(text)) return setAddress(text);
-  if (ph === "cname" && text.split(/\s+/).length <= 3) { const nm = parseName(text); if (nm) { update((c) => { c.names = c.names || []; c.names[0] = c.names[0] || nm; }); const f = D.scan().fields; if (f.name) await D.typeInto(f.name, nm); return askPhone(`תודה ${nm}. `); } }
+  if (ph === "cname") {
+    const digits = text.replace(/[\s-]/g, "").match(/\d{9,12}/)?.[0];
+    const rest = text.replace(/[\d\s-]{7,}/g, " ").replace(/טלפון|מספר|הטלפון|שלי|על שם|השם/g, " ").trim();
+    if (digits) { update((c) => (c.contact = { ...(c.contact || {}), phone: digits })); const f = D.scan().fields; if (f.phone) await D.typeInto(f.phone, digits.replace(/^(\d{3})(\d+)/, "$1-$2")); }
+    const nm = rest && !YES.test(rest) ? parseName(rest) : "";
+    if (nm) { update((c) => { c.names = c.names || []; c.names[0] = c.names[0] || nm; }); const f = D.scan().fields; if (f.name) await D.typeInto(f.name, nm); return askPhone(`תודה ${nm}. `); }
+    if (digits) return reask("רשמתי את הטלפון ✓ ועל איזה שם?");
+  }
+  if (ph === "cname" && false) { const nm = parseName(text); if (nm) { update((c) => { c.names = c.names || []; c.names[0] = c.names[0] || nm; }); const f = D.scan().fields; if (f.name) await D.typeInto(f.name, nm); return askPhone(`תודה ${nm}. `); } }
   if (ph === "confirm") { if (/^(כן|יאללה|סבבה|בטח|תשלח|שלח|לשלוח|אוקיי|מאשר|מאשרת)/.test(text)) return submitOrder(); }
 
   const r = E.parse(text, S.cart, { focus: ph === "build" ? G.focus : null });
@@ -453,7 +490,7 @@ async function commit(text) {
   if (ph === "review" && !r.ops.length && (r.intents.includes("pickup") || r.intents.includes("delivery") || /איסוף|אאסוף|משלוח|תשלחו/.test(text))) {
     const mode = r.intents.includes("delivery") || /משלוח|תשלחו/.test(text) ? "delivery" : "pickup";
     update((c) => (c.mode = mode)); drawOpts();
-    return reask(`${mode === "delivery" ? "משלוח" : "איסוף"} ✓ להגיד "לתשלום", או ללחוץ למטה`);
+    return reask(minProblem() || `${mode === "delivery" ? "משלוח" : "איסוף"} ✓ להגיד "לתשלום", או ללחוץ למטה`);
   }
   // the answer changed the order
   if (r.ops.length || newMains.length) {
@@ -462,7 +499,7 @@ async function commit(text) {
     const fl = focusLine();
     const before = fl ? JSON.stringify(fl.opts) : null;
     setCart(cart, { source: "voice" });
-    if (newMains.length && ["name", "what", "party"].includes(ph)) {
+    if (newMains.length && ["name", "what", "party", "open", "more"].includes(ph)) {
       const said = r.ops.filter((o) => !/סועד/.test(o));
       if (newMains.length === 1) {
         // skip the questions the sentence already answered ("bowl with chicken, no onion")
@@ -482,10 +519,17 @@ async function commit(text) {
         const old = JSON.parse(before);
         let changed = -1;
         steps.forEach((st, i) => { if ([...st.groups, ...(st.extras || [])].some((g) => JSON.stringify(old[g] || []) !== JSON.stringify(line.opts[g] || []))) changed = Math.max(changed, i); });
+        if (steps[G.si]?.key === "tweak" && changed === G.si) { drawOpts(); render(); return reask(`${r.ops.slice(0, 3).join(", ")} ✓ עוד משהו במנה, או ככה טוב?`); }
         if (changed >= G.si) { G.si = changed; return nextStep(); }
         drawOpts(); render(); return reask(`${r.ops.slice(0, 3).join(", ")} ✓`);
       }
+      // something else added mid-dish ("וקולה"): confirm it and stay on the dish
+      if (cart.lines.some((l) => !oldIds.has(l.lid))) { drawOpts(); render(); return reask(`${r.ops.slice(0, 3).join(", ")} ✓ ${G.q?.text || ""}`); }
+      // answered with the choice that was already selected ("עוף" when chicken is the default)
+      const st = line && stepsOf(line)[G.si];
+      if (st && [...st.groups, ...(st.extras || [])].some((g) => OPTIONS[g].items.some((o) => E.norm(text).includes(E.norm(o.name).split(" ")[0])))) return nextStep();
     }
+    if (["open", "more"].includes(ph)) return askMore(`${r.ops.slice(0, 3).join(", ")} ✓ `);
     if (["sides", "drinks", "dessert"].includes(ph)) { drawOpts(); render(); return reask(`${r.ops.slice(0, 3).join(", ")} ✓ עוד משהו?`); }
     if (ph === "review") { drawOpts(); render(); return reask(r.intents.includes("delivery") || r.intents.includes("pickup") ? `${S.cart.mode === "delivery" ? "משלוח" : "איסוף"} ✓ להגיד "לתשלום"?` : `${r.ops.slice(0, 3).join(", ")} ✓`); }
     render(); drawOpts(); return listenSoon();
@@ -504,7 +548,7 @@ async function commit(text) {
   reask(`לא תפסתי 🙂 ${HINT[G.phase] || "אפשר להגיד את זה במילים אחרות"}`);
 }
 // ---------------- the AI brain ----------------
-const STEP_NAME = { party: "כמה סועדים", name: "שם הסועד", what: "מה מזמינים לסועד", build: "בניית המנה", between: "בניית המנה", sides: "תוספות לשולחן", drinks: "שתייה", dessert: "קינוח", deal: "הצעת מבצע", review: "סיכום, איסוף או משלוח", cname: "שם להזמנה", phone: "טלפון", address: "כתובת", confirm: "אישור ושליחה" };
+const STEP_NAME = { open: "שיחה פתוחה – מה הלקוח רוצה (שום דבר לא חובה)", more: "עוד משהו? (הצעה, לא חובה)", party: "כמה סועדים", name: "שם הסועד", what: "מה מזמינים לסועד", build: "בניית המנה", between: "בניית המנה", sides: "תוספות לשולחן", drinks: "שתייה", dessert: "קינוח", deal: "הצעת מבצע", review: "סיכום, איסוף או משלוח", cname: "שם להזמנה", phone: "טלפון", address: "כתובת", confirm: "אישור ושליחה" };
 const flowInfo = () => {
   const l = focusLine();
   return { step: STEP_NAME[G.phase] + (G.phase === "build" && l ? ` – ${stepsOf(l)[G.si]?.key || ""}` : ""), diner: ["name", "what", "build"].includes(G.phase) ? `${G.di + 1}${dinerName(G.di) ? ` (${dinerName(G.di)})` : ""}` : "", dishLine: l ? S.cart.lines.indexOf(l) + 1 : 0, question: G.q?.text || "" };
@@ -536,7 +580,7 @@ async function brainTurn(text) {
           if (main) { const d = inp.diner ? inp.diner - 1 : (["party", "name", "what"].includes(G.phase) ? G.di : (c.lines.filter(isMain).length)); l.diner = d; l.person = c.names?.[d] || null; if (!c.party || c.party < d + 1) c.party = Math.max(c.party || 1, d + 1); }
           c.lines.push(l); lid = l.lid;
         });
-        if (main && !it.newMain && (S.cart.lines.find((l) => l.lid === lid)?.diner === G.di)) it.newMain = lid;
+        if (main && !it.newMain) it.newMain = lid;
         if (!main && V.site) { const card = D.cardFor(item.name); if (card) D.point(D.addButton(card), { tap: true }); }
         return `נוסף בשורה ${S.cart.lines.length}`;
       }
@@ -567,18 +611,19 @@ async function brainTurn(text) {
   routeAfterBrain(r, it, lead);
   return true;
 }
-const HINT = { party: "כמה אתם? למשל: \"אנחנו שלושה\".", name: "על שם מי המנה? פשוט תגידו שם, או \"בלי שמות\".", what: "תגידו מנה, למשל \"טורטיה\" או \"קערה\". אפשר גם \"מה יש לכם?\".", build: "תגידו למשל \"עוף\", \"בלי בצל\", \"חריף\", או \"הלאה\".", sides: "למשל \"טבעות בצל\", או \"לא תודה\".", drinks: "למשל \"שתי קולה\", או \"בלי שתייה\".", dessert: "למשל \"צ'ורוס\", או \"לא תודה\".", deal: "\"כן\" או \"לא\"?", review: "\"איסוף\", \"משלוח\" או \"לתשלום\".", phone: "תגידו את מספר הטלפון.", confirm: "\"כן, לשלוח\" או \"רגע\"." };
+const HINT = { open: "תגידו מה בא לכם, למשל \"טורטיה עוף\" או \"רק בקבוק מים\".", more: "אפשר להוסיף עוד, או להגיד \"זהו\".", party: "כמה אתם? למשל: \"אנחנו שלושה\".", name: "על שם מי המנה? פשוט תגידו שם, או \"בלי שמות\".", what: "תגידו מנה, למשל \"טורטיה\" או \"קערה\". אפשר גם \"מה יש לכם?\".", build: "תגידו למשל \"עוף\", \"בלי בצל\", \"חריף\", או \"הלאה\".", sides: "למשל \"טבעות בצל\", או \"לא תודה\".", drinks: "למשל \"שתי קולה\", או \"בלי שתייה\".", dessert: "למשל \"צ'ורוס\", או \"לא תודה\".", deal: "\"כן\" או \"לא\"?", review: "\"איסוף\", \"משלוח\" או \"לתשלום\".", phone: "תגידו את מספר הטלפון.", confirm: "\"כן, לשלוח\" או \"רגע\"." };
 function afterDishSkipTo() { const used = new Set(mains().map((l) => l.diner)); let i = 0; while (used.has(i)) i++; G.di = i; if (party() < i + 1) update((c) => (c.party = i + 1)); }
 function restart() {
   setCart({ ...E.emptyCart(), names: [] }, { source: "voice" });
   G.di = 0; G.focus = null; G.si = 0; G.skip = null; V.seen.clear(); V.hist = [];
   closeModal(); D.clearGlow();
   if (location.hash && location.hash !== "#") go("");
-  askParty("בכיף, מתחילים מההתחלה. ");
+  askOpen("בכיף, מתחילים מההתחלה. ");
 }
 function goBack() {
   switch (G.phase) {
     case "build": if (G.si > 0) { G.si--; G.skip = null; return askStep("חוזרים שלב. "); } return askWhat("בסדר. ");
+    case "open": case "more": return askOpen("בסדר. ");
     case "what": case "name": return G.di > 0 ? (G.di--, askWhat("חוזרים למנה הקודמת. ")) : askParty();
     case "sides": return afterDishBack();
     case "drinks": return askSides("חוזרים. ");
@@ -591,7 +636,8 @@ function goBack() {
 function afterDishBack() { const l = mains().pop(); if (l) { G.di = l.diner ?? 0; return startDish(l.lid, "נחזור למנה האחרונה. "); } return askWhat(); }
 function routeAfterBrain(r, it, lead) {
   if (it.goto) return ({ sides: askSides, drinks: askDrinks, dessert: askDessert, review: askReview, checkout: () => pay() })[it.goto]?.(lead);
-  if (it.newMain && ["party", "name", "what"].includes(G.phase)) { if (it.dishDone) { G.focus = it.newMain; return finishDish(lead); } return startDishSkipping(it.newMain, lead); }
+  if (it.newMain && ["party", "name", "what", "open", "more"].includes(G.phase)) { if (it.dishDone) { G.focus = it.newMain; return finishDish(lead); } return startDishSkipping(it.newMain, lead); }
+  if (G.phase === "open" && S.cart.lines.length && !it.next) return askMore(lead);
   if (G.phase === "party" && S.cart.party && !it.next) return askName(lead);
   if (G.phase === "name" && S.cart.names?.[G.di] && !it.next) return askWhat(lead);
   if (it.next) return advanceFlow(lead, it.dishDone);
@@ -601,6 +647,8 @@ function routeAfterBrain(r, it, lead) {
 }
 function advanceFlow(lead, dishDone) {
   switch (G.phase) {
+    case "open": return S.cart.lines.length ? askMore(lead) : askOpen(lead);
+    case "more": return askDeal(lead);
     case "party": return S.cart.party ? askName(lead) : askParty(lead);
     case "name": return askWhat(lead);
     case "what": { const l = mains().find((x) => x.diner === G.di); if (l) { if (dishDone) { G.focus = l.lid; return finishDish(lead); } return startDishSkipping(l.lid, lead); } return afterDish(lead); }
@@ -628,7 +676,7 @@ function setView(site) {
   if (!site) { D.clearGlow(); D.hideCursor(); closeModal(); }
   else siteShow();
 }
-const CAT = { what: "main", sides: "side", drinks: "drink", dessert: "dessert" };
+const CAT = { open: "main", what: "main", sides: "side", drinks: "drink", dessert: "dessert" };
 async function siteShow() {
   if (!V.site || !V.open) return;
   const ph = G.phase;
@@ -689,7 +737,7 @@ function partial(text) {
 }
 
 // ---------------- scripted demo ----------------
-const SCRIPT = ["אנחנו ארבעה", "דני", "טורטיה", "אנטריקוט", "כן", "בלי בצל ועם גוואקמולה", "צ'יפוטלה חריף", "מיכל", "קערה עם עוף", "כן", "הלאה", "עדין", "יואב", "אותו דבר לכולם", "טבעות בצל וכדורי פירה", "זהו", "ארבע קולה", "זהו", "צ'ורוס", "לא תודה", "איסוף"];
+const SCRIPT = ["טורטיה", "אנטריקוט", "בלי בצל ועם גוואקמולה", "ככה טוב", "וגם קערה עם עוף", "ככה טוב", "שתי קולה ובקבוק מים", "וטבעות בצל", "זהו", "לא תודה", "איסוף"];
 async function runDemo() {
   V.demo = true; el.demoBar.hidden = false;
   for (const line of SCRIPT) {
@@ -725,9 +773,8 @@ export function open({ demo, listen } = {}) {
   if (demo) { setCart({ ...E.emptyCart(), names: [] }, { source: "voice" }); V.seen.clear(); }
   const c = S.cart;
   G.focus = null; G.di = 0;
-  if (!c.lines.length) askParty("היי, אני פוגי 🌮 ");
-  else if (eaters() < party()) afterDish("ממשיכים מאיפה שעצרנו. ");
-  else askSides("ממשיכים. ");
+  if (!c.lines.length) askOpen("היי, אני פוגי 🌮 ");
+  else askMore("ממשיכים מאיפה שעצרנו. ");
   if (demo) runDemo();
   else if (V.handsFree && !(V.speakOn && Speech.SP.canSpeak)) startListening(true);
 }
@@ -796,7 +843,8 @@ function onClick(e) {
   }
   if (v === "dealYes") return dealYes();
   if (v === "dealNo") return dealNo();
-  if (v === "mode") { update((c) => (c.mode = val)); drawOpts(); return reask(`${val === "delivery" ? "משלוח" : "איסוף"} ✓ אפשר לשלם`); }
+  if (v === "mode") { update((c) => (c.mode = val)); drawOpts(); return reask(minProblem() || `${val === "delivery" ? "משלוח" : "איסוף"} ✓ אפשר לשלם`); }
+  if (v === "done") return askDeal();
   if (v === "more") { G.di = party(); update((c) => { c.party = party() + 1; }); return S.cart.noNames ? askWhat("עוד מנה? ") : askName("עוד מנה? "); }
   if (v === "moreDrinks") return askDrinks();
   if (v === "rm") { update((c) => (c.lines = c.lines.filter((l) => l.lid !== val))); return drawOpts(); }

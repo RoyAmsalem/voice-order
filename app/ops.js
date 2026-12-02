@@ -74,7 +74,7 @@ function renderAdmin(main) {
   let unL = null, unS = null;
   const draw = () => {
     const k = kpis();
-    const tabs = [["overview", "סקירה"], ["learn", "אימון מהשיחות"], ["menu", "תפריט וזמינות"], ["deals", "מבצעים והצעות"], ["install", "התקנה באתר"]];
+    const tabs = [["overview", "סקירה"], ["rules", "כללי העסק"], ["learn", "אימון מהשיחות"], ["menu", "תפריט וזמינות"], ["deals", "מבצעים והצעות"], ["install", "התקנה באתר"]];
     const panes = {
       overview: `<div class="kpis"><div class="kpi"><span>הזמנות (חי)</span><b>${k.n}</b><small>${k.voiceN} מהן קוליות</small></div><div class="kpi"><span>סל ממוצע בהזמנה קולית</span><b>${k.aovV ? money(k.aovV) : "—"}</b><small>${k.aovO ? `מול ${money(k.aovO)} בלי קול` : "עוד אין השוואה"}</small></div><div class="kpi"><span>הצעות שהתקבלו</span><b>${k.upsold}</b><small>תוספות שפוגי הציע ונקנו</small></div><div class="kpi"><span>עמלות שנחסכו</span><b>${money(k.saved)}</b><small>לעומת ${Math.round(RESTAURANT.marketCommission * 100)}% עמלת אפליקציית משלוחים</small></div></div>
         <h3>דוגמה: 30 יום במסעדה בינונית <small class="muted">(נתוני המחשה)</small></h3>
@@ -85,6 +85,9 @@ function renderAdmin(main) {
         <div class="row"><label class="ghost file">📄 העלאת קובץ טקסט<input type="file" id="tr-file" accept=".txt,text/plain" hidden></label><button class="primary" id="learn-go">🧠 ללמוד מהשיחות</button><span class="muted" id="learn-st"></span></div></div>
         <div id="learn-out"></div>
         <div class="panel"><h3>חוקים פעילים (${learnedDocs.filter((d) => d.on !== false).length})</h3>${learnedDocs.length ? `<ul class="rules">${learnedDocs.map((d) => `<li><label><input type="checkbox" data-rule="${d.id}" ${d.on !== false ? "checked" : ""}> ${esc(d.rule)}</label></li>`).join("")}</ul>` : `<p class="muted">עוד אין חוקים. לחצו "ללמוד מהשיחות".</p>`}</div>`,
+      rules: `<div class="panel"><h3>מה פוגי צריך לדעת על העסק</h3><p class="muted">הכללים האלה עוברים לפוגי מיד. הוא מכבד אותם בכל שיחה ומסביר אותם ללקוח בנעימות, למשל "למשלוח יש מינימום של 60 ₪, חסרים 14. להוסיף משהו או לעבור לאיסוף?".</p>
+        <form id="biz" class="biz"><label>מינימום הזמנה למשלוח (₪)<input type="number" id="b-min" min="0" value="${RESTAURANT.minDelivery || 0}"></label><label>דמי משלוח (₪)<input type="number" id="b-fee" min="0" value="${RESTAURANT.deliveryFee}"></label><label>משלוח חינם מעל (₪)<input type="number" id="b-free" min="0" value="${RESTAURANT.freeDeliveryFrom}"></label><label>זמן הכנה לאיסוף (דק')<input type="number" id="b-prep" min="0" value="${RESTAURANT.prepMinutes}"></label><label>זמן משלוח (דק')<input type="number" id="b-del" min="0" value="${RESTAURANT.deliveryMinutes}"></label><label>שעות פתיחה<input id="b-hours" value="${esc(RESTAURANT.hours)}"></label>
+        <label class="wide">עוד דברים שפוגי צריך לדעת (כלל בכל שורה)<textarea id="b-rules" rows="4" placeholder="למשל: אין משלוחים לרמת השרון">${esc((RESTAURANT.rules || []).join("\n"))}</textarea></label><button class="primary" type="submit">שמירה ✓</button></form></div>`,
       menu: `<div class="panel"><h3>זמינות מנות</h3><p class="muted">מסמנים "אזל" – והמנה נעלמת מהאתר ומההזמנה הקולית מיד.</p><div class="avail">${ITEMS.map((it) => { const so = stateDocs.find((d) => d.id === it.id)?.soldOut; return `<label class="av ${so ? "off" : ""}"><span>${dishSVG({ itemId: it.id, lid: "av" + it.id, opts: it.defaults || {} }, { size: 44 })}</span><b>${esc(it.name)}</b><input type="checkbox" data-av="${it.id}" ${so ? "" : "checked"}><i>${so ? "אזל" : "זמין"}</i></label>`; }).join("")}</div></div>`,
       deals: `<div class="panel"><h3>מבצעים שפוגי מחשב אוטומטית</h3><ul class="rules">${DEALS.map((d) => `<li><b>${esc(d.name)}</b> – ${esc(d.desc)} · ${money(d.price)}</li>`).join("")}</ul><h3>מה פוגי מציע ומתי</h3><ul class="rules"><li>✔ השלמה למבצע: מציע פריט שמוזיל את ההזמנה בזכות מבצע</li><li>✔ נאצ'וס גראנדה לשולחן מ-3 סועדים</li><li>✔ שתייה אחרי העיקריות, קינוח בסוף</li><li>✔ לכל היותר הצעה אחת בכל שלב (לא מטרד)</li></ul></div>`,
       install: `<div class="panel"><h3>להוסיף לאתר שלכם</h3><div class="code" dir="ltr"><code id="emb">&lt;script src="https://sayorder.example/widget.js" data-r="${RESTAURANT.id}" defer&gt;&lt;/script&gt;</code><button class="primary" id="copy-emb">העתקה</button></div><p>הכפתור "🎙️ הזמינו בקול" מופיע באתר, והתפריט נמשך אוטומטית. אין אתר? <b>דף הזמנה מאורח</b>: <span dir="ltr">sayorder.example/${RESTAURANT.id}</span> – לאינסטגרם, לגוגל ול-QR על השולחן.</p></div>`,
@@ -96,6 +99,14 @@ function renderAdmin(main) {
     $("#copy-emb")?.addEventListener("click", () => navigator.clipboard?.writeText($("#emb").textContent).then(() => toast("הועתק"), () => toast("סמנו והעתיקו ידנית")));
     $("#tr-file")?.addEventListener("change", async (e) => { const f = e.target.files?.[0]; if (f) $("#tr").value = await f.text(); });
     $("#learn-go")?.addEventListener("click", learnNow);
+    $("#biz")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const n = (id) => Math.max(0, Number($(id).value) || 0);
+      const doc = { minDelivery: n("#b-min"), deliveryFee: n("#b-fee"), freeDeliveryFrom: n("#b-free"), prepMinutes: n("#b-prep") || 20, deliveryMinutes: n("#b-del") || 40, hours: $("#b-hours").value.trim(), rules: $("#b-rules").value.split("\n").map((x) => x.trim()).filter(Boolean), t: Date.now() };
+      Object.assign(RESTAURANT, doc);
+      const ok = await Live.put("settings", "business", doc);
+      toast(ok ? "נשמר. פוגי כבר יודע ✓" : "השמירה נכשלה, נסו שוב");
+    });
   };
   async function learnNow() {
     const txt = $("#tr").value.trim();

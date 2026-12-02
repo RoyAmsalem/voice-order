@@ -954,6 +954,7 @@ body.agent-orb #voice .call { padding-bottom: calc(36px + env(safe-area-inset-bo
 body.agent-orb #voice .opts { padding-top: 10px; }
 body.agent-orb #voice .opts:empty { display: none !important; }
 body.agent-orb #voice .orb .orb-face { position: relative; bottom: auto; left: auto; transform: none; }
+.biz { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; align-items: end; } .biz label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 14px; } .biz input, .biz textarea { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; color: var(--ink); font: inherit; } .biz .wide { grid-column: 1 / -1; }
 
 .ph-b-black-beans{background-image:url(data:image/webp;base64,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)}
 .ph-b-red-beans{background-image:url(data:image/webp;base64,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)}
@@ -1051,6 +1052,8 @@ const RESTAURANT = {
   hours: "א'-ה' 11:30–23:00 · ו' 11:30–15:00 · מוצ\"ש 19:30–23:30",
   kosher: "כשר בשרי בהשגחת הרבנות",
   deliveryFee: 15,
+  minDelivery: 60, // minimum order for delivery (the business sets it in its dashboard)
+  rules: ["אין משלוחים לרמת השרון", "בשישי סוגרים ב-15:00, הזמנה אחרונה ב-14:30"], // things Fogi must know
   freeDeliveryFrom: 150,
   prepMinutes: 20,
   deliveryMinutes: 40,
@@ -2203,6 +2206,8 @@ function systemPrompt(learned = []) {
 - להבין כל ניסוח, סלנג, שגיאות של זיהוי דיבור (למשל "ביסר"=בשר, "תורתיה"=טורטיה, "קסדיה"=קסדייה). אם משהו באמת לא ברור – לנחש את הסביר ולשאול שאלה קצרה אחת. אף פעם לא לענות רק "לא הבנתי".
 - מותר לדבר חופשי: להמליץ, להסביר מנה, לענות על אלרגיות, כשרות, זמנים, אפילו סמול טוק – ואז להחזיר בעדינות להזמנה.
 - כל שינוי בהזמנה רק דרך הכלים. לא להגיד שעשית משהו בלי לקרוא לכלי.
+- שום דבר לא חובה. הלקוח מזמין מה שהוא רוצה ובאיזה סדר שהוא רוצה – גם רק בקבוק שתייה. השאלות של האפליקציה הן רק הצעה; אם הלקוח עונה על משהו אחר, פשוט לבצע את מה שביקש. לא ללחוץ, לא לשאול על כמה סועדים או שמות אלא אם הלקוח מעלה את זה.
+- כללי העסק (חובה לכבד, ולהסביר בנעימות): ${RESTAURANT.minDelivery ? `מינימום הזמנה למשלוח ₪${RESTAURANT.minDelivery}; ` : ""}דמי משלוח ₪${RESTAURANT.deliveryFee}, חינם מעל ₪${RESTAURANT.freeDeliveryFrom}; שעות: ${RESTAURANT.hours}${(RESTAURANT.rules || []).length ? `; ${RESTAURANT.rules.join("; ")}` : ""}.
 - כשהלקוח ענה על השאלה הנוכחית (או אמר "כן", "זהו", "לא צריך") – לקרוא ל-next_question, ולא לשאול בעצמך את השאלה הבאה: האפליקציה שואלת אותה. במקרה כזה התשובה שלך היא רק אישור קצר ("מעולה", "רשמתי"), או ריקה.
 - אם הלקוח אמר כמה דברים בבת אחת ("טורטיה עם אנטריקוט בלי בצל חריף") – לבצע הכל, ואם המנה גמורה לקרוא ל-next_question עם dish_done=true.
 - אם לא קראת ל-next_question (למשל ענית על שאלה צדדית) – לסיים את התשובה בשאלה הנוכחית שמופיעה במצב, בניסוח טבעי.
@@ -2437,8 +2442,9 @@ async function placeOrder(e) {
   e.preventDefault();
   const name = $("#co-name").value.trim(), phone = $("#co-phone").value.trim();
   if (!name || !phone || ($("#co-addr") && !$("#co-addr").value.trim())) { toast("נא למלא שם, טלפון" + ($("#co-addr") ? " וכתובת" : "")); return; }
-  ls("name", name); ls("phone", phone);
   const p = E.priceCart(S.cart);
+  if (S.cart.mode === "delivery" && RESTAURANT.minDelivery && p.total - (p.delivery || 0) < RESTAURANT.minDelivery) { toast(`מינימום הזמנה למשלוח ₪${RESTAURANT.minDelivery}`); return; }
+  ls("name", name); ls("phone", phone);
   const id = Live.newId("o");
   const num = String(100 + Math.floor(Math.random() * 900));
   const order = {
@@ -2508,6 +2514,7 @@ function boot() {
   sw.setAttribute("aria-label", "מסכי הדמו");
   sw.innerHTML = `<a href="#" data-mode="site">🌮 אתר</a><a href="#kitchen" data-mode="kitchen">👨‍🍳 מטבח<span class="cnt" id="kitchen-n" hidden></span></a><a href="#admin" data-mode="admin">📊 מסעדה</a><a href="#console" data-mode="console">🧭 פלטפורמה</a>`;
   document.body.appendChild(sw);
+  Live.watchDoc("settings/business", (d) => { if (d) { const { t: _t, ...rest } = d; Object.assign(RESTAURANT, rest); } });
   Live.watch("menu_state", (docs) => { S.soldOut = new Set(docs.filter((d) => d.soldOut).map((d) => d.id)); if (!document.body.classList.contains("app-mode") && !location.hash.startsWith("#checkout") && !location.hash.startsWith("#done")) { const y = scrollY; $("#main").innerHTML = viewHome(); scrollTo(0, y); } }, null, { order: "t" });
   route();
   renderCartBadge();
@@ -2688,11 +2695,10 @@ const DRINKS = ["cola", "cola-zero", "sprite", "water", "lemonade", "oj", "icete
 const DESSERTS = ["churros", "tres"];
 
 // A dish is at most 4 short questions. Dough and XL ride along with the meat.
+// Nothing is mandatory: a dish has at most two short questions, and "ככה טוב" finishes it.
 const STEPS = [
-  { key: "protein", groups: ["protein"], extras: ["dough", "size"], q: (n, it) => `${n ? n + ", " : ""}איזה בשר ב${it.name}?` },
-  { key: "base", groups: ["rice", "beans"], q: () => "אורז ושעועית בפנים?" },
-  { key: "toppings", groups: ["toppings", "premium"], q: () => "ותוספות? סימנתי את הקלאסיות. מה להוריד או להוסיף?" },
-  { key: "sauce", groups: ["sauces", "spice"], q: () => "איזה רוטב, וכמה חריף?" },
+  { key: "protein", groups: ["protein"], extras: ["dough", "size"], q: (n, it) => `${n ? n + ", " : ""}איזה בשר ב${it.name}? הכי מוזמן זה עוף.` },
+  { key: "tweak", groups: ["rice", "beans", "toppings", "premium", "sauces", "spice"], q: () => "רוצים לשנות משהו בפנים, ברוטב או בחריפות, או ככה טוב?" },
 ];
 const stepsOf = (line) => { const it = itemById(line.itemId); return STEPS.filter((s) => s.groups.some((g) => it.groups?.includes(g))); };
 const GROUP_LABEL = { protein: "בשר", dough: "טורטיה", size: "גודל", rice: "אורז", beans: "שעועית", toppings: "ירקות", premium: "תוספות מיוחדות", sauces: "רוטב (2 בלי תוספת)", spice: "חריפות" };
@@ -2771,7 +2777,7 @@ function render() {
   el.next.textContent = nextLabel();
   el.next.classList.toggle("pay", G.phase === "review");
 }
-const nextLabel = () => ({ party: "רק אני ←", name: "בלי שמות ←", what: "דלג ←", build: G.si >= (focusLine() ? stepsOf(focusLine()).length - 1 : 0) ? "המנה מוכנה ✓" : "כן, הלאה ←", sides: "הלאה ←", drinks: "הלאה ←", dessert: "הלאה ←", deal: "לא תודה ←", review: "לתשלום ✓" })[G.phase] || "הלאה ←";
+const nextLabel = () => ({ open: "הלאה ←", more: "זהו, לסיכום ←", party: "רק אני ←", name: "בלי שמות ←", what: "דלג ←", build: G.si >= (focusLine() ? stepsOf(focusLine()).length - 1 : 0) ? "המנה מוכנה ✓" : "כן, הלאה ←", sides: "הלאה ←", drinks: "הלאה ←", dessert: "הלאה ←", deal: "לא תודה ←", review: "לתשלום ✓" })[G.phase] || "הלאה ←";
 
 // ---------------- Fogi speaks ----------------
 function ask(text, optsFn, { say } = {}) {
@@ -2918,13 +2924,37 @@ function finishDish(lead = "") {
   if (V.site && line && builderLid() === line.lid) { syncDraft(); D.point($("#modal [data-act=b-save]"), { click: true }).then(() => afterDish(msg)); return; }
   setTimeout(() => afterDish(msg), 450);
 }
-function afterDish(lead = "") {
+function afterDish(lead = "") { return askMore(lead); }
+function afterDishOld(lead = "") {
   const n = party();
   const used = new Set(mains().map((l) => l.diner));
   let nxt = -1;
   for (let i = 0; i < n; i++) if (!used.has(i)) { nxt = i; break; }
   if (nxt >= 0 && eaters() < n) { G.di = nxt; return S.cart.names?.[nxt] || S.cart.noNames ? askWhat(lead) : askName(lead); }
   askSides(lead);
+}
+// The open conversation: the customer orders whatever they like, in any order.
+function askOpen(lead = "") {
+  G.phase = "open"; G.focus = null;
+  ask(`${lead}מה בא לכם להזמין?`, () => `${itemCircles(MAINS)}<div class="ocs" style="margin-top:10px">${["cola", "water", "lemonade", "fries", "onion-rings"].filter((id) => !S.soldOut.has(id)).map((id) => { const it = itemById(id); return `<div class="oc-w">${circle({ key: P.itemKey(id), label: it.name, sub: money(it.price), v: "inc", val: id })}</div>`; }).join("")}</div>`, { say: `${lead}מה בא לכם להזמין? אפשר להגיד הכל, אפילו רק משהו לשתות.` });
+}
+function suggestion() {
+  const c = E.counts(S.cart);
+  if (!c.drink && (c.main || c.kids)) return "אולי משהו לשתות?";
+  if (!c.side && c.main + c.kids >= 2) return "משהו בצד לשולחן?";
+  return "";
+}
+function askMore(lead = "") {
+  G.phase = "more"; G.focus = null;
+  const sug = suggestion();
+  ask(`${lead}עוד משהו?${sug ? " " + sug : ""}`, () => itemCircles(!E.counts(S.cart).drink ? [...DRINKS, ...SIDES] : [...SIDES, ...DRINKS, ...DESSERTS], { counter: true }) + chips([["זהו, לסיכום ←", "done"]]));
+}
+// Business rules the restaurant taught Fogi (e.g. minimum order for delivery).
+function minProblem() {
+  if (S.cart.mode !== "delivery" || !RESTAURANT.minDelivery) return "";
+  const p = E.priceCart(S.cart);
+  const sub = p.total - (p.delivery || 0);
+  return sub < RESTAURANT.minDelivery ? `למשלוח יש אצלנו מינימום של ${RESTAURANT.minDelivery} ₪, וכרגע יש ${sub}. חסרים ${RESTAURANT.minDelivery - sub} ₪. רוצים להוסיף משהו, או לעבור לאיסוף?` : "";
 }
 function askSides(lead = "") {
   G.phase = "sides"; G.focus = null;
@@ -2961,6 +2991,8 @@ function askReview(lead = "") {
 }
 function next() {
   switch (G.phase) {
+    case "open": return S.cart.lines.length ? askDeal() : reask("מה בא לכם? אפשר גם רק שתייה.");
+    case "more": return askDeal();
     case "party": return setParty(1);
     case "name": return noNames();
     case "what": return afterDishSkip();
@@ -2970,7 +3002,7 @@ function next() {
     case "dessert": return askDeal();
     case "deal": return askReview();
     case "review": return pay();
-    case "cname": return askPhone();
+    case "cname": return reask("על איזה שם לרשום את ההזמנה? מספיק שם פרטי.");
     case "phone": return askConfirm();
     case "confirm": return submitOrder();
   }
@@ -2985,7 +3017,9 @@ function setParty(n) {
 function noNames() { update((c) => { c.noNames = true; }); askWhat(); }
 // Checkout: Fogi fills the restaurant's own form, asks what's missing, and sends.
 async function pay() {
-  if (!S.cart.lines.length) return askWhat();
+  if (!S.cart.lines.length) return askOpen("ההזמנה עוד ריקה. ");
+  const mp = minProblem();
+  if (mp) { G.phase = "more"; return reask(mp); }
   if (!V.site) setView(true);
   closeModal();
   const cartBtn = $(".cart-btn");
@@ -3025,6 +3059,8 @@ function askAddress(lead = "") {
 }
 async function setAddress(a) { const f = D.scan().fields; if (f.address) await D.typeInto(f.address, a); update((c) => (c.contact = { ...(c.contact || {}), address: a })); askConfirm("מעולה. "); }
 function askConfirm(lead = "") {
+  const nf = D.scan().fields.name;
+  if (nf && !nf.value.trim()) return askCheckoutName(lead);
   G.phase = "confirm";
   const p = E.priceCart(S.cart);
   const when = S.cart.mode === "delivery" ? `משלוח בעוד כ-${RESTAURANT.deliveryMinutes} דקות` : `איסוף בעוד כ-${RESTAURANT.prepMinutes} דקות`;
@@ -3083,7 +3119,15 @@ async function commit(text) {
   if (ph === "name" && YES.test(text)) return askWhat();
   if (ph === "phone" && (/\d{3}/.test(text.replace(/[\s-]/g, "")) || /אפס|חמש/.test(text))) return setPhone(text);
   if (ph === "address" && text.length > 4 && !YES.test(text)) return setAddress(text);
-  if (ph === "cname" && text.split(/\s+/).length <= 3) { const nm = parseName(text); if (nm) { update((c) => { c.names = c.names || []; c.names[0] = c.names[0] || nm; }); const f = D.scan().fields; if (f.name) await D.typeInto(f.name, nm); return askPhone(`תודה ${nm}. `); } }
+  if (ph === "cname") {
+    const digits = text.replace(/[\s-]/g, "").match(/\d{9,12}/)?.[0];
+    const rest = text.replace(/[\d\s-]{7,}/g, " ").replace(/טלפון|מספר|הטלפון|שלי|על שם|השם/g, " ").trim();
+    if (digits) { update((c) => (c.contact = { ...(c.contact || {}), phone: digits })); const f = D.scan().fields; if (f.phone) await D.typeInto(f.phone, digits.replace(/^(\d{3})(\d+)/, "$1-$2")); }
+    const nm = rest && !YES.test(rest) ? parseName(rest) : "";
+    if (nm) { update((c) => { c.names = c.names || []; c.names[0] = c.names[0] || nm; }); const f = D.scan().fields; if (f.name) await D.typeInto(f.name, nm); return askPhone(`תודה ${nm}. `); }
+    if (digits) return reask("רשמתי את הטלפון ✓ ועל איזה שם?");
+  }
+  if (ph === "cname" && false) { const nm = parseName(text); if (nm) { update((c) => { c.names = c.names || []; c.names[0] = c.names[0] || nm; }); const f = D.scan().fields; if (f.name) await D.typeInto(f.name, nm); return askPhone(`תודה ${nm}. `); } }
   if (ph === "confirm") { if (/^(כן|יאללה|סבבה|בטח|תשלח|שלח|לשלוח|אוקיי|מאשר|מאשרת)/.test(text)) return submitOrder(); }
 
   const r = E.parse(text, S.cart, { focus: ph === "build" ? G.focus : null });
@@ -3107,7 +3151,7 @@ async function commit(text) {
   if (ph === "review" && !r.ops.length && (r.intents.includes("pickup") || r.intents.includes("delivery") || /איסוף|אאסוף|משלוח|תשלחו/.test(text))) {
     const mode = r.intents.includes("delivery") || /משלוח|תשלחו/.test(text) ? "delivery" : "pickup";
     update((c) => (c.mode = mode)); drawOpts();
-    return reask(`${mode === "delivery" ? "משלוח" : "איסוף"} ✓ להגיד "לתשלום", או ללחוץ למטה`);
+    return reask(minProblem() || `${mode === "delivery" ? "משלוח" : "איסוף"} ✓ להגיד "לתשלום", או ללחוץ למטה`);
   }
   // the answer changed the order
   if (r.ops.length || newMains.length) {
@@ -3116,7 +3160,7 @@ async function commit(text) {
     const fl = focusLine();
     const before = fl ? JSON.stringify(fl.opts) : null;
     setCart(cart, { source: "voice" });
-    if (newMains.length && ["name", "what", "party"].includes(ph)) {
+    if (newMains.length && ["name", "what", "party", "open", "more"].includes(ph)) {
       const said = r.ops.filter((o) => !/סועד/.test(o));
       if (newMains.length === 1) {
         // skip the questions the sentence already answered ("bowl with chicken, no onion")
@@ -3136,10 +3180,17 @@ async function commit(text) {
         const old = JSON.parse(before);
         let changed = -1;
         steps.forEach((st, i) => { if ([...st.groups, ...(st.extras || [])].some((g) => JSON.stringify(old[g] || []) !== JSON.stringify(line.opts[g] || []))) changed = Math.max(changed, i); });
+        if (steps[G.si]?.key === "tweak" && changed === G.si) { drawOpts(); render(); return reask(`${r.ops.slice(0, 3).join(", ")} ✓ עוד משהו במנה, או ככה טוב?`); }
         if (changed >= G.si) { G.si = changed; return nextStep(); }
         drawOpts(); render(); return reask(`${r.ops.slice(0, 3).join(", ")} ✓`);
       }
+      // something else added mid-dish ("וקולה"): confirm it and stay on the dish
+      if (cart.lines.some((l) => !oldIds.has(l.lid))) { drawOpts(); render(); return reask(`${r.ops.slice(0, 3).join(", ")} ✓ ${G.q?.text || ""}`); }
+      // answered with the choice that was already selected ("עוף" when chicken is the default)
+      const st = line && stepsOf(line)[G.si];
+      if (st && [...st.groups, ...(st.extras || [])].some((g) => OPTIONS[g].items.some((o) => E.norm(text).includes(E.norm(o.name).split(" ")[0])))) return nextStep();
     }
+    if (["open", "more"].includes(ph)) return askMore(`${r.ops.slice(0, 3).join(", ")} ✓ `);
     if (["sides", "drinks", "dessert"].includes(ph)) { drawOpts(); render(); return reask(`${r.ops.slice(0, 3).join(", ")} ✓ עוד משהו?`); }
     if (ph === "review") { drawOpts(); render(); return reask(r.intents.includes("delivery") || r.intents.includes("pickup") ? `${S.cart.mode === "delivery" ? "משלוח" : "איסוף"} ✓ להגיד "לתשלום"?` : `${r.ops.slice(0, 3).join(", ")} ✓`); }
     render(); drawOpts(); return listenSoon();
@@ -3158,7 +3209,7 @@ async function commit(text) {
   reask(`לא תפסתי 🙂 ${HINT[G.phase] || "אפשר להגיד את זה במילים אחרות"}`);
 }
 // ---------------- the AI brain ----------------
-const STEP_NAME = { party: "כמה סועדים", name: "שם הסועד", what: "מה מזמינים לסועד", build: "בניית המנה", between: "בניית המנה", sides: "תוספות לשולחן", drinks: "שתייה", dessert: "קינוח", deal: "הצעת מבצע", review: "סיכום, איסוף או משלוח", cname: "שם להזמנה", phone: "טלפון", address: "כתובת", confirm: "אישור ושליחה" };
+const STEP_NAME = { open: "שיחה פתוחה – מה הלקוח רוצה (שום דבר לא חובה)", more: "עוד משהו? (הצעה, לא חובה)", party: "כמה סועדים", name: "שם הסועד", what: "מה מזמינים לסועד", build: "בניית המנה", between: "בניית המנה", sides: "תוספות לשולחן", drinks: "שתייה", dessert: "קינוח", deal: "הצעת מבצע", review: "סיכום, איסוף או משלוח", cname: "שם להזמנה", phone: "טלפון", address: "כתובת", confirm: "אישור ושליחה" };
 const flowInfo = () => {
   const l = focusLine();
   return { step: STEP_NAME[G.phase] + (G.phase === "build" && l ? ` – ${stepsOf(l)[G.si]?.key || ""}` : ""), diner: ["name", "what", "build"].includes(G.phase) ? `${G.di + 1}${dinerName(G.di) ? ` (${dinerName(G.di)})` : ""}` : "", dishLine: l ? S.cart.lines.indexOf(l) + 1 : 0, question: G.q?.text || "" };
@@ -3190,7 +3241,7 @@ async function brainTurn(text) {
           if (main) { const d = inp.diner ? inp.diner - 1 : (["party", "name", "what"].includes(G.phase) ? G.di : (c.lines.filter(isMain).length)); l.diner = d; l.person = c.names?.[d] || null; if (!c.party || c.party < d + 1) c.party = Math.max(c.party || 1, d + 1); }
           c.lines.push(l); lid = l.lid;
         });
-        if (main && !it.newMain && (S.cart.lines.find((l) => l.lid === lid)?.diner === G.di)) it.newMain = lid;
+        if (main && !it.newMain) it.newMain = lid;
         if (!main && V.site) { const card = D.cardFor(item.name); if (card) D.point(D.addButton(card), { tap: true }); }
         return `נוסף בשורה ${S.cart.lines.length}`;
       }
@@ -3221,18 +3272,19 @@ async function brainTurn(text) {
   routeAfterBrain(r, it, lead);
   return true;
 }
-const HINT = { party: "כמה אתם? למשל: \"אנחנו שלושה\".", name: "על שם מי המנה? פשוט תגידו שם, או \"בלי שמות\".", what: "תגידו מנה, למשל \"טורטיה\" או \"קערה\". אפשר גם \"מה יש לכם?\".", build: "תגידו למשל \"עוף\", \"בלי בצל\", \"חריף\", או \"הלאה\".", sides: "למשל \"טבעות בצל\", או \"לא תודה\".", drinks: "למשל \"שתי קולה\", או \"בלי שתייה\".", dessert: "למשל \"צ'ורוס\", או \"לא תודה\".", deal: "\"כן\" או \"לא\"?", review: "\"איסוף\", \"משלוח\" או \"לתשלום\".", phone: "תגידו את מספר הטלפון.", confirm: "\"כן, לשלוח\" או \"רגע\"." };
+const HINT = { open: "תגידו מה בא לכם, למשל \"טורטיה עוף\" או \"רק בקבוק מים\".", more: "אפשר להוסיף עוד, או להגיד \"זהו\".", party: "כמה אתם? למשל: \"אנחנו שלושה\".", name: "על שם מי המנה? פשוט תגידו שם, או \"בלי שמות\".", what: "תגידו מנה, למשל \"טורטיה\" או \"קערה\". אפשר גם \"מה יש לכם?\".", build: "תגידו למשל \"עוף\", \"בלי בצל\", \"חריף\", או \"הלאה\".", sides: "למשל \"טבעות בצל\", או \"לא תודה\".", drinks: "למשל \"שתי קולה\", או \"בלי שתייה\".", dessert: "למשל \"צ'ורוס\", או \"לא תודה\".", deal: "\"כן\" או \"לא\"?", review: "\"איסוף\", \"משלוח\" או \"לתשלום\".", phone: "תגידו את מספר הטלפון.", confirm: "\"כן, לשלוח\" או \"רגע\"." };
 function afterDishSkipTo() { const used = new Set(mains().map((l) => l.diner)); let i = 0; while (used.has(i)) i++; G.di = i; if (party() < i + 1) update((c) => (c.party = i + 1)); }
 function restart() {
   setCart({ ...E.emptyCart(), names: [] }, { source: "voice" });
   G.di = 0; G.focus = null; G.si = 0; G.skip = null; V.seen.clear(); V.hist = [];
   closeModal(); D.clearGlow();
   if (location.hash && location.hash !== "#") go("");
-  askParty("בכיף, מתחילים מההתחלה. ");
+  askOpen("בכיף, מתחילים מההתחלה. ");
 }
 function goBack() {
   switch (G.phase) {
     case "build": if (G.si > 0) { G.si--; G.skip = null; return askStep("חוזרים שלב. "); } return askWhat("בסדר. ");
+    case "open": case "more": return askOpen("בסדר. ");
     case "what": case "name": return G.di > 0 ? (G.di--, askWhat("חוזרים למנה הקודמת. ")) : askParty();
     case "sides": return afterDishBack();
     case "drinks": return askSides("חוזרים. ");
@@ -3245,7 +3297,8 @@ function goBack() {
 function afterDishBack() { const l = mains().pop(); if (l) { G.di = l.diner ?? 0; return startDish(l.lid, "נחזור למנה האחרונה. "); } return askWhat(); }
 function routeAfterBrain(r, it, lead) {
   if (it.goto) return ({ sides: askSides, drinks: askDrinks, dessert: askDessert, review: askReview, checkout: () => pay() })[it.goto]?.(lead);
-  if (it.newMain && ["party", "name", "what"].includes(G.phase)) { if (it.dishDone) { G.focus = it.newMain; return finishDish(lead); } return startDishSkipping(it.newMain, lead); }
+  if (it.newMain && ["party", "name", "what", "open", "more"].includes(G.phase)) { if (it.dishDone) { G.focus = it.newMain; return finishDish(lead); } return startDishSkipping(it.newMain, lead); }
+  if (G.phase === "open" && S.cart.lines.length && !it.next) return askMore(lead);
   if (G.phase === "party" && S.cart.party && !it.next) return askName(lead);
   if (G.phase === "name" && S.cart.names?.[G.di] && !it.next) return askWhat(lead);
   if (it.next) return advanceFlow(lead, it.dishDone);
@@ -3255,6 +3308,8 @@ function routeAfterBrain(r, it, lead) {
 }
 function advanceFlow(lead, dishDone) {
   switch (G.phase) {
+    case "open": return S.cart.lines.length ? askMore(lead) : askOpen(lead);
+    case "more": return askDeal(lead);
     case "party": return S.cart.party ? askName(lead) : askParty(lead);
     case "name": return askWhat(lead);
     case "what": { const l = mains().find((x) => x.diner === G.di); if (l) { if (dishDone) { G.focus = l.lid; return finishDish(lead); } return startDishSkipping(l.lid, lead); } return afterDish(lead); }
@@ -3282,7 +3337,7 @@ function setView(site) {
   if (!site) { D.clearGlow(); D.hideCursor(); closeModal(); }
   else siteShow();
 }
-const CAT = { what: "main", sides: "side", drinks: "drink", dessert: "dessert" };
+const CAT = { open: "main", what: "main", sides: "side", drinks: "drink", dessert: "dessert" };
 async function siteShow() {
   if (!V.site || !V.open) return;
   const ph = G.phase;
@@ -3343,7 +3398,7 @@ function partial(text) {
 }
 
 // ---------------- scripted demo ----------------
-const SCRIPT = ["אנחנו ארבעה", "דני", "טורטיה", "אנטריקוט", "כן", "בלי בצל ועם גוואקמולה", "צ'יפוטלה חריף", "מיכל", "קערה עם עוף", "כן", "הלאה", "עדין", "יואב", "אותו דבר לכולם", "טבעות בצל וכדורי פירה", "זהו", "ארבע קולה", "זהו", "צ'ורוס", "לא תודה", "איסוף"];
+const SCRIPT = ["טורטיה", "אנטריקוט", "בלי בצל ועם גוואקמולה", "ככה טוב", "וגם קערה עם עוף", "ככה טוב", "שתי קולה ובקבוק מים", "וטבעות בצל", "זהו", "לא תודה", "איסוף"];
 async function runDemo() {
   V.demo = true; el.demoBar.hidden = false;
   for (const line of SCRIPT) {
@@ -3379,9 +3434,8 @@ function open({ demo, listen } = {}) {
   if (demo) { setCart({ ...E.emptyCart(), names: [] }, { source: "voice" }); V.seen.clear(); }
   const c = S.cart;
   G.focus = null; G.di = 0;
-  if (!c.lines.length) askParty("היי, אני פוגי 🌮 ");
-  else if (eaters() < party()) afterDish("ממשיכים מאיפה שעצרנו. ");
-  else askSides("ממשיכים. ");
+  if (!c.lines.length) askOpen("היי, אני פוגי 🌮 ");
+  else askMore("ממשיכים מאיפה שעצרנו. ");
   if (demo) runDemo();
   else if (V.handsFree && !(V.speakOn && Speech.SP.canSpeak)) startListening(true);
 }
@@ -3450,7 +3504,8 @@ function onClick(e) {
   }
   if (v === "dealYes") return dealYes();
   if (v === "dealNo") return dealNo();
-  if (v === "mode") { update((c) => (c.mode = val)); drawOpts(); return reask(`${val === "delivery" ? "משלוח" : "איסוף"} ✓ אפשר לשלם`); }
+  if (v === "mode") { update((c) => (c.mode = val)); drawOpts(); return reask(minProblem() || `${val === "delivery" ? "משלוח" : "איסוף"} ✓ אפשר לשלם`); }
+  if (v === "done") return askDeal();
   if (v === "more") { G.di = party(); update((c) => { c.party = party() + 1; }); return S.cart.noNames ? askWhat("עוד מנה? ") : askName("עוד מנה? "); }
   if (v === "moreDrinks") return askDrinks();
   if (v === "rm") { update((c) => (c.lines = c.lines.filter((l) => l.lid !== val))); return drawOpts(); }
@@ -3619,7 +3674,7 @@ function renderAdmin(main) {
   let unL = null, unS = null;
   const draw = () => {
     const k = kpis();
-    const tabs = [["overview", "סקירה"], ["learn", "אימון מהשיחות"], ["menu", "תפריט וזמינות"], ["deals", "מבצעים והצעות"], ["install", "התקנה באתר"]];
+    const tabs = [["overview", "סקירה"], ["rules", "כללי העסק"], ["learn", "אימון מהשיחות"], ["menu", "תפריט וזמינות"], ["deals", "מבצעים והצעות"], ["install", "התקנה באתר"]];
     const panes = {
       overview: `<div class="kpis"><div class="kpi"><span>הזמנות (חי)</span><b>${k.n}</b><small>${k.voiceN} מהן קוליות</small></div><div class="kpi"><span>סל ממוצע בהזמנה קולית</span><b>${k.aovV ? money(k.aovV) : "—"}</b><small>${k.aovO ? `מול ${money(k.aovO)} בלי קול` : "עוד אין השוואה"}</small></div><div class="kpi"><span>הצעות שהתקבלו</span><b>${k.upsold}</b><small>תוספות שפוגי הציע ונקנו</small></div><div class="kpi"><span>עמלות שנחסכו</span><b>${money(k.saved)}</b><small>לעומת ${Math.round(RESTAURANT.marketCommission * 100)}% עמלת אפליקציית משלוחים</small></div></div>
         <h3>דוגמה: 30 יום במסעדה בינונית <small class="muted">(נתוני המחשה)</small></h3>
@@ -3630,6 +3685,9 @@ function renderAdmin(main) {
         <div class="row"><label class="ghost file">📄 העלאת קובץ טקסט<input type="file" id="tr-file" accept=".txt,text/plain" hidden></label><button class="primary" id="learn-go">🧠 ללמוד מהשיחות</button><span class="muted" id="learn-st"></span></div></div>
         <div id="learn-out"></div>
         <div class="panel"><h3>חוקים פעילים (${learnedDocs.filter((d) => d.on !== false).length})</h3>${learnedDocs.length ? `<ul class="rules">${learnedDocs.map((d) => `<li><label><input type="checkbox" data-rule="${d.id}" ${d.on !== false ? "checked" : ""}> ${esc(d.rule)}</label></li>`).join("")}</ul>` : `<p class="muted">עוד אין חוקים. לחצו "ללמוד מהשיחות".</p>`}</div>`,
+      rules: `<div class="panel"><h3>מה פוגי צריך לדעת על העסק</h3><p class="muted">הכללים האלה עוברים לפוגי מיד. הוא מכבד אותם בכל שיחה ומסביר אותם ללקוח בנעימות, למשל "למשלוח יש מינימום של 60 ₪, חסרים 14. להוסיף משהו או לעבור לאיסוף?".</p>
+        <form id="biz" class="biz"><label>מינימום הזמנה למשלוח (₪)<input type="number" id="b-min" min="0" value="${RESTAURANT.minDelivery || 0}"></label><label>דמי משלוח (₪)<input type="number" id="b-fee" min="0" value="${RESTAURANT.deliveryFee}"></label><label>משלוח חינם מעל (₪)<input type="number" id="b-free" min="0" value="${RESTAURANT.freeDeliveryFrom}"></label><label>זמן הכנה לאיסוף (דק')<input type="number" id="b-prep" min="0" value="${RESTAURANT.prepMinutes}"></label><label>זמן משלוח (דק')<input type="number" id="b-del" min="0" value="${RESTAURANT.deliveryMinutes}"></label><label>שעות פתיחה<input id="b-hours" value="${esc(RESTAURANT.hours)}"></label>
+        <label class="wide">עוד דברים שפוגי צריך לדעת (כלל בכל שורה)<textarea id="b-rules" rows="4" placeholder="למשל: אין משלוחים לרמת השרון">${esc((RESTAURANT.rules || []).join("\n"))}</textarea></label><button class="primary" type="submit">שמירה ✓</button></form></div>`,
       menu: `<div class="panel"><h3>זמינות מנות</h3><p class="muted">מסמנים "אזל" – והמנה נעלמת מהאתר ומההזמנה הקולית מיד.</p><div class="avail">${ITEMS.map((it) => { const so = stateDocs.find((d) => d.id === it.id)?.soldOut; return `<label class="av ${so ? "off" : ""}"><span>${dishSVG({ itemId: it.id, lid: "av" + it.id, opts: it.defaults || {} }, { size: 44 })}</span><b>${esc(it.name)}</b><input type="checkbox" data-av="${it.id}" ${so ? "" : "checked"}><i>${so ? "אזל" : "זמין"}</i></label>`; }).join("")}</div></div>`,
       deals: `<div class="panel"><h3>מבצעים שפוגי מחשב אוטומטית</h3><ul class="rules">${DEALS.map((d) => `<li><b>${esc(d.name)}</b> – ${esc(d.desc)} · ${money(d.price)}</li>`).join("")}</ul><h3>מה פוגי מציע ומתי</h3><ul class="rules"><li>✔ השלמה למבצע: מציע פריט שמוזיל את ההזמנה בזכות מבצע</li><li>✔ נאצ'וס גראנדה לשולחן מ-3 סועדים</li><li>✔ שתייה אחרי העיקריות, קינוח בסוף</li><li>✔ לכל היותר הצעה אחת בכל שלב (לא מטרד)</li></ul></div>`,
       install: `<div class="panel"><h3>להוסיף לאתר שלכם</h3><div class="code" dir="ltr"><code id="emb">&lt;script src="https://sayorder.example/widget.js" data-r="${RESTAURANT.id}" defer&gt;&lt;/script&gt;</code><button class="primary" id="copy-emb">העתקה</button></div><p>הכפתור "🎙️ הזמינו בקול" מופיע באתר, והתפריט נמשך אוטומטית. אין אתר? <b>דף הזמנה מאורח</b>: <span dir="ltr">sayorder.example/${RESTAURANT.id}</span> – לאינסטגרם, לגוגל ול-QR על השולחן.</p></div>`,
@@ -3641,6 +3699,14 @@ function renderAdmin(main) {
     $("#copy-emb")?.addEventListener("click", () => navigator.clipboard?.writeText($("#emb").textContent).then(() => toast("הועתק"), () => toast("סמנו והעתיקו ידנית")));
     $("#tr-file")?.addEventListener("change", async (e) => { const f = e.target.files?.[0]; if (f) $("#tr").value = await f.text(); });
     $("#learn-go")?.addEventListener("click", learnNow);
+    $("#biz")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const n = (id) => Math.max(0, Number($(id).value) || 0);
+      const doc = { minDelivery: n("#b-min"), deliveryFee: n("#b-fee"), freeDeliveryFrom: n("#b-free"), prepMinutes: n("#b-prep") || 20, deliveryMinutes: n("#b-del") || 40, hours: $("#b-hours").value.trim(), rules: $("#b-rules").value.split("\n").map((x) => x.trim()).filter(Boolean), t: Date.now() };
+      Object.assign(RESTAURANT, doc);
+      const ok = await Live.put("settings", "business", doc);
+      toast(ok ? "נשמר. פוגי כבר יודע ✓" : "השמירה נכשלה, נסו שוב");
+    });
   };
   async function learnNow() {
     const txt = $("#tr").value.trim();

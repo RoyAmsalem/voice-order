@@ -160,8 +160,9 @@ async function placeOrder(e) {
   e.preventDefault();
   const name = $("#co-name").value.trim(), phone = $("#co-phone").value.trim();
   if (!name || !phone || ($("#co-addr") && !$("#co-addr").value.trim())) { toast("נא למלא שם, טלפון" + ($("#co-addr") ? " וכתובת" : "")); return; }
-  ls("name", name); ls("phone", phone);
   const p = E.priceCart(S.cart);
+  if (S.cart.mode === "delivery" && RESTAURANT.minDelivery && p.total - (p.delivery || 0) < RESTAURANT.minDelivery) { toast(`מינימום הזמנה למשלוח ₪${RESTAURANT.minDelivery}`); return; }
+  ls("name", name); ls("phone", phone);
   const id = Live.newId("o");
   const num = String(100 + Math.floor(Math.random() * 900));
   const order = {
@@ -231,6 +232,7 @@ export function boot() {
   sw.setAttribute("aria-label", "מסכי הדמו");
   sw.innerHTML = `<a href="#" data-mode="site">🌮 אתר</a><a href="#kitchen" data-mode="kitchen">👨‍🍳 מטבח<span class="cnt" id="kitchen-n" hidden></span></a><a href="#admin" data-mode="admin">📊 מסעדה</a><a href="#console" data-mode="console">🧭 פלטפורמה</a>`;
   document.body.appendChild(sw);
+  Live.watchDoc("settings/business", (d) => { if (d) { const { t: _t, ...rest } = d; Object.assign(RESTAURANT, rest); } });
   Live.watch("menu_state", (docs) => { S.soldOut = new Set(docs.filter((d) => d.soldOut).map((d) => d.id)); if (!document.body.classList.contains("app-mode") && !location.hash.startsWith("#checkout") && !location.hash.startsWith("#done")) { const y = scrollY; $("#main").innerHTML = viewHome(); scrollTo(0, y); } }, null, { order: "t" });
   route();
   renderCartBadge();

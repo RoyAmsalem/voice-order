@@ -11,6 +11,8 @@ export const RESTAURANT = {
   hours: "א'-ה' 11:30–23:00 · ו' 11:30–15:00 · מוצ\"ש 19:30–23:30",
   kosher: "כשר בשרי בהשגחת הרבנות",
   deliveryFee: 15,
+  minDelivery: 60, // minimum order for delivery (the business sets it in its dashboard)
+  rules: ["אין משלוחים לרמת השרון", "בשישי סוגרים ב-15:00, הזמנה אחרונה ב-14:30"], // things Fogi must know
   freeDeliveryFrom: 150,
   prepMinutes: 20,
   deliveryMinutes: 40,

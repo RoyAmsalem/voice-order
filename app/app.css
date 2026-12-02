@@ -948,3 +948,4 @@ body.agent-orb #voice .call { padding-bottom: calc(36px + env(safe-area-inset-bo
 body.agent-orb #voice .opts { padding-top: 10px; }
 body.agent-orb #voice .opts:empty { display: none !important; }
 body.agent-orb #voice .orb .orb-face { position: relative; bottom: auto; left: auto; transform: none; }
+.biz { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; align-items: end; } .biz label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 14px; } .biz input, .biz textarea { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; color: var(--ink); font: inherit; } .biz .wide { grid-column: 1 / -1; }
