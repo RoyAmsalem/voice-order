@@ -185,7 +185,9 @@
 - קצר מאוד: עד 15 מילים, משפט אחד ואז שאלה קצרה אחת. בלי הסברים, בלי רשימות, בלי אימוג'י.
 - לא לספר מה אתה עושה תוך כדי. לעשות, ובסוף להגיד את התוצאה.
 לא להסיק לבד (חשוב מאוד):
-- להוסיף לסל רק מה שהלקוח ביקש במפורש. לא לבחור בשבילו מנות, גדלים או תוספות שלא אמר.
+- להוסיף לסל רק מה שהלקוח ביקש במפורש במילים שלו בהודעה הזו. לא לבחור בשבילו מנות, גדלים או תוספות שלא אמר.
+- הצעה שלך (למשל "רוצה גם שתייה?") היא לא בקשה. מוסיפים אותה רק אם הלקוח ענה עליה בבירור ("כן, קולה").
+- אם ההודעה של הלקוח נשמעת כמו חזרה על המשפט שלך, או שהיא קטועה ולא ברורה – לא לבצע שום דבר, ורק לשאול "סליחה, מה אמרת?".
 - אם הלקוח אמר רק חלק משם (למשל "לולה" כשיש "לולה בורגר"), או שיש כמה התאמות אפשריות, או שזה לא חד-משמעי – לשאול שאלה קצרה לאישור ("לולה בורגר?") ולא לבצע עדיין.
 - אם במנה יש בחירת חובה (גודל, מנת בשר וכו') – לשאול עליה, ולהציע את הנפוץ.
 - אחרי הוספה – לוודא במצב העדכני שזה באמת נוסף. אם לא עבד – לנסות דרך אחרת.
@@ -255,12 +257,26 @@ ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – ת
   function setMood(m) { ui.wrap.classList.remove("thinking", "talking", "listening"); if (m) ui.wrap.classList.add(m); ui.st.textContent = m === "listening" ? "● מקשיב… דברו בחופשיות" : m === "thinking" ? "פוגי עובד על זה… (אפשר להגיד \"עצור\")" : m === "talking" ? (IOS ? "לחצו על העיגול כדי לעצור אותו" : "אפשר להיכנס לו לדברים") : SR ? "לחצו על העיגול כדי לדבר" : "אפשר להקליד ⌨️"; }
   const words = (t) => norm(t).replace(/[^֐-׿a-z0-9 ]/gi, " ").split(" ").filter((w) => w.length > 1);
   // Is what the mic heard just Fogi's own voice from the speaker?
-  const isEcho = (heard) => { if (!speaking) return false; const h = words(heard); if (!h.length) return true; const sp = new Set(words(speaking)); return h.filter((w) => sp.has(w)).length / h.length >= 0.5; };
-  function interrupt() { talkId++; speaking = ""; try { synth?.cancel(); } catch (e) {} setMood("listening"); }
+  // Echo guard: what the mic hears while Fogi talks – and for ~2s after (recognition lags) –
+  // may be his own voice from the speaker. Those words are never taken as your order.
+  let lastSaid = "", lastEnd = 0;
+  const echoWindow = () => !!speaking || Date.now() - lastEnd < 2200;
+  const fogiWords = () => new Set(words(speaking + " " + lastSaid));
+  // Echo = a run of 3+ of Fogi's words in his order, or most of his sentence. Picking an option
+  // he offered ("לולה בורגר" after "לולה בורגר או לולה צ'יפס?") is you, not an echo.
+  const longestRun = (h, f) => { let best = 0; for (let i = 0; i < h.length; i++) for (let j = 0; j < f.length; j++) { let k = 0; while (h[i + k] && h[i + k] === f[j + k]) k++; best = Math.max(best, k); } return best; };
+  const isEcho = (heard) => {
+    if (!echoWindow()) return false;
+    const h = words(heard); if (!h.length) return true;
+    return [speaking, lastSaid].filter(Boolean).some((t) => { const f = words(t); const cover = new Set(h.filter((w) => f.includes(w))).size / Math.max(1, new Set(f).size); return longestRun(h, f) >= 3 || (cover >= 0.6 && h.length >= 3); });
+  };
+  // keep only the words that are not Fogi's (when you talk over him)
+  const ownWords = (heard) => { if (!echoWindow()) return heard; const sp = fogiWords(); return words(heard).filter((w) => !sp.has(w)).join(" "); };
+  function interrupt() { talkId++; if (speaking) { lastSaid = speaking; lastEnd = Date.now(); } speaking = ""; try { synth?.cancel(); } catch (e) {} setMood("listening"); }
   async function say(text) {
     ui.b.textContent = text;
     const id = ++talkId;
-    const done = () => { if (id !== talkId) return; speaking = ""; if (!busy) setMood(rec ? "listening" : null); if (S.open && !busy) setTimeout(listen, 200); };
+    const done = () => { if (id !== talkId) return; if (speaking) { lastSaid = speaking; lastEnd = Date.now(); } speaking = ""; if (!busy) setMood(rec ? "listening" : null); if (S.open && !busy) setTimeout(listen, 200); };
     if (!synth) return done();
     if (!voicesReady) { for (let i = 0; i < 10 && !voicesReady; i++) { await wait(100); pickVoice(); } }
     if (!voice) return done(); // only a Hebrew voice may read Hebrew; otherwise text only
@@ -303,7 +319,9 @@ ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – ת
         if (e.resultIndex < base) base = e.resultIndex; // a fresh result list (some browsers restart the count)
         for (let i = base; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) fin += x[0].transcript + " "; else inter += x[0].transcript; }
         const heard = norm(fin + inter);
-        if (isEcho(heard)) { if (e.results[e.results.length - 1].isFinal) base = e.results.length; return; } // Fogi hearing himself
+        if (isEcho(heard)) { live = ""; clearTimeout(quiet); ui.me.textContent = norm(said); if (e.results[e.results.length - 1].isFinal) base = e.results.length; return; } // Fogi hearing himself
+        // while he talks, only words that are clearly yours stop him (a short echo fragment must not)
+        if (speaking && words(ownWords(heard)).length < 1) return;
         if (speaking) interrupt(); // you started talking: Fogi stops
         live = heard; bump = 0.7;
         ui.me.textContent = norm(said + " " + live);
