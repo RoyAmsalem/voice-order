@@ -3,6 +3,7 @@
 // assembles on screen. Positions are seeded by the line id, so a dish keeps
 // its look while it is edited. In production the restaurant's own photos are
 // used for menu cards; these drawings show the customer's own build.
+import * as P from "./photos.js";
 import { OPTIONS, itemById, optionById } from "./menu.js";
 
 function rng(seedStr) {
@@ -149,7 +150,7 @@ function cake() {
   return `<ellipse cx="120" cy="200" rx="90" ry="16" fill="rgba(0,0,0,.25)"/><path d="M40 120 l80 -40 l80 40 v70 h-160z" fill="#f6e2b3"/><path d="M40 120 l80 -40 l80 40z" fill="#fffaf0"/><path d="M40 150 h160" stroke="#e5c27d" stroke-width="6"/><circle cx="120" cy="86" r="10" fill="#d6283b"/>`;
 }
 
-export function dishSVG(line, { size = 240, idPrefix = "" } = {}) {
+export function drawnSVG(line, { size = 240, idPrefix = "" } = {}) {
   const it = itemById(line.itemId || line.id);
   const seed = (line.lid || it.id) + idPrefix;
   if (!it.groups && it.defaults) line = { ...line, opts: it.defaults }; // fixed dishes (kids meal) draw their set build
@@ -167,7 +168,7 @@ export function dishSVG(line, { size = 240, idPrefix = "" } = {}) {
     : cake();
   return `<svg class="dish" viewBox="0 0 240 240" width="${size}" height="${size}" role="img" aria-label="${it.name}">${body}</svg>`;
 }
-export const dishURL = (line, size) => "data:image/svg+xml," + encodeURIComponent(dishSVG(line, { size }).replace('class="dish" ', 'xmlns="http://www.w3.org/2000/svg" '));
+export const dishURL = (line, size) => "data:image/svg+xml," + encodeURIComponent(drawnSVG(line, { size }).replace('class="dish" ', 'xmlns="http://www.w3.org/2000/svg" '));
 
 // The mascot: "פוגי", a standing taco with a face. States come from parent classes:
 // .listening (eyes wide, sound rings), .talking (mouth moves), .thinking (eyes look up), .happy.
@@ -200,4 +201,17 @@ export function mascot(cls = "") {
       <path class="m-mouth" d="M68 120 q12 15 24 0 q-12 5 -24 0z" fill="#7a1f12" stroke="#5a150b" stroke-width="1.5" stroke-linejoin="round"/>
     </g>
   </svg>`;
+}
+
+// Real photo of the dish (the drawing is only a fallback). Big views also show
+// the chosen ingredients as small round photos.
+export function dishSVG(line, { size = 240, idPrefix = "" } = {}) {
+  const key = P.itemKey(line.itemId);
+  if (!P.has(key)) return drawnSVG(line, { size, idPrefix });
+  let minis = "";
+  if (size >= 240 && line.opts) {
+    const picks = ["protein", "premium", "toppings", "sauces"].flatMap((g) => (line.opts[g] || []).map((id) => P.optKey(g, id))).filter(P.has).slice(0, 6);
+    minis = `<span class="dish-minis">${picks.map((k) => P.ph(k)).join("")}</span>`;
+  }
+  return `<span class="dish ph-dish" style="--sz:${size}px">${P.ph(key)}${minis}</span>`;
 }

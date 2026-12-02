@@ -1,13 +1,16 @@
-// Voice ordering mode, led like a phone agent: Fogi asks one question at a
-// time and pops the answers on screen as big visual choices. What would you
-// like -> how many are you (or type a number) -> for every diner, the dish is
-// built step by step (dough, meat, rice, beans, veggies, extras, sauces,
-// heat) and drawn live -> sides -> drinks -> dessert -> review -> pay.
-// Every question can be answered by voice, by typing, or by tapping, and a
-// full sentence ("tortilla, chicken, no onion, spicy") skips what it covers.
-import { RESTAURANT, ITEMS, OPTIONS, itemById, optionById } from "./menu.js";
+// The voice call: Fogi leads the order like a great phone agent.
+// He asks one short question at a time, shows the answers as round photos,
+// and opens the mic by himself after every question, so the customer mostly
+// just talks ("four of us", "Danny", "tortilla with steak, no onion").
+// Every answer is also one tap, and the recommended choice is preselected,
+// so "yes" / "next" moves on.
+//   how many → name → what for <name> → meat → rice & beans → toppings →
+//   sauce & heat → next diner (or "same for everyone") → sides → drinks →
+//   dessert → a deal worth taking → pickup/delivery → pay
+import { RESTAURANT, OPTIONS, itemById, optionById } from "./menu.js";
 import * as E from "./engine.js";
-import { dishSVG, mascot } from "./art.js";
+import { mascot } from "./art.js";
+import * as P from "./photos.js";
 import { S, setCart, money, toast, go } from "./site.js";
 import * as AI from "./ai.js";
 import * as Live from "./live.js";
@@ -16,128 +19,134 @@ import * as Speech from "./speech.js";
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("fog:" + k) || "null"); localStorage.setItem("fog:" + k, JSON.stringify(v)); } catch (e) { return null; } };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const V = { seen: new Set(), open: false, preview: null, highlight: new Set(), handsFree: false, needTap: false, retries: 0, talkId: 0, listening: false, speakOn: ls("speak") ?? true, demo: false, learned: [], busy: false, talkTimer: 0 };
-// The agent's place in the conversation.
-const G = { phase: "what", focus: null, gi: 0, panel: null };
+const V = { open: false, demo: false, handsFree: false, needTap: false, retries: 0, talkId: 0, speakOn: ls("speak") ?? true, learned: [], busy: false, preview: null, seen: new Set(), kb: false, t0: 0, clock: 0, clock2: 0 };
+// phase: party | name | what | build | between | sides | drinks | dessert | deal | review
+const G = { phase: "party", focus: null, si: 0, di: 0, touched: new Set(), q: null, deal: null };
 const el = {};
 
-// Size and premium extras are offered inside other steps, so a dish is 7 quick questions at most.
-const BUILD_ORDER = ["dough", "protein", "rice", "beans", "toppings", "sauces", "spice"];
-const Q = {
-  size: "איזה גודל?", dough: "איזה בצק?", protein: "איזה בשר?", rice: "אורז בפנים?", beans: "ושעועית?", toppings: "אילו תוספות לשים?", premium: "משהו מיוחד בפנים?", sauces: "איזה רוטב? (עד 2 בלי תוספת)", spice: "כמה חריף?",
-};
 const MAINS = ["tortilla", "bowl", "tacos", "quesadilla", "kids"];
-const SIDES = ["nachos-grande", "nachos", "fries", "sweet-fries", "corn"];
-const DRINKS = ["cola", "cola-zero", "sprite", "lemonade", "water", "horchata", "corona"];
+const SIDES = ["onion-rings", "potato-balls", "empanadas", "poppers", "nachos-grande", "nachos", "fries", "sweet-fries", "corn"];
+const DRINKS = ["cola", "cola-zero", "sprite", "water", "lemonade", "oj", "icetea", "horchata", "corona"];
 const DESSERTS = ["churros", "tres"];
 
-const groupsOf = (line) => BUILD_ORDER.filter((g) => itemById(line.itemId).groups?.includes(g));
-const focusLine = () => S.cart.lines.find((l) => l.lid === G.focus);
-const eaters = (c = S.cart) => { const n = E.counts(c); return n.main + n.kids; };
+// A dish is at most 4 short questions. Dough and XL ride along with the meat.
+const STEPS = [
+  { key: "protein", groups: ["protein"], extras: ["dough", "size"], q: (n, it) => `${n ? n + ", " : ""}איזה בשר ב${it.name}?` },
+  { key: "base", groups: ["rice", "beans"], q: () => "אורז ושעועית בפנים?" },
+  { key: "toppings", groups: ["toppings", "premium"], q: () => "ותוספות? סימנתי את הקלאסיות. מה להוריד או להוסיף?" },
+  { key: "sauce", groups: ["sauces", "spice"], q: () => "איזה רוטב, וכמה חריף?" },
+];
+const stepsOf = (line) => { const it = itemById(line.itemId); return STEPS.filter((s) => s.groups.some((g) => it.groups?.includes(g))); };
+const GROUP_LABEL = { protein: "בשר", dough: "טורטיה", size: "גודל", rice: "אורז", beans: "שעועית", toppings: "ירקות", premium: "תוספות מיוחדות", sauces: "רוטב (2 בלי תוספת)", spice: "חריפות" };
+
+const focusLine = (c = S.cart) => c.lines.find((l) => l.lid === G.focus);
+const isMain = (l) => ["main", "kids"].includes(itemById(l.itemId).kind);
+const mains = (c = S.cart) => c.lines.filter(isMain);
+const eaters = (c = S.cart) => mains(c).reduce((s, l) => s + l.qty, 0);
+const party = () => S.cart.party || 1;
+const dinerName = (i) => S.cart.names?.[i] || (party() === 1 ? "" : `סועד ${i + 1}`);
+const qtyOf = (id) => S.cart.lines.filter((l) => l.itemId === id).reduce((s, l) => s + l.qty, 0);
+const keepMeta = (c) => { c.names = [...(S.cart.names || [])]; c.noNames = S.cart.noNames; c.upsold = S.cart.upsold; c.dealAsked = S.cart.dealAsked; return c; };
+
+// ---------------- cart helpers ----------------
+function update(mut) {
+  const c = keepMeta(E.cloneCart(S.cart));
+  mut(c);
+  setCart(c, { source: "voice" });
+  render();
+}
+function setName(i, name) { update((c) => { c.names[i] = name; c.lines.filter((l) => l.diner === i).forEach((l) => (l.person = name)); }); }
 
 // ---------------- rendering ----------------
-const PHASE_STEP = { what: "mains", party: "party", build: "mains", next: "mains", sides: "sides", drinks: "drinks", dessert: "dessert", review: "review" };
-function stepBar() {
-  const order = ["party", "mains", "sides", "drinks", "dessert", "review"];
-  const cur = order.indexOf(PHASE_STEP[G.phase]);
-  const labels = { party: "סועדים", mains: eaters() && S.cart.party ? `מנות ${Math.min(eaters(), S.cart.party)}/${S.cart.party}` : "מנות", sides: "לנשנש", drinks: "שתייה", dessert: "קינוח", review: "סיכום" };
-  return order.map((k, i) => `<li class="${(k === "party" ? S.cart.party : i < cur) ? "ok" : i === cur ? "now" : ""}">${labels[k]}</li>`).join("");
-}
-function trayHTML(cart, ghostLids = new Set()) {
-  if (!cart.lines.length) return `<div class="tray-empty"><div class="plate"></div><p>המגש מחכה לכם.<br><b>תגידו מה בא לכם</b></p></div>`;
-  let dish = 0;
-  return cart.lines.map((l) => {
-    const it = itemById(l.itemId);
-    const isMain = it.kind === "main" || it.kind === "kids";
-    if (isMain) dish += l.qty;
-    const ghost = ghostLids.has(l.lid);
-    const building = l.lid === G.focus && G.phase === "build";
-    return `<figure class="dish-card ${ghost ? "ghost" : ""} ${building ? "building" : ""} ${V.highlight.has(l.lid) ? "pop" : ""}" data-lid="${l.lid}">
-      ${isMain && cart.party > 1 ? `<span class="dc-who">${l.qty > 1 ? `סועדים ${dish - l.qty + 1}–${dish}` : `סועד ${dish}`}</span>` : ""}
-      <div class="dc-art">${dishSVG(l, { size: 170 })}${l.qty > 1 ? `<span class="dc-q">×${l.qty}</span>` : ""}</div>
-      <figcaption><b>${esc(it.name)}</b><small>${esc(E.lineSummary(l)) || esc(it.desc)}</small><em>${money(E.linePrice(l) * l.qty)}</em></figcaption>
-      ${ghost ? `<span class="dc-live">● בונה…</span>` : building ? `<span class="dc-live">✎ בבנייה</span>` : `<button class="dc-x" data-v="rm" data-lid="${l.lid}" aria-label="הסרה">×</button>`}</figure>`;
+function orbit(line, ghost) {
+  const it = itemById(line.itemId);
+  const picks = [];
+  for (const g of ["protein", "rice", "beans", "toppings", "premium", "sauces", "spice"]) {
+    if (!it.groups?.includes(g)) continue;
+    for (const id of line.opts[g] || []) { const k = P.optKey(g, id); if (P.has(k)) picks.push({ k, name: optionById(g, id)?.name }); }
+  }
+  const n = picks.length;
+  return picks.map((p, i) => {
+    const a = (-90 + (360 / Math.max(n, 8)) * i) * (Math.PI / 180);
+    const id = line.lid + "|" + p.k;
+    const fresh = !V.seen.has(id);
+    if (!ghost) V.seen.add(id);
+    return `<span class="orb ${fresh ? "fresh" : ""}" style="--x:${Math.cos(a).toFixed(3)};--y:${Math.sin(a).toFixed(3)};--i:${i}" title="${esc(p.name)}">${P.ph(p.k)}</span>`;
   }).join("");
 }
-function receipt(cart, ghostLids) {
-  const p = E.priceCart(cart);
-  return `<div class="vr-top"><span>${cart.party ? `👥 ${cart.party} סועדים` : "👥 —"}</span><span>${cart.mode === "delivery" ? "🛵 משלוח" : "🛍️ איסוף"}</span></div>
-    <ul class="vr-lines">${cart.lines.map((l) => `<li class="${ghostLids.has(l.lid) ? "ghost" : ""}"><span>${l.qty > 1 ? l.qty + "× " : ""}${esc(itemById(l.itemId).name)}</span><b>${money(E.linePrice(l) * l.qty)}</b></li>`).join("") || `<li class="muted">—</li>`}</ul>
-    ${p.deals.map((d) => `<div class="vr-deal">🎉 ${esc(d.name)}<b>−${money(d.gain)}</b></div>`).join("")}
-    <div class="vr-total"><span>סה"כ</span><b>${money(p.total)}</b></div>${p.saving ? `<small class="vr-save">חסכתם ${money(p.saving)} במבצעים</small>` : ""}`;
+function stageHTML() {
+  const cart = V.preview || S.cart;
+  const line = G.focus ? focusLine(cart) : null;
+  const ghostLine = V.preview && !line ? V.preview.lines.find((l) => isMain(l) && !S.cart.lines.some((x) => x.lid === l.lid)) : null;
+  const l = line || ghostLine;
+  if (["party", "name", "what", "build", "between"].includes(G.phase) || l) {
+    if (!l) {
+      const nm = G.phase === "party" ? "" : dinerName(G.di);
+      return `<div class="dish-stage empty"><div class="plate-c"><span>${G.phase === "party" ? "🍽️" : "?"}</span></div><p class="ds-cap">${nm ? `המנה של <b>${esc(nm)}</b>` : "השולחן שלכם מתחיל כאן"}</p></div>`;
+    }
+    const it = itemById(l.itemId);
+    const done = G.phase !== "build" || !line;
+    const key = done ? P.itemKey(l.itemId) : P.baseKey(l.itemId);
+    return `<div class="dish-stage ${done ? "done" : "building"}"><div class="ds-ring">${orbit(l, !line)}<div class="ds-center">${P.ph(key, { cls: "ds-ph" })}${done ? `<span class="ds-ok">✓</span>` : ""}</div></div>
+      <p class="ds-cap">${l.person ? `<b>${esc(l.person)}</b> · ` : ""}${esc(it.name)} · <em>${money(E.linePrice(l))}</em></p><p class="ds-sum">${esc(E.lineSummary(l))}</p></div>`;
+  }
+  // the table: everything ordered so far
+  return `<div class="table-stage">${cart.lines.map((x) => `<span class="tb-item ${V.preview && !S.cart.lines.some((y) => y.lid === x.lid) ? "ghost" : ""}">${P.itemPh(x.itemId)}${x.qty > 1 ? `<i class="tb-q">×${x.qty}</i>` : ""}<small>${esc(x.person || itemById(x.itemId).name)}</small></span>`).join("") || `<p class="muted">השולחן ריק</p>`}</div>`;
+}
+function dinersHTML() {
+  const n = S.cart.party;
+  if (!n || n < 2) return "";
+  const done = new Set(mains().map((l) => l.diner));
+  return Array.from({ length: Math.min(n, 12) }, (_, i) => `<button class="dn ${i === G.di && ["name", "what", "build"].includes(G.phase) ? "now" : done.has(i) ? "ok" : ""}" data-v="diner" data-val="${i}"><i>${S.cart.names?.[i] ? esc(S.cart.names[i].slice(0, 2)) : i + 1}</i><span>${S.cart.names?.[i] ? esc(S.cart.names[i]) : "סועד"}</span></button>`).join("");
 }
 function render() {
-  const cart = V.preview || S.cart;
-  const ghosts = V.preview ? E.diffCarts(S.cart, V.preview) : new Set();
-  el.steps.innerHTML = stepBar();
-  el.tray.innerHTML = trayHTML(cart, ghosts);
-  el.tray.querySelectorAll(".dish-card").forEach((card) => {
-    const lid = card.dataset.lid;
-    if (V.seen.has(lid)) card.classList.add("seen"); else V.seen.add(lid);
-    card.querySelectorAll(".ly").forEach((ly) => { const k = lid + "|" + ly.dataset.ly; if (V.seen.has(k)) ly.classList.add("seen"); else V.seen.add(k); });
-  });
-  el.tray.querySelector(".building, .ghost")?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
-  el.receipt.innerHTML = receipt(cart, ghosts);
-  el.pay.disabled = !S.cart.lines.length;
-  drawNudge();
+  el.stage.innerHTML = stageHTML();
+  el.diners.innerHTML = dinersHTML();
+  el.diners.hidden = !el.diners.innerHTML;
+  const now = el.diners.querySelector(".now");
+  if (now) el.diners.scrollLeft = now.offsetLeft - el.diners.clientWidth / 2;
+  const p = E.priceCart(S.cart);
+  el.total.textContent = money(p.total);
+  el.total.hidden = !S.cart.lines.length;
+  el.save.textContent = p.saving ? `🎉 חסכתם ${money(p.saving)} במבצעים` : "";
+  el.next.textContent = nextLabel();
+  el.next.classList.toggle("pay", G.phase === "review");
 }
-function drawNudge() {
-  if (V.preview || !S.cart.lines.length || ["what", "party", "build"].includes(G.phase)) { el.nudge.hidden = true; return; }
-  const n = E.dealNudges(S.cart).find((x) => !S.soldOut.has(x.itemId));
-  if (!n) { el.nudge.hidden = true; return; }
-  const it = itemById(n.itemId);
-  el.nudge.hidden = false;
-  el.nudge.innerHTML = `<span class="nd-art">${dishSVG({ itemId: n.itemId, lid: "nd" }, { size: 44 })}</span><span>💡 ${n.qty > 1 ? n.qty + " " : ""}${esc(it.name)} ${n.delta <= 0 ? `<b>בלי תוספת תשלום</b>` : `ב-<b>${money(n.delta)}</b> בלבד`} <small>במקום ${money(n.listPrice)} · ${esc(n.deal)}</small></span><button data-v="nudge" data-id="${n.itemId}" data-q="${n.qty}">הוספה</button>`;
-}
+const nextLabel = () => ({ party: "רק אני ←", name: "בלי שמות ←", what: "דלג ←", build: G.si >= (focusLine() ? stepsOf(focusLine()).length - 1 : 0) ? "המנה מוכנה ✓" : "כן, הלאה ←", sides: "הלאה ←", drinks: "הלאה ←", dessert: "הלאה ←", deal: "לא תודה ←", review: "לתשלום ✓" })[G.phase] || "הלאה ←";
 
-// ---------------- talking ----------------
-function bubble(text) {
-  const m = document.createElement("div");
-  m.className = "vm a";
-  m.innerHTML = `<p></p>`;
-  m.firstChild.textContent = text;
-  el.log.appendChild(m);
-  return m;
+// ---------------- Fogi speaks ----------------
+function ask(text, optsFn, { say } = {}) {
+  G.q = { text, optsFn };
+  el.qtext.textContent = text;
+  el.qtext.classList.remove("in"); void el.qtext.offsetWidth; el.qtext.classList.add("in");
+  drawOpts();
+  render();
+  talk(say || text);
 }
-function userLine(text) {
-  const m = document.createElement("div");
-  m.className = "vm u";
-  m.textContent = text;
-  el.log.appendChild(m);
-  scroll();
-}
-// Keep the current question in view from its top (on a phone the answers can be taller than the screen).
-const scroll = () => requestAnimationFrame(() => {
-  const q = [...el.log.querySelectorAll(".vm.q")].pop();
-  const tail = el.log.lastElementChild;
-  if (q && (tail === q || q.nextElementSibling === tail) && q.offsetHeight > el.log.clientHeight * 0.6) {
-    const prev = q.previousElementSibling?.classList.contains("u") ? q.previousElementSibling : null;
-    el.log.scrollTop = Math.min(prev ? prev.offsetTop - 8 : q.offsetTop - 6, q.offsetTop - 6);
-  }
-  else el.log.scrollTop = el.log.scrollHeight;
-});
+function drawOpts() { const y = el.opts.scrollTop; el.opts.innerHTML = G.q?.optsFn ? G.q.optsFn() : ""; el.opts.scrollTop = y; }
+function heard(text) { el.heard.textContent = text; el.heard.hidden = !text; }
+
 function talk(text) {
-  clearTimeout(V.talkTimer);
+  clearTimeout(V.clock2);
   const id = ++V.talkId;
-  Speech.abort(); // never listen to ourselves
+  Speech.abort();
   el.root.classList.add("talking");
   const after = () => { if (id !== V.talkId) return; el.root.classList.remove("talking"); listenSoon(); };
   if (V.speakOn && Speech.SP.canSpeak && !V.demo) Speech.say(text).then(after);
-  else { V.talkTimer = setTimeout(() => id === V.talkId && el.root.classList.remove("talking"), Math.min(2600, 400 + text.length * 35)); setTimeout(listenSoon, 350); }
+  else { V.clock2 = setTimeout(() => id === V.talkId && el.root.classList.remove("talking"), Math.min(2400, 400 + text.length * 35)); setTimeout(listenSoon, 300); }
 }
-// Hands-free like a phone call: after Fogi asks, the mic opens by itself.
 function listenSoon() {
   if (!V.handsFree || !V.open || V.demo || V.busy || V.needTap) return;
-  setTimeout(() => { if (V.handsFree && V.open && !V.demo && !V.busy && !Speech.SP.listening && !Speech.SP.speaking) startListening(false); }, 220);
+  setTimeout(() => { if (V.handsFree && V.open && !V.demo && !V.busy && !Speech.SP.listening && !Speech.SP.speaking) startListening(false); }, 200);
 }
 function micUI(on) {
-  V.listening = on;
   el.mic.classList.toggle("on", on);
   el.mic.classList.toggle("tap", !on && V.needTap);
   el.mic.setAttribute("aria-pressed", String(on));
   el.root.classList.toggle("listening", on);
-  el.micHint.textContent = on ? "מקשיב… דברו חופשי" : V.needTap ? "לחצו על המיקרופון כדי לענות" : Speech.SP.canListen ? "לחצו על המיקרופון ודברו" : "לחצו על האפשרויות או הקלידו";
+  el.status.textContent = on ? "מקשיב… דברו חופשי" : V.needTap ? "לחצו על המיקרופון כדי לענות" : Speech.SP.canListen ? "לחצו על המיקרופון ודברו" : "לחצו על תשובה או הקלידו";
 }
 function startListening(fromTap) {
   if (!Speech.SP.canListen) return noMic();
@@ -151,8 +160,9 @@ function startListening(fromTap) {
       micUI(false);
       if (!V.open || st !== "idle") return;
       if (reason === "not-allowed" || reason === "service-not-allowed") {
-        if (fromTap) { V.handsFree = false; toast("אין גישה למיקרופון. אפשר לאשר אותה בהגדרות הדפדפן, או פשוט ללחוץ ולהקליד."); }
-        else { V.needTap = true; micUI(false); }
+        if (fromTap) { V.handsFree = false; toast("אין גישה למיקרופון. אפשר לאשר בהגדרות הדפדפן, או פשוט ללחוץ על התשובות."); }
+        else V.needTap = true;
+        micUI(false);
       } else if (reason === "no-speech" && V.handsFree) {
         if (V.retries++ < 1) listenSoon(); else { V.needTap = true; V.retries = 0; micUI(false); }
       }
@@ -161,399 +171,394 @@ function startListening(fromTap) {
 }
 let noMicShown = false;
 function noMic() {
-  if (!noMicShown) toast("הדיבור לא זמין בתצוגה הזו. בטלפון פתחו את הקישור בספארי או בכרום. בינתיים אפשר ללחוץ על האפשרויות או להקליד.");
+  if (!noMicShown) toast("הדיבור לא זמין בתצוגה הזו. בטלפון פתחו את הקישור בספארי או בכרום. אפשר ללחוץ על התשובות או להקליד.");
   noMicShown = true;
   micUI(false);
 }
-function mood(m) { el.root.classList.remove("thinking", "happy"); if (m && m !== "listening") el.root.classList.add(m); }
 
-// ---------------- the question card ----------------
-// Each question is an assistant bubble with a live panel of choices; older panels freeze.
-function ask(text, panelFn, { lead = "" } = {}) {
-  el.log.querySelectorAll(".q-panel").forEach((p) => p.classList.add("past"));
-  el.log.querySelectorAll(".vm-av").forEach((a) => a.remove());
-  const m = bubble(lead + text);
-  m.classList.add("q");
-  el.log.querySelectorAll(".vm.cur").forEach((x) => x.classList.remove("cur"));
-  m.classList.add("cur");
-  m.insertAdjacentHTML("afterbegin", `<span class="vm-av">${mascot()}</span>`);
-  const panel = document.createElement("div");
-  panel.className = "q-panel";
-  m.appendChild(panel);
-  G.panel = { el: panel, fn: panelFn };
-  panelFn(panel);
-  scroll();
-  talk(lead + text);
-  render();
-}
-// Short follow-up on the same question ("nachos ✓ anything else?"): update the
-// question in place and move it under the customer's answer.
-function reask(text) {
-  const q = G.panel && !G.panel.el.classList.contains("past") ? G.panel.el.closest(".vm") : null;
-  if (!q) { bubble(text); talk(text); scroll(); return; }
-  q.querySelector(":scope > p").textContent = text;
-  el.log.appendChild(q);
-  refreshPanel();
-  talk(text);
-  scroll();
-}
-const refreshPanel = () => G.panel && !G.panel.el.classList.contains("past") && G.panel.fn(G.panel.el);
-
-const itemCard = (id, { qty = 0, counter = false } = {}) => {
+// ---------------- option widgets ----------------
+const circle = ({ key, label, sub = "", on = false, v, val = "", g = "", badge = "", fallback, cls = "" }) =>
+  `<button class="oc ${on ? "on" : ""} ${cls}" data-v="${v}" data-val="${esc(val)}" ${g ? `data-g="${g}"` : ""}><span class="oc-ph">${key ? P.ph(key, { fallback }) : `<i class="ph ph-none">${fallback || ""}</i>`}${badge ? `<i class="oc-b">${badge}</i>` : ""}</span><b>${esc(label)}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
+const chips = (list) => `<div class="qchips">${list.map(([label, v, val = ""]) => `<button data-v="${v}" data-val="${esc(val)}">${esc(label)}</button>`).join("")}</div>`;
+const itemCircles = (ids, { counter } = {}) => `<div class="ocs">${ids.filter((id) => !S.soldOut.has(id)).map((id) => {
   const it = itemById(id);
-  if (S.soldOut.has(id)) return "";
-  return `<div class="qc ${qty ? "on" : ""}"><button class="qc-b" data-v="${counter ? "inc" : "pick"}" data-id="${id}"><span>${dishSVG({ itemId: id, lid: "q-" + id }, { size: 74 })}</span><b>${esc(it.name)}</b><small>${money(it.price)}</small></button>${counter ? `<div class="qc-c">${qty ? `<button data-v="dec" data-id="${id}" aria-label="פחות">−</button><i>${qty}</i>` : ""}<button data-v="inc" data-id="${id}" aria-label="עוד">+</button></div>` : ""}</div>`;
-};
-const chips = (list) => `<div class="v-chips">${list.map(([label, act, val]) => `<button data-v="${act}" data-val="${esc(val ?? "")}">${esc(label)}</button>`).join("")}</div>`;
-const qtyOf = (id) => S.cart.lines.filter((l) => l.itemId === id).reduce((s, l) => s + l.qty, 0);
-
-// ---------------- the flow ----------------
-function askWhat(lead = "") {
-  G.phase = "what"; G.focus = null;
-  ask("מה תרצו להזמין?", (p) => { p.innerHTML = `<div class="qcards">${MAINS.map((id) => itemCard(id)).join("")}</div>${chips([["רק משהו לנשנש", "goto", "sides"], ["רק שתייה", "goto", "drinks"]])}`; }, { lead });
+  const q = counter ? qtyOf(id) : 0;
+  return `<div class="oc-w">${circle({ key: P.itemKey(id), label: it.name, sub: money(it.price), on: q > 0, v: counter ? "inc" : "main", val: id, badge: q ? (q > 1 ? "×" + q : "✓") : "" })}${q && counter ? `<button class="oc-minus" data-v="dec" data-val="${id}" aria-label="פחות ${esc(it.name)}">−</button>` : ""}</div>`;
+}).join("")}</div>`;
+function groupBlock(g, line, { small } = {}) {
+  const def = OPTIONS[g];
+  const sel = line.opts[g] || [];
+  const none = def.min === 0 && def.max === 1 ? circle({ label: "בלי", v: "opt", g, val: "__none", on: !sel.length, fallback: "✕", cls: "none" }) : "";
+  const items = g === "size" ? def.items.filter((o) => o.price) : def.items;
+  return `<section class="og ${small ? "small" : ""}"><h4>${GROUP_LABEL[g]}</h4><div class="ocs">${items.map((o) => circle({ key: P.optKey(g, o.id), label: g === "size" ? "XL ענקית" : o.name, sub: o.price ? `+${o.price}₪` : "", on: sel.includes(o.id), v: "opt", g, val: o.id, fallback: g === "size" ? "XL" : "•" })).join("")}${none}</div></section>`;
 }
+
+// ---------------- the conversation ----------------
 function askParty(lead = "") {
   G.phase = "party";
-  ask("כמה אתם היום?", (p) => {
-    p.innerHTML = `<div class="nums">${[1, 2, 3, 4, 5, 6].map((n) => `<button data-v="party" data-val="${n}" class="${S.cart.party === n ? "on" : ""}">${n === 1 ? "רק אני" : n}</button>`).join("")}<form class="num-other" data-form="party"><input type="number" min="1" max="40" inputmode="numeric" placeholder="מספר אחר" aria-label="מספר סועדים"><button>אישור</button></form></div>`;
-  }, { lead });
+  ask(`${lead}כמה אתם היום?`, () => `<div class="nums">${[1, 2, 3, 4, 5, 6].map((n) => `<button data-v="party" data-val="${n}">${n === 1 ? "רק אני" : n}</button>`).join("")}<form class="num-other" data-form="party"><input type="number" min="1" max="30" inputmode="numeric" placeholder="אחר" aria-label="מספר סועדים"><button>✓</button></form></div><p class="hint">🎙️ פשוט תגידו, למשל "אנחנו ארבעה"</p>`);
 }
-function askGroup(lead = "") {
+function askName(lead = "") {
+  G.phase = "name"; G.focus = null;
+  const q = party() === 1 ? "על איזה שם ההזמנה?" : G.di === 0 ? "נתחיל ממך. איך קוראים לך?" : "ומי הבא בתור? איך קוראים לו או לה?";
+  ask(lead + q, () => `<form class="name-f" data-form="name"><input placeholder="שם" aria-label="שם" autocomplete="given-name" enterkeyhint="done"><button>✓</button></form><p class="hint">🎙️ פשוט תגידו את השם. השמות יופיעו על המנות, כדי שבמטבח ובשולחן לא יתבלבלו.</p>`);
+}
+function askWhat(lead = "") {
+  G.phase = "what"; G.focus = null;
+  const nm = dinerName(G.di);
+  const prev = mains().filter((l) => l.diner !== G.di).pop();
+  const left = party() - eaters();
+  ask(`${lead}${nm ? `מה מזמינים ל${nm}?` : "מה תרצו להזמין?"}`, () => `${prev ? chips([[`🔁 אותו דבר כמו ${prev.person || "הקודם"}`, "same"], ...(left > 1 ? [[`🔁 אותו דבר לכל ה-${left} הנותרים`, "sameAll"]] : [])]) : ""}${itemCircles(MAINS)}`);
+}
+function startDish(lid, lead = "") {
+  G.focus = lid; G.si = 0; G.touched = new Set(); G.skip = null;
+  G.phase = "build";
+  askStep(lead);
+}
+function askStep(lead = "") {
   const line = focusLine();
   if (!line) return afterDish(lead);
-  const groups = groupsOf(line);
-  if (G.gi >= groups.length) return finishDish(lead);
-  G.phase = "build";
-  const g = groups[G.gi];
-  const def = OPTIONS[g];
-  const multi = def.max > 1 && g !== "protein";
-  const dishN = dishIndex(line);
-  const head = G.gi === 0 ? `${S.cart.party > 1 ? `מנה ${dishN} מתוך ${S.cart.party}: ` : ""}${itemById(line.itemId).name}. ` : "";
-  ask(head + Q[g], (p) => {
-    const sel = focusLine()?.opts[g] || [];
-    p.innerHTML = `<div class="opt-grid ${multi ? "multi" : ""}">${def.items.map((o) => `<button data-v="opt" data-g="${g}" data-val="${o.id}" class="${sel.includes(o.id) ? "on" : ""}" style="--c:${o.color || "#888"}"><i></i><span>${esc(o.name)}</span>${o.price ? `<small>+${o.price}</small>` : ""}</button>`).join("")}</div>
-      ${g === "toppings" ? `<p class="opt-sub">✨ תוספות מיוחדות</p><div class="opt-grid multi">${OPTIONS.premium.items.map((o) => `<button data-v="opt" data-g="premium" data-val="${o.id}" class="${(focusLine()?.opts.premium || []).includes(o.id) ? "on" : ""}" style="--c:${o.color || "#888"}"><i></i><span>${esc(o.name)}</span>${o.price ? `<small>+${o.price}</small>` : ""}</button>`).join("")}</div>` : ""}
-      ${g === "dough" && itemById(line.itemId).groups.includes("size") ? `<div class="opt-grid multi xl">${OPTIONS.size.items.filter((o) => o.price).map((o) => `<button data-v="opt" data-g="size" data-val="${o.id}" class="${(focusLine()?.opts.size || []).includes(o.id) ? "on" : ""}" style="--c:var(--tomato)"><i></i><span>📏 ${esc(o.name)}</span><small>+${o.price}</small></button>`).join("")}</div>` : ""}
-      ${chips([
-        ...(def.min === 0 && !multi ? [["בלי", "none", g]] : []),
-        ...(g === "toppings" ? [["עם הכל", "all", g], ["בלי ירקות", "none", g]] : multi && def.min === 0 ? [["בלי", "none", g]] : []),
-        ...(multi ? [["זהו, הלאה ←", "next", g]] : [["כמו שמציעים ←", "next", g]]),
-        ...(G.gi > 0 ? [["→ חזרה", "back", g]] : []),
-      ])}`;
-  }, { lead });
+  const steps = stepsOf(line);
+  while (G.skip?.has(G.si)) G.si++;
+  if (G.si >= steps.length) { G.skip = null; return finishDish(lead); }
+  G.phase = "build"; G.touched = new Set();
+  const st = steps[G.si];
+  const it = itemById(line.itemId);
+  const q = st.q(G.si === 0 ? line.person : "", it);
+  ask(lead + q, () => {
+    const l = focusLine();
+    if (!l) return "";
+    const extras = (st.extras || []).filter((g) => it.groups.includes(g));
+    return st.groups.filter((g) => it.groups.includes(g)).map((g) => groupBlock(g, l)).join("") + extras.map((g) => groupBlock(g, l, { small: true })).join("") + `<p class="hint">🎙️ אפשר להגיד הכל במשפט אחד, למשל "אנטריקוט, בלי בצל, חריף"</p>`;
+  }, { say: (lead + q).replace(/ סימנתי את הקלאסיות\. מה להוריד או להוסיף\?/, " להוריד או להוסיף משהו?") });
 }
-function dishIndex(line) {
-  let n = 0;
-  for (const l of S.cart.lines) { const k = itemById(l.itemId).kind; if (k === "main" || k === "kids") { if (l.lid === line.lid) return n + 1; n += l.qty; } }
-  return n;
-}
+function nextStep() { G.si++; askStep(); }
 function finishDish(lead = "") {
   const line = focusLine();
-  const summary = line ? E.lineSummary(line) : "";
-  const done = `${lead}מנה מוכנה ✓ ${line ? itemById(line.itemId).name + (summary ? ` (${summary})` : "") : ""}. `;
+  const nm = line?.person;
+  G.phase = "between";
+  render();
+  const msg = `${lead}${line ? `${itemById(line.itemId).name}${nm ? ` של ${nm}` : ""} מוכנה ✓ ` : ""}`;
   G.focus = null;
-  afterDish(done);
+  setTimeout(() => afterDish(msg), 450);
 }
 function afterDish(lead = "") {
-  const party = S.cart.party || 1;
-  const have = eaters();
-  if (have < party) {
-    G.phase = "next";
-    const last = [...S.cart.lines].reverse().find((l) => itemById(l.itemId).groups);
-    ask(`מה למנה ${have + 1} מתוך ${party}?`, (p) => {
-      p.innerHTML = `${chips([...(last ? [["🔁 אותו דבר בדיוק", "same", ""]] : []), ...(last && party - have > 1 ? [[`🔁 אותו דבר לכל ה-${party - have} הנותרים`, "sameAll", ""]] : [])])}<div class="qcards">${MAINS.map((id) => itemCard(id)).join("")}</div>${chips([["זה מספיק לעיקריות", "goto", "sides"]])}`;
-    }, { lead });
-  } else askSides(lead);
+  const n = party();
+  const used = new Set(mains().map((l) => l.diner));
+  let nxt = -1;
+  for (let i = 0; i < n; i++) if (!used.has(i)) { nxt = i; break; }
+  if (nxt >= 0 && eaters() < n) { G.di = nxt; return S.cart.names?.[nxt] || S.cart.noNames ? askWhat(lead) : askName(lead); }
+  askSides(lead);
 }
 function askSides(lead = "") {
-  G.phase = "sides";
-  const party = S.cart.party || 1;
-  const rec = party >= 3 ? "נאצ'וס גראנדה מספיק לכל השולחן" : "נאצ'וס עם גוואקמולה הולך מעולה";
-  ask(`משהו לנשנש לשולחן? ${rec}.`, (p) => { p.innerHTML = `<div class="qcards">${SIDES.map((id) => itemCard(id, { counter: true, qty: qtyOf(id) })).join("")}</div>${chips([[SIDES.some(qtyOf) ? "זהו, לשתייה ←" : "לא תודה", "goto", "drinks"]])}`; }, { lead });
+  G.phase = "sides"; G.focus = null;
+  ask(`${lead}משהו בצד לשולחן?`, () => itemCircles(SIDES, { counter: true }), { say: `${lead}משהו בצד לשולחן? טבעות בצל, כדורי פירה, אמפנדס?` });
 }
 function askDrinks(lead = "") {
   G.phase = "drinks";
-  const c = E.counts(S.cart);
-  const need = Math.max(0, (S.cart.party || c.main) - c.kids);
-  ask(`ומה שותים?${need > 1 ? ` (${need} שתיות${c.kids ? ", למנות הילדים יש שתייה" : ""})` : ""}`, (p) => { p.innerHTML = `<div class="qcards">${DRINKS.map((id) => itemCard(id, { counter: true, qty: qtyOf(id) })).join("")}</div>${chips([[DRINKS.some(qtyOf) ? "זהו, הלאה ←" : "בלי שתייה", "goto", "dessert"]])}`; }, { lead });
+  const need = Math.max(0, party() - E.counts(S.cart).kids);
+  ask(`${lead}ומה שותים?${need > 1 ? ` (${need} שתיות)` : ""}`, () => itemCircles(DRINKS, { counter: true }));
 }
 function askDessert(lead = "") {
   G.phase = "dessert";
   const meal = E.priceCart(S.cart).deals.some((d) => d.id !== "dessert");
-  ask(`מקום לקינוח? ${meal ? "עם הארוחה הקינוח רק ב-15 ₪ 🍫" : "צ'ורוס חמים עם שוקולד 🍫"}`, (p) => { p.innerHTML = `<div class="qcards">${DESSERTS.map((id) => itemCard(id, { counter: true, qty: qtyOf(id) })).join("")}</div>${chips([[DESSERTS.some(qtyOf) ? "זהו, לסיכום ←" : "בלי קינוח", "goto", "review"]])}`; }, { lead });
+  ask(`${lead}מקום לקינוח?${meal ? " עם הארוחה רק 15 ₪" : ""}`, () => itemCircles(DESSERTS, { counter: true }));
+}
+function askDeal(lead = "") {
+  const n = E.dealNudges(S.cart).find((x) => !S.soldOut.has(x.itemId));
+  if (!n || S.cart.dealAsked) return askReview(lead);
+  update((c) => (c.dealAsked = true));
+  G.phase = "deal"; G.deal = n;
+  const it = itemById(n.itemId);
+  const what = `${n.qty > 1 ? n.qty + " " : ""}${it.name}`;
+  ask(`${lead}💡 טיפ: עם ${what} ${n.delta <= 0 ? "בלי תוספת תשלום" : `ב-${n.delta} ₪ בלבד`} זה נהיה ${n.deal.split(" + ")[0]}. להוסיף?`, () => `<div class="dl-card">${P.itemPh(n.itemId, { cls: "dl-ph" })}<div><b>${esc(what)}</b><small>${esc(n.deal)}</small><em>${n.delta <= 0 ? "בלי תוספת" : "+" + money(n.delta)} <s>${money(n.listPrice)}</s></em></div></div>${chips([["✓ כן, להוסיף", "dealYes"], ["לא תודה", "dealNo"]])}`);
 }
 function askReview(lead = "") {
-  G.phase = "review";
-  const p0 = E.priceCart(S.cart);
-  ask(`זו ההזמנה: ${p0.count} פריטים, ${money(p0.total)}${p0.saving ? `, כולל ${money(p0.saving)} הנחה` : ""}. איסוף או משלוח?`, (p) => {
-    p.innerHTML = `<div class="seg2"><button data-v="mode" data-val="pickup" class="${S.cart.mode !== "delivery" ? "on" : ""}">🛍️ איסוף · ${RESTAURANT.prepMinutes} דק'</button><button data-v="mode" data-val="delivery" class="${S.cart.mode === "delivery" ? "on" : ""}">🛵 משלוח · ${RESTAURANT.deliveryMinutes} דק'</button></div>${chips([["✓ לתשלום", "pay", ""], ["+ עוד משהו", "goto", "what"]])}`;
-  }, { lead });
+  G.phase = "review"; G.focus = null;
+  const p = E.priceCart(S.cart);
+  ask(`${lead}זו ההזמנה: ${p.count} פריטים, ${money(p.total)}${p.saving ? `, כולל ${money(p.saving)} הנחה` : ""}. איסוף או משלוח?`, () => {
+    const q = E.priceCart(S.cart);
+    return `<div class="sum">${S.cart.lines.map((l) => `<div class="sum-l">${P.itemPh(l.itemId)}<span><b>${l.qty > 1 ? l.qty + "× " : ""}${esc(itemById(l.itemId).name)}${l.person ? ` · ${esc(l.person)}` : ""}</b><small>${esc(E.lineSummary(l))}</small></span><em>${money(E.linePrice(l) * l.qty)}</em><button class="rmx" data-v="rm" data-val="${l.lid}" aria-label="הסרה">×</button></div>`).join("")}
+    ${q.deals.map((d) => `<div class="sum-d">🎉 ${esc(d.name)}<b>−${money(d.gain)}</b></div>`).join("")}<div class="sum-t"><span>סה"כ</span><b>${money(q.total)}</b></div></div>
+    <div class="seg2"><button data-v="mode" data-val="pickup" class="${S.cart.mode !== "delivery" ? "on" : ""}">🛍️ איסוף · ${RESTAURANT.prepMinutes} דק'</button><button data-v="mode" data-val="delivery" class="${S.cart.mode === "delivery" ? "on" : ""}">🛵 משלוח · ${RESTAURANT.deliveryMinutes} דק'</button></div>${chips([["+ עוד מנה", "more"], ["+ עוד שתייה", "moreDrinks"]])}`;
+  }, { say: `${lead}זו ההזמנה: ${p.count} פריטים, ${p.total} שקלים. איסוף או משלוח?` });
 }
-const GOTO = { what: askWhat, sides: askSides, drinks: askDrinks, dessert: askDessert, review: askReview };
-
-// ---------------- answers ----------------
-function update(mut, { quiet } = {}) {
-  const c = E.cloneCart(S.cart);
-  const before = E.cloneCart(S.cart);
-  mut(c);
-  E.diffCarts(before, c).forEach((l) => V.highlight.add(l));
-  setCart(c, { source: "voice" });
-  render();
-  setTimeout(() => V.highlight.clear(), 900);
-  if (!quiet) refreshPanel();
+function next() {
+  switch (G.phase) {
+    case "party": return setParty(1);
+    case "name": return noNames();
+    case "what": return afterDishSkip();
+    case "build": return nextStep();
+    case "sides": return askDrinks();
+    case "drinks": return askDessert();
+    case "dessert": return askDeal();
+    case "deal": return askReview();
+    case "review": return pay();
+  }
 }
-function chooseMain(id) {
-  const it = itemById(id);
+function afterDishSkip() { update((c) => (c.party = Math.max(1, eaters(c) || 1))); afterDish(); }
+function setParty(n) {
+  n = Math.max(1, Math.min(30, n));
+  update((c) => { c.party = n; });
+  G.di = 0;
+  askName(n === 1 ? "מעולה. " : `${n} סועדים, מעולה. `);
+}
+function noNames() { update((c) => { c.noNames = true; }); askWhat(); }
+function pay() {
+  if (!S.cart.lines.length) return askWhat();
+  talk("סגרנו! מעביר אתכם לתשלום");
+  setTimeout(() => { close(); go("checkout"); }, 900);
+}
+function addMain(id) {
   let lid;
-  update((c) => { const l = E.makeLine(id); c.lines.push(l); lid = l.lid; }, { quiet: true });
-  userLine(it.name);
+  update((c) => { const l = E.makeLine(id); l.diner = G.di; l.person = c.names[G.di] || null; c.lines.push(l); lid = l.lid; if (!c.party) c.party = 1; });
+  if (!itemById(id).groups) { G.focus = lid; return finishDish(); }
   startDish(lid);
 }
-function startDish(lid, lead = "") {
-  const line = S.cart.lines.find((l) => l.lid === lid);
-  if (!S.cart.party && G.phase === "what") { G.focus = lid; G.gi = 0; return askParty(lead || `${itemById(line.itemId).name}, בחירה מצוינת. `); }
-  if (!itemById(line.itemId).groups) { G.focus = null; return afterDish(`${lead}${itemById(line.itemId).name} ✓. `); }
-  G.focus = lid; G.gi = 0;
-  askGroup(lead);
+function sameAs(all) {
+  const prev = mains().filter((l) => l.diner !== G.di).pop();
+  if (!prev) return askWhat();
+  const targets = all ? Array.from({ length: party() }, (_, i) => i).filter((i) => !mains().some((l) => l.diner === i)) : [G.di];
+  update((c) => { for (const i of targets) c.lines.push({ ...prev, lid: E.newLid(), qty: 1, diner: i, person: c.names[i] || null, opts: JSON.parse(JSON.stringify(prev.opts)) }); });
+  afterDish(`${targets.length > 1 ? `${targets.length} מנות זהות` : "אותו דבר"} ✓ `);
 }
 
-// Typed or spoken answer.
+// ---------------- answers (voice or typing) ----------------
+const YES = /^(כן|יאללה|סבבה|מעולה|בטח|אוקיי|אוקי|ok|נכון|הלאה|המשך|זהו|זה הכל|זה מספיק|ככה טוב|כמו שמציעים|רגיל|כרגיל|תמשיך|תמשיכי|לא צריך|לא תודה|לא|אין|בלי|דלג)[\s!.]*$/;
+const NO = /^(לא|לא תודה|לא צריך|אין צורך|בלי|לא רוצה)[\s!.]*$/;
+function parseName(t) {
+  t = t.replace(/[.,!?]/g, " ").replace(/^\s*(היי|שלום|אוקיי|כן|אז)\s+/, "").replace(/^\s*(קוראים לי|קוראים לו|קוראים לה|שמי|השם שלי|השם|אני|זה|זאת|זו)\s+/, "").trim();
+  const w = t.split(/\s+/).filter(Boolean);
+  return w.slice(0, w.length > 1 && w[1].length > 1 && w.join(" ").length <= 14 ? 2 : 1).join(" ");
+}
 async function commit(text) {
   text = (text || "").trim();
   if (!text || V.busy) return;
   V.preview = null;
-  userLine(text);
-  if (G.phase === "next" && /אותו (ה)?דבר|כמו (ה)?קודם|אותה (ה)?מנה|גם (לו|לה|להם|לכולם)/.test(text)) return sameDish(/כולם|לכל|כולן|להם/.test(text));
-  const before = E.cloneCart(S.cart);
-  const fl = focusLine();
-  const beforeFocus = fl ? JSON.stringify(fl.opts) : null;
-  const r = E.parse(text, S.cart, { focus: G.phase === "build" ? G.focus : null });
-  const intents = new Set(r.intents);
-  const cart = r.cart;
-  // a number alone answers the party question
-  if (G.phase === "party" && !cart.party) { const n = Number((text.match(/\d+/) || [])[0]); if (n) cart.party = Math.min(40, n); }
-  if (intents.has("repeat")) { const last = ls("last"); if (last?.lines?.length) { cart.lines = last.lines.map((l) => ({ ...E.makeLine(l.itemId, { qty: l.qty }), opts: l.opts })); cart.party = last.party; } }
-  let aiReply = null;
-  const skipWords = /^(כן|לא|סבבה|זהו|הלאה|המשך|רגיל|כרגיל|כמו שמציעים|תדלג|דלג|לא תודה|בלי|ככה טוב|אין|נו|ok|אוקיי)[\s!.]*$/;
-  if (!r.understood && !intents.size && !skipWords.test(text) && !(G.phase === "party" && cart.party)) {
-    V.busy = true; mood("thinking");
-    const t = document.createElement("div"); t.className = "vm a typing"; t.innerHTML = "<p><i></i><i></i><i></i></p>"; el.log.appendChild(t); scroll();
-    const ai = await AI.interpret(text, cart, { learned: V.learned });
-    t.remove(); V.busy = false; mood(null);
-    if (ai) { AI.applyOps(cart, ai.ops, E.makeLine); aiReply = ai.reply; }
-  }
-  E.diffCarts(before, cart).forEach((l) => V.highlight.add(l));
-  const oldIds = new Set(before.lines.map((l) => l.lid));
-  cart.lines.filter((l) => !oldIds.has(l.lid)).forEach((l, j) => { const pv = "pv" + j; if (!V.seen.has(pv)) return; V.seen.add(l.lid); for (const k of [...V.seen]) if (k.startsWith(pv + "|")) V.seen.add(l.lid + k.slice(pv.length)); });
-  for (const k of [...V.seen]) if (k.startsWith("pv")) V.seen.delete(k);
-  setCart(cart, { source: "voice" });
-  render();
-  setTimeout(() => V.highlight.clear(), 900);
-  if (r.ops.length) { mood("happy"); setTimeout(() => mood(V.listening ? "listening" : null), 1100); }
+  heard("🗣️ " + text);
+  const ph = G.phase;
+  if (/לתשלום|לשלם|סיימנו/.test(text) && S.cart.lines.length && !["party", "name"].includes(ph)) return pay();
+  if (ph === "deal") { if (/^(כן|בטח|סבבה|יאללה|אוקיי|למה לא)|תוסיף|תוסיפי|להוסיף/.test(text)) return dealYes(); dealNo(); if (NO.test(text) || YES.test(text)) return; return commit(text); }
+  if (ph === "what" && /אותו (ה)?דבר|כמו (ה)?קודם|אותה (ה)?מנה|גם (לו|לה|להם|לכולם)/.test(text)) return sameAs(/כולם|לכל|כולן|להם/.test(text));
+  if (ph === "name" && /בלי שמות|לא משנה|דלג|תדלג/.test(text)) return noNames();
+  if (ph === "name" && YES.test(text)) return askWhat();
 
-  if (/לתשלום/.test(text) && S.cart.lines.length) { bubble("סגרנו! מעבירה אתכם לתשלום 🙌"); talk("סגרנו! מעבירה אתכם לתשלום"); setTimeout(() => { close(); go("checkout"); }, 1300); return; }
-  if (intents.has("done") && S.cart.lines.length) {
-    if (G.phase === "build") { G.gi++; return askGroup(); }
-    if (G.phase === "next") return askSides();
-    if (["what", "party"].includes(G.phase)) return askReview();
-  }
-  const lead = aiReply ? aiReply + " " : "";
-  const newMains = cart.lines.filter((l) => !oldIds.has(l.lid) && ["main", "kids"].includes(itemById(l.itemId).kind));
-  const said = r.ops.filter((o) => !/סועד/.test(o));
+  const r = E.parse(text, S.cart, { focus: ph === "build" ? G.focus : null });
+  const cart = keepMeta(r.cart);
+  const oldIds = new Set(S.cart.lines.map((l) => l.lid));
+  const newMains = cart.lines.filter((l) => !oldIds.has(l.lid) && isMain(l));
 
-  if (G.phase === "party") {
-    if (!S.cart.party) return askParty(lead || "לא הבנתי כמה. ");
-    const msg = `${S.cart.party === 1 ? "מושלם" : S.cart.party + " סועדים, מעולה"}. `;
-    if (G.focus && focusLine()) return askGroup(msg + (S.cart.party > 1 ? "נתחיל מהמנה הראשונה. " : ""));
-    return eaters() ? afterDish(msg) : askWhat(msg);
+  if (ph === "party") {
+    const n = (cart.party && cart.party !== S.cart.party ? cart.party : 0) || Number((text.match(/\d+/) || [])[0]) || (/רק אני|לבד|אחד|אחת/.test(text) ? 1 : 0);
+    if (n) return setParty(n);
   }
-  if (newMains.length) {
-    if (!S.cart.party && G.phase === "what" && newMains.length === 1 && newMains[0].qty === 1 && said.length <= 1) return startDish(newMains[0].lid);
-    if (!S.cart.party) update((c) => (c.party = eaters(c)), { quiet: true });
-    const detailed = newMains.length > 1 || newMains[0].qty > 1 || said.length > 1;
-    if (detailed) { G.focus = null; return afterDish(`${lead}רשמתי: ${said.slice(0, 5).join(", ")}. `); }
-    return startDish(newMains[0].lid, lead);
+  if (ph === "name" && !newMains.length) {
+    const nm = parseName(text);
+    if (nm) { setName(G.di, nm); return askWhat(`נעים מאוד ${nm}! `); }
   }
-  if (G.phase === "build") {
-    const line = focusLine();
-    const groups = line ? groupsOf(line) : [];
-    let changed = -1;
-    if (line && beforeFocus !== JSON.stringify(line.opts)) {
-      const old = JSON.parse(beforeFocus);
-      groups.forEach((g, i) => { if (JSON.stringify(old[g]) !== JSON.stringify(line.opts[g])) changed = Math.max(changed, i); });
+  if (ph === "review" && !r.ops.length && (r.intents.includes("pickup") || r.intents.includes("delivery") || /איסוף|אאסוף|משלוח|תשלחו/.test(text))) {
+    const mode = r.intents.includes("delivery") || /משלוח|תשלחו/.test(text) ? "delivery" : "pickup";
+    update((c) => (c.mode = mode)); drawOpts();
+    return reask(`${mode === "delivery" ? "משלוח" : "איסוף"} ✓ להגיד "לתשלום", או ללחוץ למטה`);
+  }
+  // the answer changed the order
+  if (r.ops.length || newMains.length) {
+    newMains.forEach((l, i) => { l.diner = G.di + i; l.person = cart.names[G.di + i] || null; });
+    if (!cart.party) cart.party = Math.max(1, eaters(cart));
+    const fl = focusLine();
+    const before = fl ? JSON.stringify(fl.opts) : null;
+    setCart(cart, { source: "voice" });
+    if (newMains.length && ["name", "what", "party"].includes(ph)) {
+      const said = r.ops.filter((o) => !/סועד/.test(o));
+      if (newMains.length === 1) {
+        // skip the questions the sentence already answered ("bowl with chicken, no onion")
+        const line = newMains[0];
+        const txt = said.join(" ");
+        G.skip = new Set();
+        stepsOf(line).forEach((st, i) => { if (st.groups.some((g) => OPTIONS[g].items.some((o) => txt.includes(o.name)))) G.skip.add(i); });
+        G.focus = line.lid; G.si = 0; G.touched = new Set(); G.phase = "build";
+        return askStep();
+      }
+      return afterDish(`רשמתי: ${said.slice(0, 4).join(", ")} ✓ `);
     }
-    if (changed >= 0) G.gi = Math.max(G.gi + 1, changed + 1);
-    else if (skipWords.test(text) || aiReply) G.gi++;
-    return askGroup(lead);
-  }
-  if (["sides", "drinks", "dessert"].includes(G.phase)) {
-    const next = { sides: askDrinks, drinks: askDessert, dessert: askReview }[G.phase];
-    if (intents.has("done") || intents.has("no") || skipWords.test(text)) return next(lead);
-    if (said.length) {
-      if (G.phase === "dessert") return askReview(`${lead}${said.join(", ")} ✓. `);
-      return reask(`${lead}${said.join(", ")} ✓ עוד משהו?`);
+    if (ph === "build") {
+      const line = focusLine();
+      if (line && before !== JSON.stringify(line.opts)) {
+        const steps = stepsOf(line);
+        const old = JSON.parse(before);
+        let changed = -1;
+        steps.forEach((st, i) => { if ([...st.groups, ...(st.extras || [])].some((g) => JSON.stringify(old[g] || []) !== JSON.stringify(line.opts[g] || []))) changed = Math.max(changed, i); });
+        if (changed >= G.si) { G.si = changed; return nextStep(); }
+        drawOpts(); render(); return reask(`${r.ops.slice(0, 3).join(", ")} ✓`);
+      }
     }
+    if (["sides", "drinks", "dessert"].includes(ph)) { drawOpts(); render(); return reask(`${r.ops.slice(0, 3).join(", ")} ✓ עוד משהו?`); }
+    if (ph === "review") { drawOpts(); render(); return reask(r.intents.includes("delivery") || r.intents.includes("pickup") ? `${S.cart.mode === "delivery" ? "משלוח" : "איסוף"} ✓ להגיד "לתשלום"?` : `${r.ops.slice(0, 3).join(", ")} ✓`); }
+    render(); drawOpts(); return listenSoon();
   }
-  if (G.phase === "review" && (intents.has("pickup") || intents.has("delivery"))) { return reask(`${S.cart.mode === "delivery" ? "משלוח" : "איסוף"} ✓ אפשר ללחוץ "לתשלום" או להגיד "לתשלום".`); }
-  if (aiReply) { bubble(aiReply); talk(aiReply); scroll(); return; }
-  if (!r.understood) reask("לא בטוח שהבנתי 🙂 אפשר לבחור מהאפשרויות או להגיד את זה אחרת.");
-  else listenSoon();
+  if (YES.test(text) || r.intents.includes("done") || r.intents.includes("no")) return next();
+  // something the quick parser did not get: ask Claude (when available)
+  V.busy = true; el.root.classList.add("thinking");
+  const ai = await AI.interpret(text, S.cart, { learned: V.learned });
+  V.busy = false; el.root.classList.remove("thinking");
+  if (ai) {
+    const c = keepMeta(E.cloneCart(S.cart));
+    AI.applyOps(c, ai.ops, E.makeLine);
+    setCart(c, { source: "voice" }); drawOpts(); render();
+    if (ai.reply) return reask(ai.reply);
+  }
+  reask("לא בטוח שהבנתי 🙂 אפשר להגיד את זה אחרת, או ללחוץ על תשובה.");
+}
+// A short reply on the same question, then listen again.
+function reask(text) {
+  el.qtext.textContent = text;
+  talk(text);
 }
 
-// Partial transcript (voice or typing): preview cart with stable ids.
+function dealYes() { const n = G.deal; if (n) update((c) => { c.lines.push(E.makeLine(n.itemId, { qty: n.qty })); c.upsold = (c.upsold || 0) + 1; }); askReview("הוספתי 🎉 "); }
+function dealNo() { askReview(); }
+
+// Live preview while the customer is still talking or typing.
 function partial(text) {
   el.live.textContent = text;
   el.live.hidden = !text;
-  if (!text.trim()) { V.preview = null; render(); return; }
+  if (!text.trim() || ["party", "name"].includes(G.phase)) { if (V.preview) { V.preview = null; render(); } return; }
   const r = E.parse(text, S.cart, { partial: true, focus: G.phase === "build" ? G.focus : null });
-  const known = new Set(S.cart.lines.map((l) => l.lid));
-  let j = 0;
-  r.cart.lines.forEach((l) => { if (!known.has(l.lid)) l.lid = "pv" + j++; });
-  V.preview = r.cart;
+  V.preview = r.ops.length ? r.cart : null;
   render();
 }
 
-// ---------------- mic ----------------
-function mic() {
-  if (Speech.SP.listening) { V.handsFree = false; Speech.stop(); return; }
-  if (!Speech.SP.canListen) return noMic();
-  V.handsFree = true;
-  clearTimeout(V.talkTimer); V.talkId++;
-  el.root.classList.remove("talking");
-  startListening(true);
-}
-
-// ---------------- scripted demo (works on any device) ----------------
-const SCRIPT = ["טורטיה", "אנחנו ארבעה", "קמח מלא", "עוף", "אורז מקסיקני", "שחורה", "בלי בצל", "גוואקמולה", "צ'יפוטלה ושום", "חריף", "קערה עם אנטריקוט בלי אורז חריף", "שתי מנות ילדים", "נאצ'וס גראנדה", "זהו", "שתי קולה זירו", "זהו", "צ'ורוס", "איסוף"];
+// ---------------- scripted demo ----------------
+const SCRIPT = ["אנחנו ארבעה", "דני", "טורטיה", "אנטריקוט", "כן", "בלי בצל ועם גוואקמולה", "צ'יפוטלה חריף", "מיכל", "קערה עם עוף", "כן", "הלאה", "עדין", "יואב", "אותו דבר לכולם", "טבעות בצל וכדורי פירה", "זהו", "ארבע קולה", "זהו", "צ'ורוס", "לא תודה", "איסוף"];
 async function runDemo() {
-  V.demo = true;
-  el.demoBar.hidden = false;
+  V.demo = true; el.demoBar.hidden = false;
   for (const line of SCRIPT) {
     if (!V.open || !V.demo) break;
-    await wait(1100);
-    mood("listening");
+    await wait(1500);
+    el.root.classList.add("listening");
     const words = line.split(" ");
-    for (let i = 1; i <= words.length; i++) { if (!V.demo) break; partial(words.slice(0, i).join(" ")); await wait(230 + Math.random() * 90); }
-    await wait(300);
-    partial(""); mood(null);
-    await commit(line);
-    await wait(700 + Math.min(1200, line.length * 20));
+    for (let i = 1; i <= words.length; i++) { if (!V.demo) break; partial(words.slice(0, i).join(" ")); await wait(260); }
+    await wait(250);
+    el.root.classList.remove("listening");
+    partial(""); await commit(line);
+    await wait(900);
   }
-  V.demo = false;
-  el.demoBar.hidden = true;
+  V.demo = false; el.demoBar.hidden = true;
 }
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------------- open / close ----------------
 export function open({ demo, listen } = {}) {
   if (V.open) return;
   V.open = true;
-  V.handsFree = !!listen && !demo && Speech.SP.canListen;
-  V.needTap = false; V.retries = 0;
-  micUI(false);
   el.root.hidden = false;
   document.body.classList.add("voice-open");
-  el.log.innerHTML = "";
-  if (demo) { setCart(E.emptyCart(), { source: "voice" }); V.seen.clear(); }
-  render();
+  V.handsFree = !!listen && !demo && Speech.SP.canListen;
+  V.needTap = false; V.retries = 0;
+  V.t0 = Date.now(); clearInterval(V.clock); V.clock = setInterval(tick, 1000); tick();
+  micUI(false);
+  if (demo) { setCart({ ...E.emptyCart(), names: [] }, { source: "voice" }); V.seen.clear(); }
   const c = S.cart;
-  const last = ls("last");
-  if (demo) bubble("הדגמה: משפחה של 4 מזמינה, תשובה אחרי תשובה 👇");
-  if (!c.lines.length && last?.lines?.length && !demo) {
-    G.phase = "what";
-    ask("היי, טוב לראות אותך שוב! להזמין כמו בפעם הקודמת?", (p) => { p.innerHTML = chips([["✓ כמו בפעם הקודמת", "repeat", ""], ["משהו אחר", "goto", "what"]]); });
-  } else if (!c.lines.length) askWhat("היי, אני פוגי 🌮 ");
-  else {
-    const step = E.currentStep(c);
-    ({ party: () => askWhat(), mains: () => afterDish("ממשיכים מאיפה שעצרנו. "), sides: () => askSides("ממשיכים. "), drinks: () => askDrinks("ממשיכים. "), dessert: () => askDessert("ממשיכים. "), review: () => askReview() }[step] || askWhat)();
-  }
+  G.focus = null; G.di = 0;
+  if (!c.lines.length) askParty("היי, אני פוגי 🌮 ");
+  else if (eaters() < party()) afterDish("ממשיכים מאיפה שעצרנו. ");
+  else askSides("ממשיכים. ");
   if (demo) runDemo();
-  // No voice to speak the first question: open the mic right away, inside the tap.
   else if (V.handsFree && !(V.speakOn && Speech.SP.canSpeak)) startListening(true);
 }
+function tick() { const s = Math.floor((Date.now() - V.t0) / 1000); el.timer.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
 export function close() {
   V.open = false; V.demo = false; V.handsFree = false; V.talkId++;
+  clearInterval(V.clock);
   Speech.abort(); Speech.hush();
   el.root.hidden = true;
   document.body.classList.remove("voice-open");
   V.preview = null;
 }
 
-function sameDish(all) {
-  const last = [...S.cart.lines].reverse().find((l) => itemById(l.itemId).groups);
-  if (!last) return askWhat();
-  const n = all ? Math.max(1, (S.cart.party || 1) - eaters()) : 1;
-  update((c) => { const l = c.lines.find((x) => x.lid === last.lid); l.qty += n; }, { quiet: true });
-  afterDish(`${n > 1 ? `${n} מנות זהות` : "עוד אחת זהה"} ✓. `);
-}
-
 function onClick(e) {
   const b = e.target.closest("[data-v]");
-  if (!b || b.closest(".past")) return;
-  const v = b.dataset.v, val = b.dataset.val, id = b.dataset.id;
-  if (!["mic", "speak", "close", "stop-demo", "demo"].includes(v)) { Speech.abort(); partial(""); }
-  if (v === "close") close();
-  else if (v === "mic") mic();
-  else if (v === "pick") { if (["what", "next"].includes(G.phase)) chooseMain(id); else commit(itemById(id).name); }
-  else if (v === "party") { const n = Number(val); userLine(n === 1 ? "רק אני" : `${n}`); update((c) => (c.party = n), { quiet: true }); if (G.focus && focusLine()) askGroup(`${n === 1 ? "מושלם" : n + " סועדים, מעולה"}. `); else afterDish(); }
-  else if (v === "opt") {
-    const g = b.dataset.g, def = OPTIONS[g];
-    const extra = g !== groupsOf(focusLine() || { itemId: "tortilla" })[G.gi]; // XL / premium shown inside another step
-    const multi = (def.max > 1 && g !== "protein") || extra;
-    update((c) => {
-      const l = c.lines.find((x) => x.lid === G.focus);
-      if (!l) return;
-      const sel = l.opts[g] || (l.opts[g] = []);
-      if (g === "size") l.opts.size = sel.includes(val) ? ["regular"] : [val];
-      else if (!multi) l.opts[g] = [val];
-      else if (sel.includes(val)) l.opts[g] = sel.filter((x) => x !== val);
-      else if (sel.length < def.max) sel.push(val);
-      else toast(`עד ${def.max}`);
-    }, { quiet: !multi });
-    if (!multi) { userLine(optionById(g, val).name); G.gi++; askGroup(); }
+  if (!b) return;
+  const v = b.dataset.v, val = b.dataset.val;
+  if (!["mic", "speak", "close", "stop-demo", "demo", "kb"].includes(v)) { Speech.abort(); partial(""); }
+  if (v === "close") return close();
+  if (v === "mic") {
+    if (Speech.SP.listening) { V.handsFree = false; Speech.stop(); return; }
+    if (!Speech.SP.canListen) return noMic();
+    V.handsFree = true; V.talkId++; el.root.classList.remove("talking");
+    return startListening(true);
   }
-  else if (v === "none") { update((c) => { const l = c.lines.find((x) => x.lid === G.focus); if (l) l.opts[val] = []; }, { quiet: true }); userLine("בלי"); G.gi++; askGroup(); }
-  else if (v === "all") update((c) => { const l = c.lines.find((x) => x.lid === G.focus); if (l) l.opts.toppings = OPTIONS.toppings.items.map((o) => o.id).filter((x) => x !== "jalapeno"); });
-  else if (v === "next") { const l = focusLine(); const g = val; userLine(OPTIONS[g].max > 1 && g !== "protein" ? (l?.opts[g]?.map((x) => optionById(g, x).name).join(", ") || "בלי") : "כמו שמציעים"); G.gi++; askGroup(); }
-  else if (v === "back") { G.gi = Math.max(0, G.gi - 1); askGroup(); }
-  else if (v === "same" || v === "sameAll") { userLine(v === "sameAll" ? "אותו דבר לכולם" : "אותו דבר"); sameDish(v === "sameAll"); }
-  else if (v === "goto") { if (val === "what") G.focus = null; userLine(b.textContent.replace(/[←→]/g, "").trim()); GOTO[val]?.(); }
-  else if (v === "inc" || v === "dec") update((c) => { const ex = c.lines.find((l) => l.itemId === id); if (v === "inc") { if (ex) ex.qty++; else c.lines.push(E.makeLine(id)); } else if (ex) { ex.qty--; if (!ex.qty) c.lines = c.lines.filter((x) => x !== ex); } });
-  else if (v === "mode") update((c) => (c.mode = val));
-  else if (v === "pay") { if (!S.cart.lines.length) return; close(); go("checkout"); }
-  else if (v === "repeat") commit("כמו בפעם הקודמת");
-  else if (v === "rm") { if (b.dataset.lid === G.focus) G.focus = null; update((c) => (c.lines = c.lines.filter((l) => l.lid !== b.dataset.lid)), { quiet: true }); }
-  else if (v === "nudge") { update((c) => { c.lines.push(E.makeLine(id, { qty: Number(b.dataset.q) || 1 })); c.upsold = (c.upsold || 0) + 1; }); toast("נוסף, והמחיר עודכן לפי המבצע 🎉"); }
-  else if (v === "speak") { V.speakOn = !V.speakOn; ls("speak", V.speakOn); b.setAttribute("aria-pressed", String(V.speakOn)); b.textContent = V.speakOn ? "🔊" : "🔈"; if (!V.speakOn) Speech.hush(); }
-  else if (v === "stop-demo") { V.demo = false; el.demoBar.hidden = true; }
-  else if (v === "demo") { if (!V.demo) { setCart(E.emptyCart(), { source: "voice" }); V.seen.clear(); el.log.innerHTML = ""; bubble("הדגמה: משפחה של 4 מזמינה, תשובה אחרי תשובה 👇"); askWhat(); runDemo(); } }
+  if (v === "kb") { V.kb = !V.kb; el.kbRow.hidden = !V.kb; if (V.kb) el.input.focus(); return; }
+  if (v === "next") return next();
+  if (v === "party") return setParty(Number(val));
+  if (v === "nonames") return noNames();
+  if (v === "main") { heard("👆 " + itemById(val).name); return addMain(val); }
+  if (v === "same" || v === "sameAll") return sameAs(v === "sameAll");
+  if (v === "opt") return pickOpt(b.dataset.g, val);
+  if (v === "inc" || v === "dec") {
+    update((c) => { const ex = c.lines.find((l) => l.itemId === val); if (v === "inc") { if (ex) ex.qty++; else c.lines.push(E.makeLine(val)); } else if (ex) { ex.qty--; if (!ex.qty) c.lines = c.lines.filter((x) => x !== ex); } });
+    return drawOpts();
+  }
+  if (v === "dealYes") return dealYes();
+  if (v === "dealNo") return dealNo();
+  if (v === "mode") { update((c) => (c.mode = val)); drawOpts(); return reask(`${val === "delivery" ? "משלוח" : "איסוף"} ✓ אפשר לשלם`); }
+  if (v === "more") { G.di = party(); update((c) => { c.party = party() + 1; }); return S.cart.noNames ? askWhat("עוד מנה? ") : askName("עוד מנה? "); }
+  if (v === "moreDrinks") return askDrinks();
+  if (v === "rm") { update((c) => (c.lines = c.lines.filter((l) => l.lid !== val))); return drawOpts(); }
+  if (v === "diner") { const i = Number(val); const l = mains().find((x) => x.diner === i); G.di = i; if (l) return startDish(l.lid, `נעדכן את המנה של ${l.person || dinerName(i)}. `); return S.cart.names?.[i] || S.cart.noNames ? askWhat() : askName(); }
+  if (v === "speak") { V.speakOn = !V.speakOn; ls("speak", V.speakOn); b.setAttribute("aria-pressed", String(V.speakOn)); b.textContent = V.speakOn ? "🔊" : "🔇"; if (!V.speakOn) Speech.hush(); return; }
+  if (v === "stop-demo") { V.demo = false; el.demoBar.hidden = true; return; }
+  if (v === "demo") { if (!V.demo) { close(); open({ demo: true }); } }
+}
+function pickOpt(g, val) {
+  const line = focusLine();
+  if (!line) return;
+  const def = OPTIONS[g];
+  const st = stepsOf(line)[G.si];
+  const isSingle = (x) => OPTIONS[x].max === 1 || x === "protein"; // one meat per tap; "half and half" works by voice
+  const single = isSingle(g);
+  update((c) => {
+    const l = c.lines.find((x) => x.lid === G.focus);
+    const sel = l.opts[g] || (l.opts[g] = []);
+    if (val === "__none") l.opts[g] = [];
+    else if (g === "size") l.opts.size = sel.includes(val) ? ["regular"] : [val];
+    else if (single) l.opts[g] = [val];
+    else if (sel.includes(val)) l.opts[g] = sel.filter((x) => x !== val);
+    else if (sel.length < def.max) sel.push(val);
+    else toast(`עד ${def.max}`);
+  });
+  drawOpts();
+  if (!st || !st.groups.includes(g) || !single) return;
+  G.touched.add(g);
+  const own = st.groups.filter((x) => itemById(line.itemId).groups.includes(x));
+  if (own.every((x) => isSingle(x) && G.touched.has(x))) setTimeout(nextStep, 280);
 }
 
 export async function mount() {
   const root = document.createElement("div");
   root.id = "voice";
   root.hidden = true;
-  root.innerHTML = `<div class="v-wrap" role="dialog" aria-label="הזמנה קולית">
-    <header class="v-head"><div class="v-brand"><b>${esc(RESTAURANT.name)}</b><small>הזמנה קולית</small></div><ol class="v-steps" aria-label="שלבי ההזמנה"></ol>
-      <div class="v-tools"><button data-v="demo" class="v-ic" title="הדגמה" aria-label="הדגמה">▶</button><button data-v="speak" class="v-ic" aria-pressed="${V.speakOn}" aria-label="קול">${V.speakOn ? "🔊" : "🔈"}</button><button data-v="close" class="v-ic" aria-label="סגירה">×</button></div></header>
-    <div class="v-body">
-      <section class="v-talk">
-        <div class="v-stage">${mascot()}</div>
-        <div class="v-log" aria-live="polite"></div>
-        <div class="v-live" hidden></div>
-        <div class="v-demo" hidden><span>▶ הדגמה רצה…</span><button data-v="stop-demo">עצירה</button></div>
-        <form class="v-input"><button type="button" class="v-mic" data-v="mic" aria-pressed="false" aria-label="דיבור"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg></button><div class="v-in"><small class="v-hint">לחצו ודברו</small><input placeholder="או הקלידו… למשל: טורטיה עוף בלי בצל" aria-label="תשובה"></div></form>
-      </section>
-      <section class="v-tray" aria-label="המגש שלך"><h2>המגש שלך</h2><div class="tray"></div><div class="v-nudge" hidden></div></section>
-      <aside class="v-receipt"><div class="vr"></div><button class="primary big block v-pay" data-v="pay">לסיכום ותשלום</button></aside>
-    </div></div>`;
+  root.innerHTML = `<div class="call" role="dialog" aria-label="שיחה קולית עם פוגי">
+    <header class="call-h"><button class="ci" data-v="close" aria-label="סיום שיחה">✕</button><div class="call-t"><b><i class="rec"></i> שיחה עם פוגי</b><small><span class="timer">00:00</span> · ${esc(RESTAURANT.name)}</small></div><span class="call-total" hidden></span><button class="ci" data-v="demo" title="הדגמה" aria-label="הדגמה">▶</button><button class="ci" data-v="speak" aria-pressed="${V.speakOn}" aria-label="קול">${V.speakOn ? "🔊" : "🔇"}</button></header>
+    <nav class="diners" hidden aria-label="סועדים"></nav>
+    <section class="stage" aria-live="polite"></section>
+    <div class="agent"><span class="ag-av">${mascot()}</span><div class="ag-b"><p class="qtext"></p><p class="heard" hidden></p></div></div>
+    <div class="opts"></div>
+    <div class="v-demo" hidden><span>▶ הדגמה: משפחה של 4 מזמינה בקול</span><button data-v="stop-demo">עצירה</button></div>
+    <footer class="call-f">
+      <div class="live" hidden></div>
+      <form class="kb-row" hidden><input placeholder="הקלידו… למשל: טורטיה עוף בלי בצל" aria-label="הקלדה" enterkeyhint="send"><button>שליחה</button></form>
+      <div class="ctrl"><button class="ci kb" data-v="kb" aria-label="מקלדת">⌨️</button><button class="mic" data-v="mic" aria-pressed="false" aria-label="מיקרופון"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg></button><button class="nextb" data-v="next">הלאה ←</button></div>
+      <p class="status"></p><small class="save"></small>
+    </footer></div>`;
   document.body.appendChild(root);
-  Object.assign(el, { root, steps: root.querySelector(".v-steps"), tray: root.querySelector(".tray"), receipt: root.querySelector(".vr"), log: root.querySelector(".v-log"), live: root.querySelector(".v-live"), stage: root.querySelector(".v-stage"), input: root.querySelector(".v-input input"), mic: root.querySelector(".v-mic"), micHint: root.querySelector(".v-hint"), nudge: root.querySelector(".v-nudge"), pay: root.querySelector(".v-pay"), demoBar: root.querySelector(".v-demo") });
+  Object.assign(el, { root, stage: $(".stage", root), diners: $(".diners", root), qtext: $(".qtext", root), heard: $(".heard", root), opts: $(".opts", root), live: $(".live", root), mic: $(".mic", root), next: $(".nextb", root), status: $(".status", root), total: $(".call-total", root), save: $(".save", root), timer: $(".timer", root), kbRow: $(".kb-row", root), input: $(".kb-row input", root), demoBar: $(".v-demo", root) });
   root.addEventListener("click", onClick);
   root.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
   root.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (e.target.dataset.form === "party") { const n = Number(e.target.querySelector("input").value); if (n > 0) { userLine(String(n)); update((c) => (c.party = Math.min(40, n)), { quiet: true }); if (G.focus && focusLine()) askGroup(`${n} סועדים, מעולה. `); else afterDish(); } return; }
+    const f = e.target;
+    if (f.dataset.form === "party") { const n = Number(f.querySelector("input").value); if (n > 0) setParty(n); return; }
+    if (f.dataset.form === "name") { const nm = parseName(f.querySelector("input").value); if (nm) { setName(G.di, nm); askWhat(`נעים מאוד ${nm}! `); } return; }
     const t = el.input.value; el.input.value = ""; partial(""); commit(t);
   });
   el.input.addEventListener("input", () => partial(el.input.value));

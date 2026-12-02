@@ -159,7 +159,7 @@ async function placeOrder(e) {
   const order = {
     num, t: Date.now(), status: "new", name, phone: phone.replace(/\d(?=\d{3})/g, "•"), mode: S.cart.mode || "pickup", address: $("#co-addr")?.value || "", note: $("#co-note").value || "",
     party: S.cart.party || null, voice: S.voiceUsed, total: p.total, full: p.full, saving: p.saving, deals: p.deals.map((d) => d.name),
-    lines: S.cart.lines.map((l) => ({ name: itemById(l.itemId).name, itemId: l.itemId, qty: l.qty, summary: E.lineSummary(l), price: E.linePrice(l) * l.qty, opts: l.opts })),
+    lines: S.cart.lines.map((l) => ({ name: itemById(l.itemId).name, person: l.person || null, itemId: l.itemId, qty: l.qty, summary: E.lineSummary(l), price: E.linePrice(l) * l.qty, opts: l.opts })),
     upsold: S.cart.upsold || 0,
   };
   ls("last", { lines: S.cart.lines, party: S.cart.party });
