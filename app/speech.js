@@ -59,57 +59,80 @@ export async function init() {
 
 // ---------- listening ----------
 // h: { onPartial(text), onFinal(text), onState(state, reason) }
+// Listening like a person: a pause of a second or two doesn't end your turn.
+// We keep the mic open, collect everything you say, and only hand it over after
+// a real silence (SILENCE ms after your last word). If the browser stops on its
+// own (it likes to after short pauses), we quietly start it again.
+const SILENCE = 1900;      // after the last word
+const NOTHING_YET = 30000; // nobody spoke at all: stop quietly after this long
 export function listen(h) {
   abort();
   const me = (cur = { h, done: false });
   const state = (s, reason) => { if (cur !== me) return; SP.listening = s === "listening"; h.onState?.(s, reason); };
+  let said = "", live = "", quiet = null;
+  const deliver = () => {
+    if (me.done || cur !== me) return;
+    const text = (said + " " + live).replace(/\s+/g, " ").trim();
+    if (!text) return;
+    me.done = true; clearTimeout(quiet);
+    try { me.kill?.(); } catch (e) {}
+    state("idle", "stopped");
+    h.onFinal?.(text);
+  };
+  const heard = () => { clearTimeout(quiet); quiet = setTimeout(deliver, SILENCE); h.onPartial?.((said + " " + live).replace(/\s+/g, " ").trim()); };
   if (dict) {
     const offs = [
-      dict.onPartial(({ text }) => cur === me && h.onPartial?.(text)),
-      dict.onFinal(({ text }) => { if (cur !== me || me.done) return; me.done = true; h.onFinal?.(text); dict.stop().catch(() => {}); }),
-      dict.onState(({ state: s, reason }) => { if (s === "idle") offs.forEach((f) => f?.()); state(s === "starting" ? "listening" : s, reason); }),
+      dict.onPartial(({ text }) => { if (cur !== me || me.done) return; live = text; heard(); }),
+      dict.onFinal(({ text }) => { if (cur !== me || me.done) return; said += " " + text; live = ""; heard(); }),
+      dict.onState(({ state: s, reason }) => { if (s === "idle") { offs.forEach((f) => f?.()); if (!me.done && (said || live)) return deliver(); } state(s === "starting" ? "listening" : s, reason); }),
     ];
-    me.stop = () => dict.stop().catch(() => {});
-    me.abort = () => { me.done = true; dict.stop().catch(() => {}); };
+    me.kill = () => dict.stop().catch(() => {});
+    me.stop = () => deliver() ?? dict.stop().catch(() => {});
+    me.abort = () => { me.done = true; clearTimeout(quiet); dict.stop().catch(() => {}); };
     state("listening");
     dict.start({ language: "he" }).catch((e) => { offs.forEach((f) => f?.()); state("idle", e?.code === "not_granted" ? "not-allowed" : e?.code || "error"); if (e?.code === "not_granted") { dict = null; SP.canListen = !!SR; SP.kind = SR ? "browser" : null; } });
     return me;
   }
   if (!SR) { state("idle", "unsupported"); return me; }
-  const r = (rec = new SR());
-  r.lang = "he-IL"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-  let finalText = "", lastPartial = "", err = null;
-  r.onstart = () => state("listening");
-  r.onresult = (e) => {
-    let interim = "";
-    for (let i = e.resultIndex; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) finalText += x[0].transcript + " "; else interim += x[0].transcript; }
-    lastPartial = (finalText + interim).trim();
-    if (cur === me && !me.done) h.onPartial?.(lastPartial);
+  const t0 = Date.now();
+  let r = null, restarts = 0;
+  const run = () => {
+    const x = (r = rec = new SR());
+    x.lang = "he-IL"; x.interimResults = true; x.continuous = true; x.maxAlternatives = 1;
+    let fin = "", err = null;
+    x.onstart = x.onaudiostart = () => state("listening");
+    x.onresult = (e) => {
+      if (cur !== me || me.done) return;
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) { const y = e.results[i]; if (y.isFinal) fin += y[0].transcript + " "; else interim += y[0].transcript; }
+      live = (fin + interim).trim();
+      heard();
+    };
+    x.onerror = (e) => { err = e.error; };
+    x.onend = () => {
+      if (rec === x) rec = null;
+      if (me.done || cur !== me) return;
+      // what this session heard becomes part of the turn
+      if (live) { said += " " + live; live = ""; }
+      if (err && !["no-speech", "aborted"].includes(err)) { if (said.trim()) return deliver(); me.done = true; return state("idle", err); }
+      // the browser stopped by itself: keep listening (unless nobody has spoken for a long time)
+      if (!said.trim() && Date.now() - t0 > NOTHING_YET) { me.done = true; return state("idle", "no-speech"); }
+      if (restarts++ > 40) { if (said.trim()) return deliver(); me.done = true; return state("idle", "no-speech"); }
+      setTimeout(() => { if (!me.done && cur === me) { try { run(); } catch (e) { if (said.trim()) deliver(); else { me.done = true; state("idle", "busy"); } } } }, 120);
+    };
+    x.start();
   };
-  r.onerror = (e) => { err = e.error; };
-  r.onend = () => {
-    if (rec === r) rec = null;
-    const text = (finalText.trim() || lastPartial).trim();
-    const aborted = me.done;
-    me.done = true;
-    state("idle", err || (aborted ? "aborted" : "stopped"));
-    if (!aborted && text && cur === me) h.onFinal?.(text);
-  };
-  me.stop = () => { try { r.stop(); } catch (e) {} };
-  me.abort = () => { me.done = true; try { r.abort(); } catch (e) {} };
-  // Safari doesn't always fire "start", so we show "listening" right away and
-  // only report real errors (it worked before without waiting for that event).
-  r.onaudiostart = () => state("listening");
-  try { r.start(); }
+  me.kill = () => { try { r?.stop(); } catch (e) {} };
+  me.stop = () => { if (said.trim() || live.trim()) deliver(); else { me.done = true; try { r?.stop(); } catch (e) {} state("idle", "stopped"); } };
+  me.abort = () => { me.done = true; clearTimeout(quiet); try { r?.abort(); } catch (e) {} };
+  try { run(); }
   catch (e) {
     if (e?.name === "NotAllowedError") { me.done = true; state("idle", "not-allowed"); return me; }
-    // a previous session still closing: try again in a moment
-    setTimeout(() => { if (cur === me && !me.done) { try { r.start(); state("listening"); } catch (e2) { me.done = true; state("idle", "busy"); } } }, 350);
+    setTimeout(() => { if (cur === me && !me.done) { try { run(); } catch (e2) { me.done = true; state("idle", "busy"); } } }, 350);
     return me;
   }
-state("listening");
-  // soft safety: a silent session with no result at all for 15s is closed quietly
-  setTimeout(() => { if (cur === me && !me.done && !lastPartial) { me.done = true; try { r.abort(); } catch (e) {} state("idle", "no-speech"); } }, 15000);
+  // Safari doesn't always fire "start", so we show "listening" right away
+  state("listening");
   return me;
 }
 export const stop = () => cur?.stop?.();
