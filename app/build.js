@@ -28,4 +28,6 @@ const js = `"use strict";\nglobalThis.__PHOTO_KEYS = ${JSON.stringify(photos.map
 const html = fs.readFileSync(path.join(HERE, "shell.html"), "utf8").replace("/*CSS*/", () => fs.readFileSync(path.join(HERE, "app.css"), "utf8") + "\n" + photoCSS).replace("/*JS*/", () => js.replace(/<\/script/gi, "<\\/script"));
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);
+// the agent that runs on any restaurant site (served at /agent.js)
+fs.copyFileSync(path.join(HERE, "agent.js"), path.join(path.dirname(out), "agent.js"));
 console.log(`built ${out} (${(html.length / 1024).toFixed(0)} KB)`);

@@ -24,7 +24,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).end();
   const { system, tools, messages } = req.body || {};
   // Keep the proxy narrow: a short conversation, our tool shapes, bounded sizes.
-  if (typeof system !== "string" || system.length > 40000 || !Array.isArray(messages) || !messages.length || messages.length > 40 || JSON.stringify(messages).length > 120000 || !Array.isArray(tools) || tools.length > 20) {
+  if (typeof system !== "string" || system.length > 40000 || !Array.isArray(messages) || !messages.length || messages.length > 60 || JSON.stringify(messages).length > 200000 || !Array.isArray(tools) || tools.length > 20) {
     return res.status(400).json({ error: "bad_request" });
   }
   try {
