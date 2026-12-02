@@ -1,10 +1,10 @@
 // ==UserScript==
 // @name         SayOrder – פוגי לבדיקה (רק בדפדפן שלי)
 // @namespace    sayorder
-// @version      1.0
+// @version      1.1
 // @description  טוען את פוגי על האתר הזה, רק אצלי, לבדיקת הזמנה דמו. לא משנה כלום באתר עצמו.
 // @match        *://*/*
-// @require      https://voice-order-seven.vercel.app/agent.js
+// @require      https://voice-order-seven.vercel.app/agent.js?v=3
 // @grant        none
 // @run-at       document-idle
 // @noframes

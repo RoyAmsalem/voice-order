@@ -37,7 +37,13 @@
     .orb b{position:relative;font-size:32px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
     .thinking .orb b{animation:bob .8s ease-in-out infinite}
     .x,.kb{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:1px solid #4a3127;background:#2a1c17;color:#c9ad97;font-size:13px;cursor:pointer}
-    .x{left:calc(50% + 52px)} .kb{right:calc(50% + 52px)}
+    .x{left:calc(50% + 52px)} .kb{right:calc(50% + 52px)} .brain{right:calc(50% + 90px)}
+    .brain{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:1px solid #4a3127;background:#2a1c17;color:#c9ad97;font-size:14px;cursor:pointer}
+    .brain i{position:absolute;top:-4px;left:-4px;min-width:16px;height:16px;border-radius:9px;background:#f6b73c;color:#2a1610;font-size:10px;font-style:normal;font-weight:900;display:grid;place-items:center;padding:0 3px}
+    .lessons{display:none;pointer-events:auto;width:min(92vw,420px);max-height:40vh;overflow:auto;background:#2a1c17;color:#fbeedd;border:1px solid #6b4a2a;border-radius:16px;padding:10px 12px;font-size:14px}
+    .lessons.on{display:block} .lessons h4{margin:0 0 6px;font-size:14px;color:#f6b73c} .lessons li{margin:4px 0;display:flex;gap:6px;align-items:flex-start} .lessons li span{flex:1} .lessons button{border:0;background:none;color:#c9ad97;cursor:pointer} .lessons .acts{display:flex;gap:8px;margin-top:8px} .lessons .acts button{background:#4a3127;color:#fbeedd;border-radius:10px;padding:5px 10px}
+    .learned{background:#f6b73c;color:#2a1610;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:in .3s} .learned:empty{display:none}
+    .closed .brain,.closed .lessons,.closed .learned{display:none}
     form{display:none;gap:6px;pointer-events:auto;width:min(92vw,420px)} form.on{display:flex}
     input{flex:1;height:42px;border-radius:14px;border:1px solid #4a3127;background:#2a1c17;color:#fbeedd;padding:0 12px;font-size:16px}
     form button{border:0;border-radius:14px;background:#ff5a36;color:#fff;font-weight:800;padding:0 14px}
@@ -45,8 +51,8 @@
     @keyframes in{from{transform:translateY(10px) scale(.96);opacity:0}}
     @keyframes bob{50%{transform:translateY(-4px)}}
   </style>
-  <div class="wrap closed"><div class="bubble" id="b"></div><div class="me" id="me"></div><form id="f"><input id="in" placeholder="אפשר גם להקליד…" enterkeyhint="send"><button>שליחה</button></form>
-  <div class="row"><button class="kb" id="kb" title="הקלדה">⌨️</button><button class="orb" id="orb" aria-label="פוגי"><i class="g"></i><i></i><b>🌮</b></button><button class="x" id="x" aria-label="סיום">✕</button></div><div class="status" id="st"></div></div>`;
+  <div class="wrap closed"><div class="lessons" id="ls"></div><div class="learned" id="lrn"></div><div class="bubble" id="b"></div><div class="me" id="me"></div><form id="f"><input id="in" placeholder="אפשר גם להקליד…" enterkeyhint="send"><button>שליחה</button></form>
+  <div class="row"><button class="brain" id="br" title="מה פוגי למד">🧠<i id="brn"></i></button><button class="kb" id="kb" title="הקלדה">⌨️</button><button class="orb" id="orb" aria-label="פוגי"><i class="g"></i><i></i><b>🌮</b></button><button class="x" id="x" aria-label="סיום">✕</button></div><div class="status" id="st"></div></div>`;
   const $ = (id) => root.getElementById(id);
   const ui = { wrap: root.querySelector(".wrap"), b: $("b"), me: $("me"), orb: $("orb"), st: $("st"), f: $("f"), in: $("in") };
   const pageStyle = document.createElement("style");
@@ -130,20 +136,34 @@
     if (click) { el.click(); await wait(800); }
   }
   const setValue = (el, v) => { const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : el.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, "value").set.call(el, v); el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); };
+  // What Fogi learned from corrections on this site (kept in this browser; in production: per restaurant on the server).
+  const LKEY = "sayorder:lessons:" + location.hostname;
+  let lessons = (() => { try { return JSON.parse(localStorage.getItem(LKEY) || "[]"); } catch (e) { return []; } })();
+  const saveLessons = () => { try { localStorage.setItem(LKEY, JSON.stringify(lessons)); } catch (e) {} drawLessons(); };
+  function drawLessons() {
+    $("brn").textContent = lessons.length || "";
+    $("ls").innerHTML = `<h4>🧠 מה פוגי למד באתר הזה (${lessons.length})</h4>${lessons.length ? `<ol>${lessons.map((l, i) => `<li><span></span><button data-del="${i}" title="למחוק">✕</button></li>`).join("")}</ol>` : `<p>עוד כלום. כשאתם מתקנים אותו ("לא, התכוונתי ל…", "תמיד תשאל לפני…") הוא שומר כאן לקח.</p>`}<div class="acts"><button id="lcopy">העתקה</button><button id="lclear">מחיקת הכל</button></div>`;
+    [...$("ls").querySelectorAll("li span")].forEach((sp, i) => (sp.textContent = lessons[i]));
+  }
   const TOOLS = [
     { name: "click", description: "לוחץ על רכיב בעמוד לפי המספר שלו.", input_schema: { type: "object", properties: { id: { type: "integer" } }, required: ["id"], additionalProperties: false } },
     { name: "type", description: "מקליד טקסט בשדה (שם, טלפון, כתובת, הערה, חיפוש).", input_schema: { type: "object", properties: { id: { type: "integer" }, text: { type: "string" } }, required: ["id", "text"], additionalProperties: false } },
     { name: "choose", description: "בוחר ערך ברשימה נפתחת (select).", input_schema: { type: "object", properties: { id: { type: "integer" }, option: { type: "string" } }, required: ["id", "option"], additionalProperties: false } },
     { name: "scroll", description: "גולל את העמוד למטה/למעלה, או אל רכיב.", input_schema: { type: "object", properties: { id: { type: "integer" }, direction: { type: "string", enum: ["down", "up"] } }, additionalProperties: false } },
+    { name: "remember", description: "שומר לקח קבוע לאתר הזה, כשהלקוח מתקן אותך או מלמד אותך איך להתנהג. לנסח כחוק קצר וכללי שיעזור בפעם הבאה, למשל: 'כשאומרים \"לולה\" לבד – לשאול: לולה בורגר או לולה צ׳יפס'.", input_schema: { type: "object", properties: { lesson: { type: "string" } }, required: ["lesson"], additionalProperties: false } },
   ];
   async function act(name, inp, task) {
+    if (name === "remember") {
+      const l = norm(inp.lesson).slice(0, 200);
+      if (l && !lessons.includes(l)) { lessons.push(l); lessons = lessons.slice(-40); saveLessons(); $("lrn").textContent = "🧠 למדתי: " + l; setTimeout(() => ($("lrn").textContent = ""), 5000); }
+      return "נשמר.";
+    }
     const el = inp.id != null ? find(inp.id) : null;
     if (inp.id != null && !el) return `אין רכיב ${inp.id}. מצב עדכני:\n${snapshot()}`;
     if (name === "click") {
       const txt = labelOf(el);
       const isSubmit = el.type === "submit" || el.closest("form")?.querySelector("[type=submit]") === el;
       if (FINAL.test(txt) || (isSubmit && cardFields())) { await point(el); return "עצור: זה הכפתור האחרון (שליחה/תשלום). בדמו לא לוחצים עליו. תגיד ללקוח במשפט אחד שהכל מוכן ושבדמו עוצרים כאן."; }
-      // the click may load a new page: remember the task so we can continue there
       S.pending = task; save(S);
       await point(el, { click: true });
     } else if (name === "type") {
@@ -161,39 +181,59 @@
   // ---------------- the brain ----------------
   const system = () => `אתה פוגי, נציג הזמנות קולי באתר של העסק "${document.title}" (${location.hostname}). הלקוח מדבר איתך, ואתה מפעיל בשבילו את האתר: לוחץ, בוחר, מוסיף לסל וממלא טפסים – עם הכלים, לפי מספרי הרכיבים.
 חוקי דיבור (חובה):
-- תמיד עברית בלבד. גם אם האתר באנגלית או בספרדית, וגם אם שמות המנות זרים – אתה מדבר עברית.
-- קצר מאוד: עד 15 מילים, משפט אחד, ואז שאלה קצרה אחת. בלי הסברים, בלי רשימות, בלי אימוג'י. זה מוקרא בקול.
-- לא לספר מה אתה עושה תוך כדי. פשוט לעשות, ובסוף להגיד את התוצאה ("הוספתי טורטיה עוף. עוד משהו?").
-התנהגות:
-- להבין כל ניסוח ושגיאות זיהוי דיבור. לא להגיד "לא הבנתי" – לנחש את הסביר.
-- שום דבר לא חובה. אם יש באתר בחירות חובה במנה – לשאול רק עליהן ולהציע את הנפוץ.
-- לפני שאומרים "הוספתי" – לוודא במצב העדכני שזה באמת נוסף. אם לא עבד – לנסות דרך אחרת (לגלול, לפתוח את המנה, למצוא כפתור הוספה).
-- כשהלקוח מסיים: ללכת לסל ולקופה, למלא שם/טלפון/כתובת שהוא אומר, להתקדם בכל השלבים עד עמוד התשלום, ולעצור רק בכפתור האחרון.
-- דמו: לא שולחים הזמנה ולא משלמים, לא מקלידים אשראי.
-- אם יש "(המשך אחרי מעבר עמוד)" – להמשיך את המשימה מהנקודה שבה עצרת, בלי לשאול שוב.
-מה נסרק בעמוד הראשון (מנות ומחירים):
+- תמיד עברית בלבד, גם אם האתר בשפה אחרת.
+- קצר מאוד: עד 15 מילים, משפט אחד ואז שאלה קצרה אחת. בלי הסברים, בלי רשימות, בלי אימוג'י.
+- לא לספר מה אתה עושה תוך כדי. לעשות, ובסוף להגיד את התוצאה.
+לא להסיק לבד (חשוב מאוד):
+- להוסיף לסל רק מה שהלקוח ביקש במפורש. לא לבחור בשבילו מנות, גדלים או תוספות שלא אמר.
+- אם הלקוח אמר רק חלק משם (למשל "לולה" כשיש "לולה בורגר"), או שיש כמה התאמות אפשריות, או שזה לא חד-משמעי – לשאול שאלה קצרה לאישור ("לולה בורגר?") ולא לבצע עדיין.
+- אם במנה יש בחירת חובה (גודל, מנת בשר וכו') – לשאול עליה, ולהציע את הנפוץ.
+- אחרי הוספה – לוודא במצב העדכני שזה באמת נוסף. אם לא עבד – לנסות דרך אחרת.
+תיקונים ולמידה:
+- אם הלקוח מתקן אותך ("לא", "לא התכוונתי", "טעית", "תוריד", "זה לא מה שאמרתי") – קודם לתקן באתר (להוריד מהסל את מה שנוסף בטעות, לבחור נכון), להגיד "סליחה, תיקנתי", ואז לקרוא ל-remember עם לקח כללי וקצר כדי שזה לא יחזור.
+- גם כשהלקוח מלמד אותך במפורש ("תזכור ש…", "תמיד…", "אף פעם אל…") – לקרוא ל-remember.
+- הלקוח יכול להתערב באמצע הפעולה. אם מופיע "[הלקוח אמר תוך כדי]" – זה הכי חשוב: להתאים את מה שאתה עושה מיד.
+סיום:
+- כשהלקוח מסיים: לסל ולקופה, למלא שם/טלפון/כתובת שהוא אומר, להתקדם עד עמוד התשלום, ולעצור רק בכפתור האחרון. דמו: לא שולחים, לא משלמים, לא מקלידים אשראי.
+- אם יש "(המשך אחרי מעבר עמוד)" – להמשיך את המשימה מהנקודה שבה עצרת.
+${lessons.length ? `לקחים שלמדת באתר הזה מתיקונים קודמים (חובה לכבד):\n${lessons.map((l) => "- " + l).join("\n")}\n` : ""}מה נסרק בעמוד הראשון (מנות ומחירים):
 ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – תסתכל ברכיבים ותגלול לפי הצורך."}`;
-  // Spoken answers stay short, whatever the model wrote.
   const shorten = (t) => { const parts = norm(t).split(/(?<=[.!?])\s+/); let out = ""; for (const p of parts) { if ((out + " " + p).length > 170 && out) break; out = norm(out + " " + p); if (out.split(/[.!?]/).filter(Boolean).length >= 2) break; } return out; };
+  // While Fogi works, the customer can still talk: "stop" halts him, anything else is fed in as a correction.
+  const STOP = /^(עצור|תעצור|תעצרי|רגע|חכה|תחכה|די|מספיק|תפסיק|לא לא|stop)(?=[\s,.!]|$)/i;
+  let interjections = [], halted = false, ctl = null;
+  const halt = () => { halted = true; ui.st.textContent = "עוצר…"; try { ctl?.abort(); } catch (e) {} };
   async function think(text) {
     setMood("thinking");
+    halted = false; interjections = [];
     const messages = [...S.history.slice(-8), { role: "user", content: `[מצב העמוד]\n${snapshot()}\n\n[הלקוח אמר]: ${text}` }];
+    const sys = system(); // fixed for the whole turn (a lesson learned now applies from the next turn)
     let reply = "";
     for (let i = 0; i < 12; i++) {
+      if (halted) { reply = "עצרתי. מה לתקן?"; break; }
       let r;
       try {
-        const res = await fetch(`${API}/brain`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ system: system(), tools: TOOLS, messages }) });
+        ctl = new AbortController();
+        const res = await fetch(`${API}/brain`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ system: sys, tools: TOOLS, messages }), signal: ctl.signal });
         if (!res.ok) { try { console.warn("SayOrder", res.status, await res.text()); } catch (e) {} reply = res.status === 429 ? "רגע, עומס. אפשר שוב?" : "תקלה רגעית. אפשר להגיד שוב?"; break; }
         r = await res.json();
-      } catch (e) { reply = "אין חיבור כרגע. נסו שוב."; break; }
+      } catch (e) { reply = halted ? "עצרתי. מה לתקן?" : "אין חיבור כרגע. נסו שוב."; break; }
+      if (halted) { reply = "עצרתי. מה לתקן?"; break; }
       messages.push({ role: "assistant", content: r.content });
       const uses = r.content.filter((c) => c.type === "tool_use");
       const said = r.content.filter((c) => c.type === "text").map((c) => c.text).join(" ").trim();
-      if (r.stop_reason !== "tool_use" || !uses.length) { reply = said; break; }
-      ui.st.textContent = "פוגי עובד על זה…";
+      if (r.stop_reason !== "tool_use" || !uses.length) {
+        reply = said;
+        // the customer spoke while we were finishing: answer that too
+        if (interjections.length && !halted) { messages.push({ role: "user", content: `[הלקוח אמר תוך כדי]: ${interjections.splice(0).join(" · ")}` }); continue; }
+        break;
+      }
+      ui.st.textContent = "פוגי עובד על זה… (אפשר להגיד \"עצור\")";
       const results = [];
-      for (const u of uses) { let out; try { out = await act(u.name, u.input || {}, text); } catch (e) { out = "שגיאה: " + e.message; } results.push({ type: "tool_result", tool_use_id: u.id, content: out }); }
-      messages.push({ role: "user", content: results });
+      for (const u of uses) { let out; if (halted) out = "בוטל: הלקוח ביקש לעצור."; else { try { out = await act(u.name, u.input || {}, text); } catch (e) { out = "שגיאה: " + e.message; } } results.push({ type: "tool_result", tool_use_id: u.id, content: out }); }
+      const content = [...results];
+      if (interjections.length) content.push({ type: "text", text: `[הלקוח אמר תוך כדי]: ${interjections.splice(0).join(" · ")}` });
+      messages.push({ role: "user", content });
     }
     S.pending = null;
     S.history.push({ role: "user", content: text }, { role: "assistant", content: reply || "בוצע." });
@@ -207,82 +247,115 @@ ${(S.menu || []).slice(0, 80).join("\n") || "לא נמצאו מחירים – ת
   // ---------------- voice ----------------
   const SR = window.webkitSpeechRecognition || window.SpeechRecognition;
   const synth = window.speechSynthesis;
-  let rec = null, busy = false, talkId = 0, amp = 0, bump = 0, voice = null, voicesReady = false;
+  // iPhone can't listen while it speaks, so there you interrupt with a tap on the orb.
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  let rec = null, busy = false, talkId = 0, amp = 0, bump = 0, voice = null, voicesReady = false, speaking = "", flush = null;
   const pickVoice = () => { const all = synth?.getVoices() || []; if (all.length) voicesReady = true; const he = all.filter((v) => /^he|^iw/i.test(v.lang)); voice = he.find((v) => /asaf|avri|david|male/i.test(v.name)) || he[0] || null; };
   synth?.addEventListener?.("voiceschanged", pickVoice); pickVoice();
-  function setMood(m) { ui.wrap.classList.remove("thinking", "talking", "listening"); if (m) ui.wrap.classList.add(m); ui.st.textContent = m === "listening" ? "● מקשיב… דברו בחופשיות" : m === "thinking" ? "פוגי עובד על זה…" : m === "talking" ? "" : SR ? "לחצו על העיגול כדי לדבר" : "אפשר להקליד ⌨️"; }
+  function setMood(m) { ui.wrap.classList.remove("thinking", "talking", "listening"); if (m) ui.wrap.classList.add(m); ui.st.textContent = m === "listening" ? "● מקשיב… דברו בחופשיות" : m === "thinking" ? "פוגי עובד על זה… (אפשר להגיד \"עצור\")" : m === "talking" ? (IOS ? "לחצו על העיגול כדי לעצור אותו" : "אפשר להיכנס לו לדברים") : SR ? "לחצו על העיגול כדי לדבר" : "אפשר להקליד ⌨️"; }
+  const words = (t) => norm(t).replace(/[^֐-׿a-z0-9 ]/gi, " ").split(" ").filter((w) => w.length > 1);
+  // Is what the mic heard just Fogi's own voice from the speaker?
+  const isEcho = (heard) => { if (!speaking) return false; const h = words(heard); if (!h.length) return true; const sp = new Set(words(speaking)); return h.filter((w) => sp.has(w)).length / h.length >= 0.5; };
+  function interrupt() { talkId++; speaking = ""; try { synth?.cancel(); } catch (e) {} setMood("listening"); }
   async function say(text) {
     ui.b.textContent = text;
     const id = ++talkId;
-    stopListening();
-    const done = () => { if (id !== talkId) return; if (!busy) setMood(null); if (S.open && !busy) setTimeout(listen, 300); };
+    const done = () => { if (id !== talkId) return; speaking = ""; if (!busy) setMood(rec ? "listening" : null); if (S.open && !busy) setTimeout(listen, 200); };
     if (!synth) return done();
     if (!voicesReady) { for (let i = 0; i < 10 && !voicesReady; i++) { await wait(100); pickVoice(); } }
-    // Only a Hebrew voice may read Hebrew. Without one we stay silent (text only) instead of an English/Spanish accent.
-    if (!voice) return done();
+    if (!voice) return done(); // only a Hebrew voice may read Hebrew; otherwise text only
+    if (IOS) stopListening();
     try {
       synth.cancel();
       const u = new SpeechSynthesisUtterance(text.replace(/₪\s?(\d+)/g, "$1 שקלים").replace(/(\d+)\s?₪/g, "$1 שקלים"));
       u.lang = voice.lang; u.voice = voice; u.rate = 1.12; u.pitch = /asaf|avri|david|male/i.test(voice.name) ? 1 : 0.88;
       let started = false;
-      u.onstart = () => { started = true; setMood("talking"); };
+      u.onstart = () => { started = true; speaking = text; if (id === talkId) setMood("talking"); if (!IOS) listen(); };
       u.onboundary = () => { bump = 0.6; };
       u.onend = done; u.onerror = done;
       synth.speak(u);
       setTimeout(() => { if (!started) done(); }, 1500);
     } catch (e) { done(); }
   }
-  function stopListening() { const r = rec; rec = null; try { r?.abort(); } catch (e) {} }
-  let flush = null;
-  // Continuous listening: pauses don't end your turn; ~2.6s of silence after the last word does.
+  function stopListening() { const r = rec; rec = null; flush = null; try { r?.abort(); } catch (e) {} }
+  // Always-on listening (also while Fogi talks or works): pauses don't end your turn;
+  // ~2.6s of silence after the last word does. Your voice cuts Fogi off; his own echo doesn't.
   function listen() {
-    if (!SR || !S.open || busy || rec) return;
+    if (!SR || !S.open || rec) return;
     let said = "", live = "", quiet = null, me = null;
-    const deliver = () => { clearTimeout(quiet); const t = norm(said + " " + live); if (!t || me !== rec) return; rec = null; flush = null; try { me.abort(); } catch (e) {} answer(t); };
+    const deliver = () => {
+      clearTimeout(quiet);
+      const t = norm(said + " " + live);
+      said = ""; live = "";
+      if (!t) return;
+      ui.me.textContent = t;
+      if (busy) { if (STOP.test(t)) halt(); else interjections.push(t); setTimeout(() => (ui.me.textContent = ""), 1500); return; }
+      stopListening();
+      answer(t);
+    };
     flush = deliver;
     const start = () => {
       const r = (me = rec = new SR());
       r.lang = "he-IL"; r.continuous = true; r.interimResults = true;
-      r.onresult = (e) => { let fin = "", inter = ""; for (let i = 0; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) fin += x[0].transcript + " "; else inter += x[0].transcript; } live = norm(fin + inter); bump = 0.7; ui.me.textContent = norm(said + " " + live); clearTimeout(quiet); quiet = setTimeout(deliver, 2600); };
+      let base = 0; // results before this index were already used
+      r.onresult = (e) => {
+        let fin = "", inter = "";
+        if (e.resultIndex < base) base = e.resultIndex; // a fresh result list (some browsers restart the count)
+        for (let i = base; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) fin += x[0].transcript + " "; else inter += x[0].transcript; }
+        const heard = norm(fin + inter);
+        if (isEcho(heard)) { if (e.results[e.results.length - 1].isFinal) base = e.results.length; return; } // Fogi hearing himself
+        if (speaking) interrupt(); // you started talking: Fogi stops
+        live = heard; bump = 0.7;
+        ui.me.textContent = norm(said + " " + live);
+        if (!busy) setMood("listening");
+        clearTimeout(quiet); quiet = setTimeout(deliver, 2600);
+      };
       r.onerror = (e) => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { rec = null; setMood(null); ui.st.textContent = "צריך לאשר מיקרופון (סמל המנעול ליד הכתובת), או להקליד ⌨️"; } };
       r.onend = () => { if (rec !== r) return; if (live) { said = norm(said + " " + live); live = ""; } setTimeout(() => { if (rec === r && S.open) { try { start(); } catch (e) { rec = null; } } }, 100); };
       r.start();
     };
-    try { start(); setMood("listening"); } catch (e) { rec = null; }
+    try { start(); if (!speaking && !busy) setMood("listening"); } catch (e) { rec = null; }
   }
   async function answer(text) {
     ui.me.textContent = text;
-    busy = true; stopListening();
+    busy = true;
+    if (!IOS) listen(); // keep listening while working, so you can say "עצור" or correct him
     const reply = await think(text);
     busy = false;
-    setTimeout(() => { if (!rec) ui.me.textContent = ""; }, 1200);
+    setTimeout(() => { if (!norm(ui.me.textContent) || ui.me.textContent === text) ui.me.textContent = ""; }, 1200);
     say(reply || "בוצע. עוד משהו?");
   }
   (function loop() { const t = performance.now() / 1000; const talking = ui.wrap.classList.contains("talking"), listening = ui.wrap.classList.contains("listening"); const target = talking ? Math.max(0.25 + 0.3 * Math.abs(Math.sin(t * 6.7) * Math.sin(t * 2.3 + 1)), bump) : listening ? Math.max(0.1, bump) : 0.03 + 0.02 * Math.sin(t * 1.5); bump *= 0.9; amp += (target - amp) * 0.3; ui.orb.style.setProperty("--amp", amp.toFixed(3)); requestAnimationFrame(loop); })();
 
   // ---------------- start / continue ----------------
-  // Tapping the orb never cancels you: while listening it means "I'm done, go".
+  // The orb: while Fogi talks → stop him and listen. While you talk → "I'm done, go". While he works → stop him.
   ui.orb.addEventListener("click", () => {
     if (!S.open) return openAgent(true);
-    talkId++; try { synth?.cancel(); } catch (e) {}
+    if (speaking || ui.wrap.classList.contains("talking")) { interrupt(); listen(); return; }
+    if (busy) { halt(); return; }
     if (rec) { if (norm(ui.me.textContent)) flush?.(); return; }
-    if (!busy) listen();
+    listen();
   });
-  $("x").addEventListener("click", () => { S = { open: false, history: [], pending: null, menu: [] }; save(S); stopListening(); try { synth?.cancel(); } catch (e) {} ui.wrap.classList.add("closed"); ui.b.textContent = ""; cursor.classList.remove("on"); setMood(null); ui.st.textContent = ""; });
+  $("x").addEventListener("click", () => { S = { open: false, history: [], pending: null, menu: [] }; save(S); stopListening(); interrupt(); ui.wrap.classList.add("closed"); ui.b.textContent = ""; cursor.classList.remove("on"); setMood(null); ui.st.textContent = ""; });
   $("kb").addEventListener("click", () => { ui.f.classList.toggle("on"); if (ui.f.classList.contains("on")) ui.in.focus(); });
-  ui.f.addEventListener("submit", (e) => { e.preventDefault(); const t = norm(ui.in.value); ui.in.value = ""; if (t && !busy) { talkId++; try { synth?.cancel(); } catch (e2) {} stopListening(); answer(t); } });
-  function mount() { if (!host.isConnected) { document.body.appendChild(host); document.head.appendChild(pageStyle); } }
+  $("br").addEventListener("click", () => { drawLessons(); $("ls").classList.toggle("on"); });
+  $("ls").addEventListener("click", (e) => {
+    const del = e.target.closest("[data-del]");
+    if (del) { lessons.splice(Number(del.dataset.del), 1); saveLessons(); }
+    if (e.target.id === "lclear" && confirm("למחוק את כל מה שפוגי למד באתר הזה?")) { lessons = []; saveLessons(); }
+    if (e.target.id === "lcopy") navigator.clipboard?.writeText(lessons.map((l, i) => `${i + 1}. ${l}`).join("\n")).then(() => { e.target.textContent = "הועתק ✓"; });
+  });
+  ui.f.addEventListener("submit", (e) => { e.preventDefault(); const t = norm(ui.in.value); ui.in.value = ""; if (!t) return; if (busy) { if (STOP.test(t)) halt(); else interjections.push(t); return; } interrupt(); stopListening(); answer(t); });
+  function mount() { if (!host.isConnected) { document.body.appendChild(host); document.head.appendChild(pageStyle); } drawLessons(); }
   function openAgent(fresh) {
     mount();
     ui.wrap.classList.remove("closed");
-    if (fresh || !S.open) { S = { open: true, history: [], pending: null, menu: menuScan() }; save(S); const n = S.menu.length; say(n ? `היי, אני פוגי. מה בא לך להזמין?` : "היי, אני פוגי. מה בא לך?"); return; }
-    // a new page in the middle of the conversation
-    if (S.pending) { const task = S.pending; S.pending = null; save(S); ui.b.textContent = "ממשיך…"; setTimeout(async () => { busy = true; const reply = await think(`(המשך אחרי מעבר עמוד) ${task}`); busy = false; say(reply || "עוד משהו?"); }, 900); }
+    if (fresh || !S.open) { S = { open: true, history: [], pending: null, menu: menuScan() }; save(S); say("היי, אני פוגי. מה בא לך להזמין?"); return; }
+    if (S.pending) { const task = S.pending; S.pending = null; save(S); ui.b.textContent = "ממשיך…"; setTimeout(async () => { busy = true; if (!IOS) listen(); const reply = await think(`(המשך אחרי מעבר עמוד) ${task}`); busy = false; say(reply || "עוד משהו?"); }, 900); }
     else say("ממשיכים. מה עוד?");
   }
-  window.__sayorder = { open: () => openAgent(false), scan: menuScan, snapshot };
+  window.__sayorder = { open: () => openAgent(false), scan: menuScan, snapshot, lessons: () => lessons };
   mount();
-  // Started by an install line / userscript: show only the orb until tapped, unless a conversation is running.
   if (S.open) openAgent(false);
   else if (window.SAYORDER_AUTOSTART !== false && !window.SAYORDER_USERSCRIPT && typeof GM_info === "undefined") openAgent(true);
   else setMood(null);

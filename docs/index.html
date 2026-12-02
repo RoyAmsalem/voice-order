@@ -3163,7 +3163,7 @@ async function commit(text) {
   if (ph === "deal") { if (/^(כן|בטח|סבבה|יאללה|אוקיי|למה לא)|תוסיף|תוסיפי|להוסיף/.test(text)) return dealYes(); dealNo(); if (NO.test(text) || YES.test(text)) return; return commit(text); }
   if (ph === "what" && /אותו (ה)?דבר|כמו (ה)?קודם|אותה (ה)?מנה|גם (לו|לה|להם|לכולם)/.test(text)) return sameAs(/כולם|לכל|כולן|להם/.test(text));
   if (/מההתחלה|מהתחלה|להתחיל מחדש|נתחיל מחדש|תתחיל מחדש|לחזור לתפריט|חזרה לתפריט|לבטל הכל|לבטל את הכל|לאפס/.test(text)) return restart();
-  if (/^(רגע )?(אחורה|חזרה|תחזור|תחזרי)\b|^חזור\b|שלב אחורה/.test(text)) return goBack();
+  if (/^(רגע )?(אחורה|חזרה|תחזור|תחזרי)(?=[\s,.!?]|$)|^חזור(?=[\s,.!?]|$)|שלב אחורה/.test(text)) return goBack();
   if (/מה הזמנתי|מה הזמנו|תסכם|תסכמי|מה יש בהזמנה|מה בסל|מה יש לי/.test(text)) { const p = E.priceCart(S.cart); return reask(S.cart.lines.length ? `עד עכשיו: ${S.cart.lines.map((l) => `${l.qty > 1 ? l.qty + " " : ""}${itemById(l.itemId).name}${l.person ? ` ל${l.person}` : ""}`).join(", ")}. סה"כ ${p.total} שקלים. ${G.q?.text || ""}` : `עוד לא הזמנו כלום. ${G.q?.text || ""}`); }
   if (/כמה (זה )?(עולה|יוצא)|מה המחיר|כמה כסף|כמה יצא/.test(text) && S.cart.lines.length) return reask(`כרגע ${E.priceCart(S.cart).total} שקלים. ${G.q?.text || ""}`);
   if (/מה יש לכם|מה יש בתפריט|מה אתם מוכרים|מה מומלץ|מה אתה ממליץ|מה את ממליצה|מה הכי טעים/.test(text) && !(await Brain.available())) return reask(`יש טורטיה, קערת בוריטו, שלישיית טאקו, קסדייה ומנת ילדים. הכי מוזמנת: טורטיה עם עוף ואורז מקסיקני. ${G.q?.text || ""}`);
