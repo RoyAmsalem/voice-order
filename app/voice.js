@@ -163,22 +163,37 @@ function startListening(fromTap) {
       if (st === "listening") return micUI(true);
       micUI(false);
       if (!V.open || st !== "idle") return;
-      if (reason === "not-allowed" || reason === "service-not-allowed") {
-        if (fromTap) { V.handsFree = false; toast("אין גישה למיקרופון. אפשר לאשר בהגדרות הדפדפן, או פשוט ללחוץ על התשובות."); }
-        else V.needTap = true;
-        micUI(false);
+      if (reason === "not-allowed" && !fromTap) { V.needTap = true; micUI(false); return; }
+      if (["not-allowed", "service-not-allowed", "audio-capture", "no-start", "language-not-supported", "network", "busy"].includes(reason)) {
+        V.handsFree = false;
+        micProblem(reason);
       } else if (reason === "no-speech" && V.handsFree) {
         if (V.retries++ < 1) listenSoon(); else { V.needTap = true; V.retries = 0; micUI(false); }
       }
     },
   });
 }
-let noMicShown = false;
-function noMic() {
-  if (!noMicShown) toast("הדיבור לא זמין בתצוגה הזו. בטלפון פתחו את הקישור בספארי או בכרום. אפשר ללחוץ על התשובות או להקליד.");
-  noMicShown = true;
+// When the browser can't listen, fall back to the phone keyboard's own dictation
+// (the 🎙️ on the iPhone/Android keyboard works in every app and browser).
+const MIC_HELP = {
+  "not-allowed": "צריך לאשר גישה למיקרופון: לחצו על סמל המנעול/aA ליד הכתובת ← מיקרופון ← לאפשר.",
+  "service-not-allowed": "באייפון צריך להפעיל הכתבה: הגדרות ← כללי ← מקלדת ← הפעלת הכתבה. או לפתוח את הקישור בספארי.",
+  "audio-capture": "לא נמצא מיקרופון, או שאפליקציה אחרת משתמשת בו.",
+  "network": "זיהוי הדיבור צריך חיבור לאינטרנט.",
+  "language-not-supported": "הדפדפן הזה לא מזהה עברית. נסו בכרום או בספארי.",
+  "no-start": "הדפדפן הזה לא מאפשר לדף להקשיב. נסו לפתוח את הקישור בכרום או בספארי.",
+  "busy": "המיקרופון תפוס רגע. נסו ללחוץ שוב.",
+  "unsupported": "בדפדפן הזה אין זיהוי דיבור. פתחו את הקישור בכרום או בספארי.",
+};
+function micProblem(reason) {
   micUI(false);
+  V.kb = true; el.kbRow.hidden = false;
+  el.input.placeholder = "לחצו על 🎙️ שבמקלדת ודברו…";
+  try { el.input.focus(); } catch (e) {}
+  toast(`${MIC_HELP[reason] || MIC_HELP.unsupported} בינתיים: 🎙️ שבמקלדת של הטלפון עובד מצוין.`);
+  el.status.textContent = "מדברים דרך 🎙️ שבמקלדת, או לוחצים על תשובה";
 }
+function noMic() { micProblem("unsupported"); }
 
 // ---------------- option widgets ----------------
 const circle = ({ key, label, sub = "", on = false, v, val = "", g = "", badge = "", fallback, cls = "" }) =>
@@ -420,7 +435,8 @@ async function commit(text) {
   const newMains = cart.lines.filter((l) => !oldIds.has(l.lid) && isMain(l));
 
   if (ph === "party") {
-    const n = (cart.party && cart.party !== S.cart.party ? cart.party : 0) || Number((text.match(/\d+/) || [])[0]) || (/רק אני|לבד|אחד|אחת/.test(text) ? 1 : 0);
+    const WORDS = [[/עשרה|עשר/, 10], [/תשעה|תשע/, 9], [/שמונה/, 8], [/שבעה|שבע/, 7], [/שישה|שש/, 6], [/חמישה|חמש/, 5], [/ארבעה|ארבע/, 4], [/שלושה|שלוש/, 3], [/שניים|שתיים|שנינו|זוג/, 2], [/רק אני|לבד|אחד|אחת/, 1]];
+    const n = (cart.party && cart.party !== S.cart.party ? cart.party : 0) || Number((text.match(/\d+/) || [])[0]) || (WORDS.find(([re]) => re.test(text)) || [])[1] || 0;
     if (n) return setParty(n);
   }
   if (ph === "name" && !newMains.length && text.split(/\s+/).length <= 3 && !/\?|^(יש|מה|איזה|כמה|למה|אפשר|תגיד)/.test(text)) {
@@ -788,6 +804,8 @@ export async function mount() {
   el.input.addEventListener("input", () => partial(el.input.value));
   window.Voice = { open, close };
   window.SayOrder = { scan: D.scan, open, close };
+  // the site above keeps clear of the floating panel
+  try { new ResizeObserver(() => document.body.style.setProperty("--sheet-px", `${Math.round(root.getBoundingClientRect().height)}px`)).observe(root); } catch (e) {}
   onCart((src) => { if (src === "site" && V.open) { drawOpts(); render(); } });
   micUI(false);
   await Speech.init();

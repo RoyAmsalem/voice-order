@@ -6,7 +6,9 @@
 // one answer, then stops until the next question has been spoken.
 import { API, health } from "./api.js";
 const withTimeout = (p, ms) => Promise.race([p.catch(() => null), new Promise((r) => setTimeout(() => r(null), ms))]);
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+// The prefixed engine is the one that works today in Chrome, Android and Safari;
+// the newer unprefixed one can be present but fail silently (on-device packs).
+const SR = window.webkitSpeechRecognition || window.SpeechRecognition;
 const synth = window.speechSynthesis;
 
 export const SP = { canListen: !!SR, canSpeak: !!synth, listening: false, speaking: false, kind: SR ? "browser" : null, ready: false };
@@ -40,7 +42,7 @@ export async function init() {
 export function listen(h) {
   abort();
   const me = (cur = { h, done: false });
-  const state = (s, reason) => { if (cur !== me && s !== "idle") return; SP.listening = s === "listening"; h.onState?.(s, reason); };
+  const state = (s, reason) => { if (cur !== me) return; SP.listening = s === "listening"; h.onState?.(s, reason); };
   if (dict) {
     const offs = [
       dict.onPartial(({ text }) => cur === me && h.onPartial?.(text)),
@@ -75,7 +77,10 @@ export function listen(h) {
   };
   me.stop = () => { try { r.stop(); } catch (e) {} };
   me.abort = () => { me.done = true; try { r.abort(); } catch (e) {} };
-  try { r.start(); } catch (e) { me.done = true; state("idle", "busy"); }
+  let started = false;
+  const on0 = r.onstart; r.onstart = () => { started = true; on0(); };
+  try { r.start(); } catch (e) { me.done = true; state("idle", e?.name === "NotAllowedError" ? "not-allowed" : "busy"); return me; }
+  setTimeout(() => { if (!started && cur === me && !me.done) { me.done = true; try { r.abort(); } catch (e) {} state("idle", "no-start"); } }, 3500);
   return me;
 }
 export const stop = () => cur?.stop?.();

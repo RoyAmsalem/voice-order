@@ -802,3 +802,68 @@ body.agent-site #toasts { top: calc(64px + env(safe-area-inset-top, 0px)); }
   body.agent-site #drawer { bottom: 0; left: 420px; }
 }
 .scan { margin: 10px 0 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+/* ================= v5: a cleaner floating agent panel (mobile first) ================= */
+body.agent-site #voice {
+  inset: auto 8px calc(8px + env(safe-area-inset-bottom, 0px)) 8px; height: auto; max-height: 58vh;
+  border-radius: 28px; border: 1px solid color-mix(in srgb, var(--mustard) 30%, var(--line));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg-2) 92%, transparent), color-mix(in srgb, var(--bg) 96%, transparent));
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .04) inset;
+  overflow: hidden;
+}
+body.agent-site #voice .call { height: auto; max-height: 58vh; padding-top: 0; position: relative; }
+/* header → a small icon cluster in the corner */
+body.agent-site #voice .call-h { position: absolute; top: 8px; left: 8px; z-index: 3; padding: 0; gap: 4px; }
+body.agent-site #voice .call-t { display: none; }
+body.agent-site #voice .call-h .ci { width: 30px; height: 30px; font-size: 13px; background: color-mix(in srgb, var(--card) 80%, transparent); }
+body.agent-site #voice .call-h [data-v=close] { order: 5; }
+body.agent-site #voice .call-total { padding: 4px 10px; font-size: 13px; order: -1; }
+body.agent-site #voice .agent { padding: 12px 14px 4px; padding-left: 150px; min-height: 58px; align-items: center; }
+body.agent-site #voice .ag-av { width: 46px; height: 46px; }
+body.agent-site #voice .qtext { font-size: 17px; line-height: 1.3; }
+body.agent-site #voice .heard { font-size: 12px; margin-top: 1px; }
+body.agent-site #voice .diners { padding: 0 12px 4px; order: 0; }
+body.agent-site #voice .opts { flex: 0 1 auto; max-height: 26vh; padding: 2px 12px 6px; }
+body.agent-site #voice .nums { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+body.agent-site #voice .nums::-webkit-scrollbar { display: none; }
+body.agent-site #voice .nums > button { min-width: 50px; height: 50px; font-size: 18px; flex-shrink: 0; }
+body.agent-site #voice .num-other { flex-shrink: 0; }
+body.agent-site #voice .num-other input { width: 64px; height: 50px; }
+body.agent-site #voice .num-other button { height: 50px; }
+body.agent-site #voice .name-f input { height: 48px; font-size: 17px; }
+body.agent-site #voice .name-f button { width: 48px; }
+body.agent-site #voice .qchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 6px; }
+body.agent-site #voice .qchips button { flex-shrink: 0; padding: 8px 12px; font-size: 13.5px; white-space: nowrap; }
+body.agent-site #voice .call-f { border-top: 0; background: none; padding: 4px 12px 10px; }
+body.agent-site #voice .live { margin: 0 auto 6px; width: fit-content; max-width: 100%; background: color-mix(in srgb, var(--mustard) 14%, var(--card)); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+body.agent-site #voice .ctrl { gap: 8px; }
+body.agent-site #voice .mic { width: 58px; height: 58px; }
+body.agent-site #voice .nextb { padding: 10px 14px; font-size: 14px; }
+body.agent-site #voice .status { font-size: 11.5px; margin-top: 4px; }
+body.agent-site #voice .save { font-size: 11px; }
+body.agent-site #voice .v-demo { margin: 0 12px 4px; font-size: 13px; }
+body.agent-site #voice .kb-row input { height: 42px; }
+/* the site above makes room for the panel (its height is measured live) */
+body.agent-site main { padding-bottom: calc(var(--sheet-px, 46vh) + 24px); }
+body.agent-site #modal { bottom: calc(var(--sheet-px, 46vh) + 12px); background: rgba(10, 5, 3, .25); padding: 8px; place-items: end stretch; }
+body.agent-site #modal .sheet { border-radius: 24px; max-height: 100%; }
+body.agent-site #drawer { bottom: calc(var(--sheet-px, 46vh) + 12px); top: 8px; left: 8px; right: 8px; width: auto; border-radius: 24px; border: 1px solid var(--line); }
+@media (min-width: 900px) {
+  body.agent-site #voice { inset: 16px auto 16px 16px; width: 400px; max-height: none; height: auto; }
+  body.agent-site #voice .call { max-height: calc(100vh - 32px); height: 100%; }
+  body.agent-site #voice .opts { max-height: none; flex: 1; }
+  body.agent-site main, body.agent-site header.top, body.agent-site footer.foot { margin-left: 432px; }
+  body.agent-site main { padding-bottom: 40px; }
+  body.agent-site #modal { bottom: 0; left: 432px; }
+  body.agent-site #drawer { bottom: 16px; top: 16px; left: 432px; right: auto; width: 400px; }
+}
+body.agent-site #voice .call-h { position: static; display: flex; align-items: center; gap: 6px; padding: 8px 12px 0; }
+body.agent-site #voice .call-t { display: flex; flex: 1; min-width: 0; }
+body.agent-site #voice .call-t small { display: none; }
+body.agent-site #voice .call-t b { font-size: 13px; color: var(--muted); }
+body.agent-site #voice .call-total { order: 0; }
+body.agent-site #voice .call-h [data-v=close] { order: 0; }
+body.agent-site #voice .agent { padding: 6px 14px 4px; padding-left: 14px; min-height: 0; }
+body.agent-site #voice .call-t b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 380px) { body.agent-site #voice .call-t { visibility: hidden; } }
